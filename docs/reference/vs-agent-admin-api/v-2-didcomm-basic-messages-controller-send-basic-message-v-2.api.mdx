@@ -1,11 +1,11 @@
 ---
 id: v-2-didcomm-basic-messages-controller-send-basic-message-v-2
 title: "Send a basic message"
-description: "Sends a text message on an established connection."
+description: "Sends a text message on an established connection. A message that names a `parentThreadId` is a reply to the message with that id."
 sidebar_label: "Send a basic message"
 hide_title: true
 hide_table_of_contents: true
-api: eJylVE1v2zAM/SsGz3KTOB9tfevHgPWwrVi7XYKgkCU6VmdLrqSkDYz894Gy0zhpURSbD7YlkXzke6QakOiEVbVXRkMKd6ili3jk8cVHFTrHlxgZHXEdofM8K5UrUEbCaI2CfE6AganRclrcSEjhd3KtpDBVdcmdEt/aGO7KaG9NWaJ9cKhl/+xhnQCDmlteoUfrIJ0vGFh8WqHzl0ZuIG3CUlmUkHq7QgbCaI/a0xGv61KJkMDg0VEZDThRYMXpz29qhBRM9ojCE46ldL1CR6f7Qij3V2vnrdJLYEfsXL1aR95EVEfkC+zxBAzwhVd1SUHGOT+b5rNJPD0dncaT6SyJs3Eu4kScz8b5bMZzPoPtQSkfw9+TKCbvYx4AfsWyNLDdsh5b88MS92gLBl754Hd3JAhxfu0pUhvL1Ua7lq9kOKLPUV49DiwKY/s4/ymQ+oQsNxK1V7lCu2PHofbvUsRHWSLGchJPZ6dn8fmQZ7GQmMejZDyhLdp5w6CSR2z5jqg9SZPh5C0v301vUKJn5YuQ3FKtUUdKBhzPl9TwsE4Gsh0bwqrQF4aGqTYucMJ9ASkM9laDjASLuxodMHBo16/TQzT/3E/Qlx0Bxx3/uSbtqblrMgZK5yZo0/FycXsTXRuxqlD7oPUbnd6zoJTb09HJsAPigtqG2KHyKx4aRvNq16sRj0L1PYUPgJpeuv90oXXtRj6DuuRKU70rW1LoVgoSjGA7yRgcybFgUJB06RyaJuMOf9lyu6XtpxXaTSvSmlvFMyJvvtgyKJBLtJDOG/iDm/a6oSrie0qHzMtV6OHjcdqynceFEFj7D2373XX74+6ecu/u2MpI8rH8GVh4pxBud/IOwxj2Gii5Xq6I9xTamPT8BSgnJAM=
+api: eJzNlU1v4zYQhv8KMacuIPnbzq5u2bhAfWi7aNxejGAzJkcWtxKpJWlnDUP/vRhJsWW52M2hh/oQO+R88Zl3yBMo8tLpMmhrIIFHMsoLFIG+BVGQ97gjYY1AI8gH3ObaZ6SEtMaQZJ+BuD/bhQyDMFgQR3gu0ZEJ68wRqpV6FppXHZX5UQQrQkZnvxcdssZZqwFEYEtyyMFXChL4a7LUStqi+Ihey18bH/9gTXA2z8l99mRUd+/zYQIRlOiwoEDOQ7J5isDR1z358NGqIySn+l/tSEES3J4ikNYEMoG3sCxzLesChl88YzmBlxkVyL/CsSRIwG6/kAycx3G5QZPn3QsYrv1s7YPTZgdRj/bD2ZqR8DmuuFgDEdA3LMqcg0xTfD9PF7N4fje+i2fzxSTeTlMZT+SHxTRdLDDFBVRXR/l++jU32abdnFcJf6E8txzxupU/DrxcLR9sUZwPolUvTdPtkGkvrCGBxr+Q8xEjCAJ9bdokFaHOKn56LkOm1fO7XqSBWLMtkRMSDe8YUTryjeslIfbUh4EzD67Ou53IqZrRPF7cvf8Qj8a4jaWiNJ5MZ3NeGuFWQlVFHfFsrjt+gf8UQdChDvvY0ydLcBksVFUTy5fW+EY+k9GYv25mMnRQwn8mVv2GVq4UmaBTTe4VvO+Uc4UPxw3AmGHFTKvBN+7wu8GnVQ9VaCldCM1Gs1sov9nOJfR6g5DY6QMZhsSOAXc8/HCYDFVzhXCugkJm+WIpra+ZYMgggeHFarjlbsXtGT1E4MkdzjcJY/7jcpv8/AqgP/1vG9hON9uBu523NyozAm1SW/e05Xn/aSWWVu4LMqHWyE1//82Cj9rsjgejtkCULDemytgKrIXGd30rcIGiptZRxlWiU+eY/4tHppU91zAsc9SG+e1dzqU2kmDh8DFa6UTQk8VTBBlLKNnA6bRFT3+6vKp4+eue3LERywGdxi03Y/NURZARKnKQbE7wNx2bJ4CpxGsuh83zfT1L/bGuolePeympDN+17ar80++Pa669ffcKq9jH4QtE9d8E6heXvetLoV47QY5mt+c+JtDE5M8/A4nHFw==
 sidebar_class_name: "post api-method"
 info_path: docs/reference/vs-agent-admin-api/api-documentation
 custom_edit_url: null
@@ -38,7 +38,7 @@ import Translate from "@docusaurus/Translate";
 
 
 
-Sends a text message on an established connection.
+Sends a text message on an established connection. A message that names a `parentThreadId` is a reply to the message with that id.
 
 <Heading
   id={"request"}
