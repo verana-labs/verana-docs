@@ -11,6 +11,15 @@ verified_on: pending
 
 Three version numbers move independently: the Verana release (v4), the Admin API version (`/v2`), and the agent's own version (2.0.0 and following). An agent 2.x implements Verana v4 and Admin API v2; a breaking change to the API would bump its prefix.
 
+## Releases and tags
+
+VS Agent 2.0.0 is the first stable release of the 2.x line. The image `veranalabs/vs-agent` and the chart `vs-agent-chart` carry the same tag on Docker Hub:
+
+- `vX.Y.Z`, for example `v2.0.0`, is a release. Pin a release tag in production.
+- `vX.Y.Z-dev.N` is a pre-release built from `main`, for tests only.
+
+An agent that runs a `v2.0.0-dev.N` pre-release moves to `v2.0.0` with the procedure below. An agent that runs 1.x follows the [migration notes from 1.x to 2.0](https://github.com/verana-labs/vs-agent/blob/main/docs/migration-1.x-to-2.0.md) first, because the Admin API and several environment variables changed.
+
 ## Procedure
 
 1. Read the release notes of the new version in the [vs-agent repository](https://github.com/verana-labs/vs-agent/blob/main/CHANGELOG.md).
