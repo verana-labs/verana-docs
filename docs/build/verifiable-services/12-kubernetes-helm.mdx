@@ -64,7 +64,7 @@ storage:
 
 image:
   repository: veranalabs/vs-agent
-  tag: "v2.0.0-dev.116"      # a tag from hub.docker.com/r/veranalabs/vs-agent/tags
+  tag: "v2.0.0"      # a tag from hub.docker.com/r/veranalabs/vs-agent/tags
 
 ingress:
   tlsSecret: agent-example-com-tls
@@ -107,7 +107,7 @@ The chart derives `PUBLIC_API_BASE_URL` from the ingress host. The cert-manager 
 
 ```bash
 helm upgrade --install agent oci://registry-1.docker.io/veranalabs/vs-agent-chart \
-  --version v2.0.0-dev.116 --namespace agents -f values.yaml
+  --version v2.0.0 --namespace agents -f values.yaml
 kubectl -n agents rollout status statefulset/agent
 ```
 
