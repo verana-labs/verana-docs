@@ -1,11 +1,11 @@
 ---
 id: v-2-didcomm-connections-controller-delete-connection-v-2
 title: "Delete a connection"
-description: "Deletes a connection record, and drops the routing it held on its mediator when it had one. The connections opened from invitations sent on it stay, each with its `parentConnectionId`."
+description: "Deletes the connection record. Unless `notify` is false, the agent first tells the peer that the connection ends (a hangup)."
 sidebar_label: "Delete a connection"
 hide_title: true
 hide_table_of_contents: true
-api: eJzVU01r20AQ/SvLnFpY24njOK1uJfbBUEopcS/BJBPtyFoq7Sq7IydG6L+XkUQip6H02pO08z3vzWvAUEyDrdh6BwmsqCCmqFCl3jlKxawCpT4YrdAZZYKvouKcVPA1W7dXllVOhVHeKctRlWQssg/qKSfXOVF8NFU3OY2qRuUrcmRUFnyprDtYxt4eyXFfTUXGo1aEaa6eLOddg/sKAzm+fqm0MfdT0OArCti/IYGf85U1qS/L17h47R0HXxQU7ky356vv7jAHDRUGLIkpREhuG3BYEiSQjjqBhkCPtQ1kIOFQkwYruFXIOeg3YG63m5XyWYfWCE72qm8PGmKaU4mQNEDPWFaF9LvI8NNltlxMLq/OryaLy+V88nCRpZN5+nl5kS2XmOESNPCxkujIwbo9tO1ORouVd5GiFJyfLeRzOtIpBwOzysZhIgOthsV7id/8OK8jQ9ba24OwbKBtNTDuBTg4zGemBx92Gkri3AslL0t3YCUwe42bje5i1owBbwUkCoeek53AnXkZjy13aH35vlErn9Yluf6A/qDhvQip13vPp2eghWPGlCFpZJHKRy7RSZvhBnpdnMjibZ+mK0KO/28ZDWfF9MyzqkDr5CTqUMiCPXFCsCw/UKxHAomgITnRy05D7iNLVtM8YKRtKNpWzI81hWPP6QGDxQeh87YBY6P8G0gyLCL9BeUPPwYpflT/ILV3FxuM6I5yFFjU8gINv+j4Vvntrh0d82r9dX2zhrb9DXsg0qo=
+api: eJzVVE1r20AQ/SvLnBJY24njOK1uJU7BUEopcXsoJhlLI2vpalfZHbkxQv+9rCTHsuNCcyq97s7Hm/feTAUJ+dipgpU1EMGMNDF5wRmJ2BpDcfgQjmLrkqFYGE3ei0djWaXbR6G8SFF7kk0CrsmwSJXzLJi0bssURE5whnxclEzixRmKDM26LM6HIMEW5DB8zhOI4Nt4ppLY5vntS5K/tYad1ZrcQ9Jg3f89bMYgoUCHOTE5D9GPCgzmBBHs284TkODoqVSOEojYlSRBhdkL5AzkESGLxXwmbHqMna1o24MEH2eUI0QV0DPmhQ79rlJ8d51OJ4Prm8ubweR6Oh6srtJ4MI7fT6/S6RRTnIIE3hYh2rNTZg11LV8AtwwfQG2ZbrE+leS2r8B+z4izwLZt+H8T/WJFqXXURLVyB3XbIZOh+Biai8TZwgvcBXilybDeSpFaJ7rpBQrPqA96/cqs76AoL9bW0PCAuIRSLDXv5OhoWVmrCQ3U9TLw4AtrPPkQP76YtGn96e9PebY3BNQSJqcSP9sDrIqzhoW12pARKgm6AOM6GAo241HSmhKWEnLizAarvpihMVEEo33caF/bj6q+EevAAblN69VlkDa1AR4rblz04ctczGxc5mS4WYtXip+KCPXa38vhBcjgfcaYIarCIIX1nKMJbTqrtTsvsEfCcZ+qKUKG//2J6LzB9MyjQqMyQdbS6QCyJT+IFAboZJK95fcgITq4BUsJmfUcsqpqhZ4WTtd1eG5XLNyQRHlc6d4K/pGb/2wBT3L5k7b9+7NBXYYgCEu4QacCFW+k5exrd8TOxV/c05Ooukc0B5h2aA8krZd1bzNnd5/u7u+grn8Dvq5lwQ==
 sidebar_class_name: "delete api-method"
 info_path: docs/reference/vs-agent-admin-api/api-documentation
 custom_edit_url: null
@@ -38,7 +38,7 @@ import Translate from "@docusaurus/Translate";
 
 
 
-Deletes a connection record, and drops the routing it held on its mediator when it had one. The connections opened from invitations sent on it stay, each with its `parentConnectionId`.
+Deletes the connection record. Unless `notify` is false, the agent first tells the peer that the connection ends (a hangup).
 
 <Heading
   id={"request"}
