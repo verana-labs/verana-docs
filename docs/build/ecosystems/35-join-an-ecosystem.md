@@ -17,7 +17,7 @@ The supplier company becomes an issuer under the chamber, and self-creates an en
 
 ## Prerequisites
 
-- A corporation with its delegate and a [registered service](./14-register-a-verifiable-service.md) (`vs_id` 7 here). The delegate has `accept-governance-framework-version`, `start-onboarding`, `renew-onboarding`, `withdraw-onboarding-request` and `self-create-accreditation`.
+- A corporation with its delegate and a [registered service](./14-register-a-verifiable-service.md) (`SUPPLIER_VS` here). The delegate has `accept-governance-framework-version`, `start-onboarding`, `renew-onboarding`, `withdraw-onboarding-request` and `self-create-accreditation`.
 - The ids of the validator entry (`GRANTOR`) and of the schema.
 
 ## Steps
@@ -34,7 +34,7 @@ veranad tx gf accept-gf-version "$SUPPLIER" 2 --ecosystem-id "$ECOSYSTEM" \
 Under an OPEN schema your service issues or verifies with its service entry alone. Create an entry when you want to bound it with a window or, as an issuer, to set the `--verification-fees` or `--validation-fees` you charge:
 
 ```bash
-veranad tx ac self-create "$SUPPLIER" issuer "$OPEN_ROOT" 7 \
+veranad tx ac self-create "$SUPPLIER" issuer "$OPEN_ROOT" "$SUPPLIER_VS" \
   --from supplier-ops --fee-granter "$SUPPLIER" "${TX[@]}"
 ```
 
@@ -45,32 +45,26 @@ The role is `issuer` under an OPEN issuer mode, `verifier` under OPEN or CREDENT
 For grantor or ecosystem modes, apply to a validator entry:
 
 ```bash
-veranad tx ac start-onboarding "$SUPPLIER" issuer "$GRANTOR" 7 \
+veranad tx ac start-onboarding "$SUPPLIER" issuer "$GRANTOR" "$SUPPLIER_VS" \
   --from supplier-ops --fee-granter "$SUPPLIER" "${TX[@]}"
 ```
 
 You pay the validator entry's validation fees plus the trust deposit surcharge into escrow (105 VNA here). With a [sponsor](./13-sponsor-a-corporation.md) that covers the type, the sponsor pays.
 
 ```bash
-ENTRY=5   # accreditation_id from the start_onboarding event
+# accreditation_id from the start_onboarding event
+ENTRY=5
 ```
 
 A holder starts the same way, with role `holder` under an issuer entry.
 
 Then connect to the validator's service and run the onboarding exchange (see [step 2 of validate applicants](./40-validate-applicants.md)).
 
-### 4. Withdraw a pending request
+The entry is now `PENDING`. To continue, go to [validate applicants](./40-validate-applicants.md). Steps 4 and 5 are for later.
 
-```bash
-veranad tx ac withdraw-onboarding-request "$SUPPLIER" "$ENTRY" \
-  --from supplier-ops --fee-granter "$SUPPLIER" "${TX[@]}"
-```
+### 4. Renew a validated entry
 
-It works on a pending request only. The escrow is refunded to the account that paid it. An entry that was never validated is deleted. A pending renewal returns to validated.
-
-### 5. Renew
-
-Before the onboarding expires, renew with the same validator:
+Once the validator has validated the entry, and before the onboarding expires, renew with the same validator:
 
 ```bash
 veranad tx ac renew-onboarding "$SUPPLIER" "$ENTRY" \
@@ -79,11 +73,24 @@ veranad tx ac renew-onboarding "$SUPPLIER" "$ENTRY" \
 
 It works on a validated entry that you did not create yourself. You pay the validation fees again. The entry stays in its current window while the renewal is pending. The validator must validate it before that window ends. Otherwise withdraw the renewal and start a new process.
 
+### 5. Withdraw a pending request
+
+If you change your mind before the validator decides:
+
+```bash
+veranad tx ac withdraw-onboarding-request "$SUPPLIER" "$ENTRY" \
+  --from supplier-ops --fee-granter "$SUPPLIER" "${TX[@]}"
+```
+
+It works on a pending request only. The escrow is refunded to the account that paid it. An entry that was never validated is deleted, and you start again with step 3. A pending renewal returns to validated.
+
 ## Verify
 
 ```bash
 veranad query ac get "$ENTRY" "${Q[@]}"
 ```
+
+The entry is `PENDING` until the validator validates it. After that it reads:
 
 ```json
 {
@@ -108,7 +115,7 @@ veranad query ac get "$ENTRY" "${Q[@]}"
 | `effective_until is required under a validator that expires` (ac 1142) | root has an end | pass `--effective-until` |
 | `accreditation 5 is PENDING: wrong onboarding state` (ac 1115) | renewing a pending entry | wait for validation |
 | `accreditation 3 is not an entry of corporation 5: not authorized` (ac 1171) | another corporation's entry | use your own |
-| `corporation has barred participations in the ecosystem` (td 1110) | a sanction is unrepaid or an exclusion stands | see [sanctions](./41-sanctions.md) |
+| `corporation has barred participations in the ecosystem` (td 1110) | a sanction is unrepaid or an exclusion stands | see [sanctions](./45-sanctions.md) |
 
 ## In the frontend
 

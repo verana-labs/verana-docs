@@ -33,7 +33,7 @@ An agent can declare MCP and A2A endpoints in its identity document. A peer reso
 
 ## Limits for the software
 
-The key an agent signs with is its [VS account](./service-registration.md). You choose which actions it may sign and how much it may spend.
+The account an agent signs registry transactions with is its [VS account](./service-registration.md). You choose which actions it may sign and how much it may spend.
 
 ## People behind the agent
 

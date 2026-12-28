@@ -54,7 +54,7 @@ Authorization: Bearer $APP_KEY
 
 ### 4. Ask for proof when it matters
 
-Before a sensitive action, request a presentation on the same channel. Use `"peer": { "channelId": "c_01J8" }` in [the request](./70-verify.md).
+Before a sensitive action, request a presentation on the same channel. Send [the request](./70-verify.md) to the application interface, `POST $APP/v5/tenants/default/flows/presentations/requests`, with your application key and `"peer": { "channelId": "c_01J8" }`. The administration interface takes an identifier as `peer`, not a channel.
 
 ### 5. Keep the model out of the key path
 

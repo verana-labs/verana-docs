@@ -31,7 +31,7 @@ flowchart LR
 
 ## What to keep in mind
 
-- Results contain trusted entries by default.
+- Results contain trusted entries by default. Credential schemas are the exception: they are listed without a trust check.
 - The graph holds the current state, not the history.
 - It is public and needs no account.
 - A search result is not a verification. It tells you where to look. Before you rely on a service, [resolve its trust](../identity/trust-resolution.md) yourself.

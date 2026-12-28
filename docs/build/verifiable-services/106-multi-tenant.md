@@ -54,7 +54,7 @@ Use `name` for `<name>.<TENANT_DOMAIN>`, or `host` for a customer host. `ownAcco
 GET $TENANCY/v5/tenants/acme
 ```
 
-The corporation [registers](./19-register-the-service.md) the service with `did` and `vsAccount`.
+Repeat the call until `condition` is `prepared`. This takes at most 60 seconds, and can end as `failed`. Then the corporation [registers](./19-register-the-service.md) the service with `did` and `vsAccount`.
 
 ### 4. Activate
 

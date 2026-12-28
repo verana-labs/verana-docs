@@ -38,7 +38,7 @@ flowchart LR
 4. [Define credential schemas](./30-credential-schemas.md), and [publish each in the ecosystem DID Document](./21-ecosystem-anchor.md).
 5. [Create the root accreditation and grantors](./31-root-accreditation-and-grantors.md).
 6. Applicants [join](./35-join-an-ecosystem.md) and you [validate them](./40-validate-applicants.md).
-7. [Design the fee model](./50-fee-model.md), and know your [sanctions](./41-sanctions.md).
+7. [Design the fee model](./41-fee-model.md), and know your [sanctions](./45-sanctions.md).
 
 ## Next
 

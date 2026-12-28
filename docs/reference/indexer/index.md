@@ -6,7 +6,7 @@ description: "The v5 indexer API: base path, versioning, encodings, pagination, 
 # Indexer API
 
 :::info Unreleased
-These pages follow the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5). No v5 indexer release and no public v5 network exist yet.
+These pages follow the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5) with its open update, [verana-spec #165](https://github.com/verana-labs/verana-spec/pull/165). No v5 indexer release and no public v5 network exist yet.
 :::
 
 The node keeps current state only. It deletes entries that end, and it does not store exchange records, epoch closings or identifier rotations. The indexer follows every block from genesis and serves that view over REST and WebSocket. In v5, every list of registry data comes from the indexer. Every method is public: none asks for authentication.
@@ -133,7 +133,7 @@ An error is a problem details body ([RFC 9457](https://www.rfc-editor.org/rfc/rf
 
 ## Compatibility
 
-Within v5, a later version only adds: response fields, optional parameters, enum values, message types and event types. It removes, renames and retypes nothing. A bug fix that must break this rule ships in a new minor version.
+Once the specification is final, a later version within v5 only adds: response fields, optional parameters, enum values, message types and event types. It removes, renames and retypes nothing. A bug fix that must break this rule ships in a new minor version.
 
 Your client must ignore fields and WebSocket message types it does not know, and treat an unknown enum value as unknown, not as an error. The indexer refuses a parameter it does not know with HTTP 400. So check `spec_version` before you use a parameter added later.
 

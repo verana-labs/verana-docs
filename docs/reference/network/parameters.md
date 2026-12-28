@@ -73,7 +73,7 @@ The council can change it. A lower value applies to the entries created afterwar
 | `vua_reward_rate` | Default and highest rate of the reward for the user agent of the peer | 0 to 1 | 0.05 | 0.05 | Council |
 | `tu_decay_rate` | Decline of the trust unit value in each epoch | 0 to 0.01 | 0.001 | 0.001 | Council, from the next epoch boundary |
 | `network_gas_price` | Price of one unit of gas | Fiat minor units, above 0 | Set at genesis | 0.00000025 | Council, from the next epoch boundary |
-| `max_gas_per_msg_type` | Largest gas that a fee-granted transaction can declare, per message type | Gas | Set at genesis from measured gas use | One entry per message type | Council |
+| `max_gas_per_msg_type` | Largest gas that a fee-granted transaction can declare, per message type | Gas | Set at genesis from measured gas use | One entry per VPR message type, and for five group messages: submit, vote, execute, withdraw and update members | Council |
 | `main_fiat_currency` | Currency of fees, budgets and slash debts | ISO 4217 code | Set at genesis | `USD` | Immutable |
 | `tu_peg_value_genesis` | Value of one trust unit at genesis, so that one unit equals one unit of the currency | Fiat minor units | 100 for a currency with two decimals | 100 | Immutable |
 | `epoch_length` | Period of the trust unit update and of the payouts | Duration | 1 day | 1 day | Immutable |
@@ -97,7 +97,7 @@ The values in force in the boundary block apply to the payout of that epoch.
 | `foundation_account` | Account that receives the foundation budget. Not the pool, and not a module account that cannot spend | Account | Set at genesis | A placeholder module address |
 | `vna_holder_max_yield_rate` | Yearly cap of the yield to bonded tokens | Fraction of the bonded amount | Set at genesis | 0 |
 | `unbonding_period` | Exit delay for bonded tokens | Duration | 28 days | 28 days |
-| `bonding_enabled` | Pays yield to bonded tokens | Boolean | false | false |
+| `bonding_enabled` | Pays yield to bonded tokens. No effect in the current node build | Boolean | false | false |
 
 The council can change all of them. The council must not set `bonding_enabled` to true before the bonding mechanism is specified and a legal review is complete.
 

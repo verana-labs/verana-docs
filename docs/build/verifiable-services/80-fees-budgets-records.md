@@ -21,7 +21,7 @@ Your service can pay what it must, and no more than you allow.
 
 ## Prerequisites
 
-- A [registered service](./19-register-the-service.md). Read [the fee model](../ecosystems/50-fee-model.md).
+- A [registered service](./19-register-the-service.md). Read [the fee model](../ecosystems/41-fee-model.md).
 
 ## Steps
 
@@ -72,9 +72,9 @@ Authorization: Bearer $TOKEN
 
 | Block | Cause | Fix |
 |---|---|---|
-| `BUDGET` | The cycle budget is used up | Raise the limit, or wait for `nextCycleAt` |
-| `FUNDS` | The funding account cannot cover fees and deposit | Fund the account named in `data.account` |
-| `FEES` | Network fees cannot be paid | Check `data.payer` |
+| `BUDGET` | The cycle budget is used up | Raise the limit, or wait for `block.data.nextCycleAt` |
+| `FUNDS` | The funding account cannot cover fees and deposit | Fund the account named in `block.data.account` |
+| `FEES` | Network fees cannot be paid | Check `block.data.payer` |
 | `EXCHANGE_RATE` | No valid rate | Wait; the agent retries |
 
 ## Next

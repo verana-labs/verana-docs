@@ -60,7 +60,7 @@ A graph may stop a trust chain after 32 links and set `complete` to `false`.
 | `snippet` | object | Group name to boolean: which parts of each hit to return |
 | `limit`, `cursor` | | `limit` 1 to 200, default 20 |
 
-By default only trusted services, and objects identified or exposed by a trusted service, are returned.
+By default only trusted services, and corporations, ecosystems and endpoints identified or exposed by a trusted service, are returned. Credential schemas have no trust filter. Archived ecosystems and schemas are left out.
 
 Some filters of the `VerifiableService` surface: `serviceTypes`, `corporationId`, `isEcosystem`, `service.type`, `controller.kind`, `controller.name`, `organization.country`, `organization.city`, `organization.lei`, `accreditation.ecosystemId`, `accreditation.schemaId` and `accreditation.role`. Claim conditions are checked against the credential schema. Under a schema whose issuer onboarding mode is open, anyone can issue, so name the issuer.
 

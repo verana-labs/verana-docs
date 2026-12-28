@@ -110,5 +110,6 @@ The draft describes a governance tab with a document viewer that checks each doc
 
 ## Next
 
+- [Set up the supplier and the chamber](./12-the-other-parties.md), to play the other parts yourself.
 - [Sponsor a corporation](./13-sponsor-a-corporation.md).
 - Spec: [Governance Framework module](https://verana-labs.github.io/verifiable-trust-vpr-spec/#mod-gf-msg-1-add-governance-framework-document).

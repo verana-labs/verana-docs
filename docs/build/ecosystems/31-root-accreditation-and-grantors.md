@@ -18,8 +18,7 @@ A root accreditation with fees for each schema, and a chamber of commerce as iss
 ## Prerequisites
 
 - A [schema](./30-credential-schemas.md).
-- A chamber corporation with its delegate and a [registered service](./14-register-a-verifiable-service.md). Set `CHAMBER`, `CHAMBER_ID`, `CHAMBER_VS` (its `vs_id`). Fund its policy account with more than 105 VNA.
-- The chamber delegate has `start-onboarding`, `validate-onboarding` and `accept-governance-framework-version`.
+- A second corporation, [the chamber](./12-the-other-parties.md), with `CHAMBER` and `CHAMBER_ID` set. Its policy account holds more than 105 VNA.
 
 ## Steps
 
@@ -37,8 +36,9 @@ veranad tx ac create-root "$CORP" 2 "$ES_VS" 0 0 0 \
 Only the ecosystem controller can create a root. `--effective-from` and `--effective-until` bound it; by default it starts now and has no end. Two roots of one schema may not overlap, and at most two exist (the current one and its successor).
 
 ```bash
-ROOT=1        # accreditation_id of schema 1
-OPEN_ROOT=2   # accreditation_id of schema 2
+# accreditation_id of each event, for schema 1 and schema 2
+ROOT=1
+OPEN_ROOT=2
 ```
 
 To close a root later, set its end:
@@ -50,7 +50,19 @@ veranad tx ac set-effective-until "$CORP" <root-id> 2028-12-31T00:00:00Z \
 
 An entry you self-create under a root that ends needs an `--effective-until` within it.
 
-### 2. The chamber accepts the framework
+### 2. The chamber registers its service and accepts the framework
+
+```bash
+veranad tx vs register-verifiable-service "$CHAMBER" did:web:accredit.chamber.example.com \
+  --vs-account "$(veranad keys show chamber-vs -a)" \
+  --vs-account-msg-types validate-onboarding --vs-account-fee-spend-limit 20000000uvna \
+  --from chamber-ops --fee-granter "$CHAMBER" "${TX[@]}"
+```
+
+```bash
+# vs_id from the event
+CHAMBER_VS=9
+```
 
 ```bash
 veranad tx gf accept-gf-version "$CHAMBER" 2 --ecosystem-id "$ECOSYSTEM" \

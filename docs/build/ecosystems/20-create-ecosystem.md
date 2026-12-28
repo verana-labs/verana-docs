@@ -36,7 +36,8 @@ veranad tx vs register-verifiable-service "$CORP" did:web:schemas.trade.example.
 ```
 
 ```bash
-ES_VS=8   # vs_id of this entry
+# vs_id of this entry
+ES_VS=8
 ```
 
 You may also use your corporation's own entry. Several ecosystems may share one identifier.

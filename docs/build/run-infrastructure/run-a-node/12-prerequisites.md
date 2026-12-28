@@ -51,7 +51,7 @@ To restore an account from its mnemonic, add `--recover`.
 
 Every transaction costs a [network fee](../../../reference/network/fees.md), paid in `uvna`. 1 VNA is 1,000,000 `uvna`.
 
-On your [local chain](./20-local-node-isolated.md), start the chain first: its setup script deletes `~/.verana` with the keys in it. Then create your account and send coins from the `cooluser` account that the setup script creates. It is in the `test` keyring:
+On your [local chain](./20-local-node-isolated.md), start the chain first: its first step deletes `~/.verana` with the keys in it, so create `my-account` again afterwards. Then send coins from the `cooluser` account that the setup script creates. It is in the `test` keyring:
 
 ```bash
 veranad tx bank send cooluser "$(veranad keys show my-account -a --keyring-backend file)" 10000000uvna \

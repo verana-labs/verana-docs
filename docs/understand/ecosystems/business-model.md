@@ -73,5 +73,5 @@ A schema can price in another coin or in a fiat currency. With fiat, the registr
 ## Where next
 
 - [Trust deposit and reputation](./trust-deposit-and-reputation.md)
-- Build: [Design the fee model](../../build/ecosystems/50-fee-model.md)
+- Build: [Design the fee model](../../build/ecosystems/41-fee-model.md)
 - Specification: [Business models](https://verana-labs.github.io/verifiable-trust-vpr-spec/#business-models), [Settle exchange fees](https://verana-labs.github.io/verifiable-trust-vpr-spec/#mod-ac-msg-17-settle-exchange-fees)

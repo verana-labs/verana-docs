@@ -1,7 +1,7 @@
 ---
 title: Design the fee model
 description: "Where the money goes in onboarding and in each issuance and presentation, with worked examples, and how to cap what you pay."
-sidebar_position: 50
+sidebar_position: 41
 persona: ecosystem-builder
 surface: cli
 verified_on: local v5 chain 2026-12-28
@@ -39,7 +39,7 @@ The percentages are network parameters: `veranad query td params`.
 | Chamber (grantor) | 0.95 VNA | 0.05 VNA |
 | Supplier (payer) | pays 3.15 VNA | 0.15 VNA |
 
-With a user agent holder, the payer also pays 0.15 VNA: 3.30 VNA in total.
+With a user agent holder, the payer also pays 0.15 VNA: 3.30 VNA in total. That applies only when you name the user agent with `--vua-issuer-accreditation-id` as you record the issuance.
 
 **Presentation.** The specification example adds an issuer verification fee of 5 VNA and a verifier grantor of 0.5 VNA: fees are 3 + 0.5 + 1.5 + 5 = 10 VNA. The verifier pays 11 VNA with a user agent holder.
 
@@ -56,7 +56,7 @@ veranad query ac beneficiaries 1 --verification --issuer-accreditation-id "$ENTR
 
 ### 2. Record the issuance
 
-The issuer's VS account records it. A delegate or the corporation itself cannot. The exchange id is a UUID that the holder chose. The arguments are the corporation, the exchange id and the schema id. The issuer needs an active `ISSUER` entry: a [slash](./41-sanctions.md) deletes it, and the issuer then onboards again.
+The issuer's VS account records it. A delegate or the corporation itself cannot. The exchange id is a UUID that the holder chose. The arguments are the corporation, the exchange id and the schema id. The issuer needs an active `ISSUER` entry: a [slash](./45-sanctions.md) deletes it, and the issuer then onboards again and sets `ENTRY` to the new id.
 
 ```bash
 CREDENTIAL_DIGEST=$(openssl dgst -sha384 -binary credential.jcs | openssl base64 -A)
@@ -77,11 +77,23 @@ The chain does not remember exchange ids. A second send of the same issuance pay
 
 ### 3. Record a presentation
 
-The verifier's VS account records it. `<verifier-entry>` is its `VERIFIER` entry, which it [self-creates](./35-join-an-ecosystem.md) when the verifier mode of the schema is OPEN. An issuer with an active `ISSUER` entry, like the supplier here, is named by that entry; `--issuer-vs-id` is only for an issuer without one.
+The verifier's VS account records it. It needs a `VERIFIER` entry. When the verifier mode of the schema is OPEN, as here, a delegate self-creates it:
+
+```bash
+veranad tx ac self-create "$SUPPLIER" verifier "$ROOT" "$SUPPLIER_VS" \
+  --from supplier-ops --fee-granter "$SUPPLIER" "${TX[@]}"
+```
+
+```bash
+# accreditation_id from the event
+VERIFIER_ENTRY=6
+```
+
+An issuer with an active `ISSUER` entry, like the supplier here, is named by that entry; `--issuer-vs-id` is only for an issuer without one.
 
 ```bash
 veranad tx ac record-presentation "$SUPPLIER" <exchange-uuid> 1 \
-  --verifier-accreditation-id <verifier-entry> --issuer-accreditation-id "$ENTRY" \
+  --verifier-accreditation-id "$VERIFIER_ENTRY" --issuer-accreditation-id "$ENTRY" \
   --from supplier-vs --fee-granter "$SUPPLIER" "${TX[@]}"
 ```
 
@@ -89,7 +101,7 @@ Here the verifier pays 4.5 VNA of verification fees (3 to the root, 1.5 to the c
 
 ## Verify
 
-Look for `mint_trust_units` and `credential_issuance` or `credential_presentation` in the transaction events. Fee history and revenue are indexer functions, see the [indexer specification](../../reference/specifications.md). Under REVOCABLE_DIGEST, the credential digest is stored and checked with [`get-digest`](./45-digests.md).
+Look for `mint_trust_units` and `credential_issuance` or `credential_presentation` in the transaction events. Fee history and revenue are indexer functions, see the [indexer specification](../../reference/specifications.md). Under REVOCABLE_DIGEST, the credential digest is stored and checked with [`get-digest`](./42-digests.md).
 
 ## Troubleshooting
 
@@ -105,5 +117,6 @@ The draft describes fees on the accreditation detail card and the offer shown to
 
 ## Next
 
+- [Store and revoke digests](./42-digests.md).
 - Spec: [Record Credential Issuance](https://verana-labs.github.io/verifiable-trust-vpr-spec/#mod-ac-msg-10-record-credential-issuance), [Settle Exchange Fees](https://verana-labs.github.io/verifiable-trust-vpr-spec/#mod-ac-msg-17-settle-exchange-fees).
 - Understand: [business model](../../understand/ecosystems/business-model.md), [trust deposit and reputation](../../understand/ecosystems/trust-deposit-and-reputation.md).

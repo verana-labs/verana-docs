@@ -62,7 +62,7 @@ The onboarding expires after the schema's validity period for the role. The escr
 
 ### 4. Validate renewals
 
-A renewal is a pending entry that already has a window. Validate it the same way, and repeat the fees and discounts of the entry: pass the same two discounts and the same fee flags (a fee flag you leave out counts as 0). A different value is refused. The new expiration is the previous expiration plus the validity period.
+The applicant [renews](./35-join-an-ecosystem.md#4-renew-a-validated-entry) its entry. A renewal is a pending entry that already has a window. Validate it the same way, and repeat the fees and discounts of the entry: pass the same two discounts and the same fee flags (a fee flag you leave out counts as 0). A different value is refused. The new expiration is the previous expiration plus the validity period.
 
 ### 5. Shorten or extend the window
 
@@ -86,7 +86,7 @@ veranad query td get-trust-deposit "$CHAMBER_ID" "${Q[@]}"
 { "trust_deposit": { "corporation_id": "6", "tu": "100000000000000000", "fiat_cost": "10000000000000000000" }, "tu_peg_value": "100000000000000000000" }
 ```
 
-The `tu` and `fiat_cost` values are fixed-point numbers with 18 decimals (here 0.1 trust unit).
+The `tu` and `fiat_cost` values are fixed-point numbers with 18 decimals (here 0.1 trust unit, before the renewal; it is 0.15 after it).
 
 ## Troubleshooting
 
@@ -104,5 +104,5 @@ The draft describes a pending tasks page listing onboarding requests to validate
 
 ## Next
 
-- [Sanctions](./41-sanctions.md).
+- [Design the fee model](./41-fee-model.md).
 - Spec: [Validate Onboarding](https://verana-labs.github.io/verifiable-trust-vpr-spec/#mod-ac-msg-3-validate-onboarding), [onboarding process](https://verana-labs.github.io/verifiable-trust-spec/#vt-proto-op-onboarding-process).

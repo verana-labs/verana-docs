@@ -20,6 +20,8 @@ For developers of frontends, indexers, resolvers and other clients of the chain.
 | `di` | `di` | Revocation is new |
 | `td` | `td` | Trust units instead of shares. Yield reclaim is removed |
 
+Three Cosmos modules are gone: `gov`, `distribution` and `mint`. Their messages and queries no longer exist. `staking` stays for reading, but the chain refuses `MsgCreateValidator`, `MsgDelegate`, `MsgUndelegate`, `MsgBeginRedelegate` and `MsgCancelUnbondingDelegation`.
+
 ## Messages
 
 | v4 | v5 |
@@ -48,7 +50,14 @@ New messages: `ac.MsgSetParticipationExclusion`, `co.MsgSetSponsor`, `de.MsgGran
 - A delegable message also names the `corporation` it acts for.
 - `MsgUpdateParams` takes `keys`, the names of the parameters to change. Only those are written.
 - `Corporation.did` and `Ecosystem.did` are replaced by `vs_id`, the id of a verifiable service entry.
+- `MsgCreateCorporation` takes `vid` instead of `did`, `ngf_version` for the accepted network framework, and optional VS account fields. `MsgCreateEcosystem` and `MsgUpdateEcosystem` take `vs_id` instead of `did`.
 - `Ecosystem.corporation_id` and every `modified` field are removed.
+- `MsgStartOnboarding`, `MsgSelfCreateAccreditation` and `MsgCreateRootAccreditation` take `vs_id` instead of `did`, and have no `vs_operator` fields. The first two name the validator with `validator_accreditation_id`.
+- The fee discounts of `MsgValidateOnboarding` are decimals from 0 to 1, not integers up to 10000.
+- `MsgSlashParticipationTrustDeposit` names the participation (`vs_id`, `schema_id`, `role`) and takes `percent` and `exclude`, instead of `id`, `amount` and `reason`. `td.MsgSlashTrustDeposit` takes `percent` and `exclude`. `MsgRepaySlash` takes the same three participation fields, or none for a network slash, and no amount.
+- The two exchange messages take `exchange_id` instead of `id`, a mandatory `schema_id`, and name each party by accreditation or by `vs_id`.
+- `MsgIncreaseActiveGovernanceFrameworkVersion` takes `acceptance_grace`, and `network` for the network framework.
+- `MsgStoreDigest` takes `vs_id` and the raw digest bytes.
 - In credential schemas, `*_validation_validity_period` becomes `*_accreditation_validity_period`.
 - In exchange rate authorizations, `operator` becomes `feeder`. `MsgCreateExchangeRate` has no `state`. `MsgUpdateExchangeRate` takes `rate_scale` and `rate_scale_set`.
 - A trust deposit holds `tu`, `fiat_cost`, `unrepaid_slash`, `unrepaid_fiat` and `excluded` instead of shares and deposit amounts.

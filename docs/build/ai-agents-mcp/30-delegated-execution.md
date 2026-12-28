@@ -37,7 +37,7 @@ An account cannot be both a delegate and a VS account of the same corporation.
 
 ### 2. Set the limits
 
-A delegate authorization lists message types and can set a `spend_limit`, a renewal `period` and an `expiration`. A VS account configuration lists message types and can set an operation budget with its own renewal `period`, and a `fee_spend_limit` per network fee period. Spend limits do not cover transaction fees: the corporation pays those only through a fee allowance granted to the delegate, or through the `fee_spend_limit` of the entry. A delegate who holds the message types that appoint other accounts can grant spending beyond its own limit, so grant those only to accounts you trust with your funds.
+A delegate authorization lists message types and can set a `spend_limit`, an `expiration` and a renewal `period`, which needs an `expiration`. A VS account configuration lists message types and can set an operation budget with its own renewal `period`, and a `fee_spend_limit` per network fee period. Spend limits do not cover transaction fees: the corporation pays those only through a fee allowance granted to the delegate, or through the `fee_spend_limit` of the entry. A delegate who holds the message types that appoint other accounts can grant spending beyond its own limit, so grant those only to accounts you trust with your funds.
 
 ### 3. Know what refuses a call
 

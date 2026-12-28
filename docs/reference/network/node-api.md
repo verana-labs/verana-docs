@@ -7,6 +7,8 @@ description: The REST query routes of the v5 node, grouped by module, with their
 
 The v5 node answers queries about current entries over REST, gRPC and the command line. This page lists the REST routes. The default REST port is 1317.
 
+REST is off in a new node. To turn it on, set `enable = true` in the `[api]` section of `app.toml` and restart the node. The local chain script of the node repository does this for you.
+
 Set `NODE_REST` to the REST address of your node.
 
 ```bash

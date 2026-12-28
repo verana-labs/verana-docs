@@ -88,7 +88,7 @@ curl -i "$APP/v5/health/live"
 curl -i "$APP/v5/health/ready"
 ```
 
-`$APP` is the base URL of an internal listener. `live` answers `200` when the listener accepts connections. `ready` answers `200` when the installation serves its interfaces, has applied the registry changes and is healthy.
+`$APP` is the base URL of an internal listener. An agent with `TENANCY=single` has none until you set `APP_LISTEN` or `METRICS_LISTEN`. `live` answers `200` when the listener accepts connections. `ready` answers `200` when the installation serves its interfaces, has applied the registry changes and is healthy.
 
 From outside your network, the tenant management and application listeners must not answer.
 

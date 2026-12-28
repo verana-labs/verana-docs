@@ -69,9 +69,11 @@ The validator may ask for more. A task `ONBOARDING_INFORMATION` opens. Answer wi
 The validator validates on the registry and sends the outcome. For a `HOLDER` entry, the issuance of the credential follows as a new flow.
 
 ```http
-GET $AGENT/v5/flows?vsId=$VS_ID&type=ONBOARDING&role=APPLICANT
+GET $AGENT/v5/flows?vsId=$VS_ID&type=ONBOARDING&role=APPLICANT&includeFinal=true
 Authorization: Bearer $TOKEN
 ```
+
+Without `includeFinal=true`, a flow that has ended is not in the list.
 
 ### 5. Renew
 

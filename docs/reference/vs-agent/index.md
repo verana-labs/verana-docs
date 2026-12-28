@@ -22,7 +22,7 @@ VS Agent holds verifiable services. An installation holds one tenant (single) or
 |---|---|---|
 | Public | Tenant host | None, or the trusted channel |
 | Administration | `{base}/v5`, the tenant origin plus `ADMIN_BASE_PATH` | Wallet login or OpenID Connect |
-| Application | `APP_LISTEN`, `/v5/tenants/{tenantId}` | Application key |
+| Application | `APP_LISTEN`, `/v5/tenants/{tenantId}` | Application key. With `TENANCY=single`, calls without a key are accepted until the first key exists |
 | Tenant management | `TENANCY_LISTEN`, `/v5` | None: keep it private |
 | Health | Internal listeners, `GET /v5/health/live` and `/v5/health/ready` | None |
 

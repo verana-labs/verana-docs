@@ -147,7 +147,7 @@ A skipped `close_epoch` carries only `epoch`, `epoch_blocks` and `skipped`.
 | `accept_corporation_governance_framework` | A corporation accepts the framework of a corporation | `corporation_id`, `signer`, `version`, `now`, `msg` |
 | `update_module_parameters` | The council changes parameters of this module | `msg` |
 
-- For the network governance framework, the events carry `network` and no `corporation_id`.
+- For the network governance framework, the events carry no `corporation_id`. `increase_active_governance_framework_version` and `accept_governance_framework_version` carry `network`. For `add_governance_framework_document`, read it in `msg`.
 - `creation_fee` and `funding_account` are carried only when a document was created. A replaced document has neither.
 
 ## td: trust deposit

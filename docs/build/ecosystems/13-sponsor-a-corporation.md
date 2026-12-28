@@ -18,7 +18,7 @@ The trade council sponsors a supplier company, and the supplier elects it.
 ## Prerequisites
 
 - The trade council, its delegate and members.
-- A second corporation, the supplier, created as in [guide 10](./10-create-corporation.md), with its own member and a delegate that has a fee grant. That delegate has `accept-governance-framework-version` and the types it needs. Set `SUPPLIER` (policy address) and `SUPPLIER_ID`.
+- A second corporation with a delegate that has a fee grant: [the supplier](./12-the-other-parties.md), with `SUPPLIER` (policy address) and `SUPPLIER_ID` set.
 
 ## Steps
 
@@ -32,7 +32,7 @@ veranad tx de grant-sponsorship "$SUPPLIER_ID" --from "$CORP" \
   --msg-types start-onboarding --msg-types renew-onboarding \
   --msg-types record-credential-issuance --msg-types record-credential-presentation \
   --msg-types store-digest --msg-types repay-slash \
-  --spend-limit 500000000uvna --period 720h --expiration 2027-12-31T00:00:00Z \
+  --spend-limit 500000000uvna --period 720h --expiration <end-of-first-cycle> \
   --covers-fees --fee-spend-limit 20000000uvna \
   --generate-only --chain-id "$CHAIN_ID" --node "$NODE" \
   | jq '.body.messages[0]' > sponsorship.json
@@ -43,6 +43,7 @@ veranad tx de grant-sponsorship "$SUPPLIER_ID" --from "$CORP" \
 | `--msg-types` | the paying message types covered; all of them when absent |
 | `--spend-limit` | the most the sponsor pays for operations, per period or in total |
 | `--period` | the cycle of the limit; needs a spend limit and an expiration |
+| `--expiration` | without a period, the end of the sponsorship; with a period, the end of the first cycle, after which it renews every period until you revoke it. For a cycle of 30 days, give a time about 30 days ahead, such as `2027-01-27T00:00:00Z` |
 | `--covers-fees` | the sponsor also pays the network fees |
 | `--fee-spend-limit` | the most it pays in network fees, per period or in total; unlimited when absent |
 
@@ -57,6 +58,8 @@ veranad tx co set-sponsor "$CORP_ID" --from "$SUPPLIER" \
   --generate-only --chain-id "$CHAIN_ID" --node "$NODE" \
   | jq '.body.messages[0]' > setsponsor.json
 ```
+
+The supplier runs it as a proposal of its own, as in [step 3 of its setup](./12-the-other-parties.md#3-grant-the-delegate).
 
 A corporation has one elected sponsor at a time. `set-sponsor 0` clears the choice.
 

@@ -42,7 +42,7 @@ Public credentials can appear in a service's identity document. Private ones (An
 
 ```mermaid
 flowchart TB
-  Q1{"Published in an identity document?"}
+  Q1{"Must it be public?"}
   Q1 -->|yes| W["W3C"]
   Q1 -->|no| Q2{"Must presentations be unlinkable?"}
   Q2 -->|yes| A["AnonCreds"]
@@ -50,6 +50,8 @@ flowchart TB
   Q3 -->|yes| M["mdoc"]
   Q3 -->|no| S["SD-JWT"]
 ```
+
+A W3C credential does not have to be public. It can also be shown on request, but always whole.
 
 ## Signatures and keys
 

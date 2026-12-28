@@ -41,7 +41,7 @@ Authorization: Bearer $TOKEN
   "roles": [
     {
       "role": "ISSUER",
-      "fees": { "validation": "20", "issuance": "0.5", "verification": "0" },
+      "fees": { "validation": "20", "issuance": "1", "verification": "0" },
       "validityPeriod": "31536000s",
       "requested": [
         { "label": "Company registration", "description": "A copy of the registration certificate.", "required": true }
@@ -53,7 +53,7 @@ Authorization: Bearer $TOKEN
 }
 ```
 
-The draft does not fix the value form of the fees. The values above copy its example.
+Fees are whole numbers on the registry. The draft does not say whether these members are strings or numbers. Its example uses strings, as above.
 
 ### 2. Review
 
@@ -75,7 +75,7 @@ Authorization: Bearer $TOKEN
   "version": "1",
   "data": {
     "validationFees": "20",
-    "issuanceFees": "0.5",
+    "issuanceFees": "1",
     "verificationFees": "0",
     "issuanceFeeDiscount": "0",
     "verificationFeeDiscount": "0",

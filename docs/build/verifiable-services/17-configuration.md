@@ -32,12 +32,16 @@ A single tenant installation needs at least:
 ```bash
 VPR_CHAIN_ID=$CHAIN_ID
 VPR_RPC_URL=$NODE
-VPR_INDEXER_URLS=...            # one or several indexer base URLs
-VPR_ECS_WHITELIST=...           # trusted ecosystems for the essential credentials
-TENANCY=single                  # the default
+# one or several indexer base URLs
+VPR_INDEXER_URLS=...
+# trusted ecosystems for the essential credentials
+VPR_ECS_WHITELIST=...
+# the default
+TENANCY=single
 PUBLIC_URL=https://agent.example.com
 CORPORATION_ID=42
-KEY_ENCRYPTION_KEY=...          # or KEY_VAULT_URL
+# or KEY_VAULT_URL
+KEY_ENCRYPTION_KEY=...
 ```
 
 A multi tenant installation replaces `PUBLIC_URL` and `CORPORATION_ID` with:
@@ -46,7 +50,8 @@ A multi tenant installation replaces `PUBLIC_URL` and `CORPORATION_ID` with:
 TENANCY=multi
 TENANT_DOMAIN=agents.example.com
 TENANT_LIMIT=100
-TENANCY_LISTEN=...              # internal listener
+# internal listener
+TENANCY_LISTEN=...
 ```
 
 The draft does not fix how to write the list values of `VPR_INDEXER_URLS` and `VPR_ECS_WHITELIST`. Follow the documentation of the release you run.

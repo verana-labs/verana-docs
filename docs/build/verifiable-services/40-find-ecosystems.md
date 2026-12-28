@@ -55,7 +55,7 @@ You have the schema id, the role and, for onboarding, the accreditation of the v
 | Symptom | Cause | Fix |
 |---|---|---|
 | A flow is blocked with `EGF_ACCEPTANCE` | The framework was not accepted | Step 3 |
-| A flow is blocked with `BARRED` | A sanction applies to your corporation or participation | See [sanctions](../ecosystems/41-sanctions.md) |
+| A flow is blocked with `BARRED` | A sanction applies to your corporation or participation | See [sanctions](../ecosystems/45-sanctions.md) |
 
 ## Next
 

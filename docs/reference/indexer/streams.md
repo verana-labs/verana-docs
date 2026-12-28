@@ -6,7 +6,7 @@ description: "The two v5 indexer WebSocket feeds: indexer events and resolver ch
 # Streams
 
 :::info Unreleased
-This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5). No v5 indexer release and no public v5 network exist yet.
+This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5) with its open update, [verana-spec #165](https://github.com/verana-labs/verana-spec/pull/165). No v5 indexer release and no public v5 network exist yet.
 :::
 
 The indexer has two WebSocket feeds. **Indexer events** tell you what changed in the registry. The **resolver change stream** tells you when a trust result of a DID changes.

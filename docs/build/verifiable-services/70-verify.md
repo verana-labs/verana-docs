@@ -80,7 +80,7 @@ Then [read the result](./72-trust-decision.md).
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| Flow `DECLINED` or `NO_ANSWER` | The holder declined, has nothing, or you may not request | The holder gives the same answer for all three |
+| Flow `DECLINED`, or a result `NO_ANSWER` for a schema | The holder declined, has nothing, or you may not request | The holder gives the same answer for all three |
 | `invalid-content` | A claim or a mode is not allowed | Check the schema |
 | Flow `BLOCKED` | See [blocked flows](./102-tasks-and-blocked-flows.md) | Clear the reason |
 

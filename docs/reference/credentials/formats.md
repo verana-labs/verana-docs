@@ -19,6 +19,7 @@ Each schema declares one container. See [the concept page](../../understand/iden
 | `presentation_validity_period` | seconds, 0 or null for none | yes |
 
 - `PUBLIC` credentials are published in the holder's DID Document and never presented another way. `ON_REQUEST` credentials are presented automatically to an authorized verifier. `ON_APPROVAL` credentials need the approval of the service controller for each request.
+- `PUBLIC` requires `W3C_JSONLD`.
 - `W3C_JSONLD` requires `DIGEST` or `REVOCABLE_DIGEST`. `ANONCREDS` requires `NO_DIGEST`. `SD_JWT` allows any anchoring value. `MDOC` requires `NO_DIGEST`, issuance fees of 0 and a `PERSON` schema in this version.
 
 ## Schema identifiers

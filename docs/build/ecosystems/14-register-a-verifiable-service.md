@@ -18,7 +18,7 @@ The supplier registers its issuer service, with a VS account that can record iss
 ## Prerequisites
 
 - A corporation and a delegate with `register-verifiable-service` and `update-verifiable-service`, for which the delegate has accepted the corporation framework.
-- A new `supplier-vs` key. The VS account must not be a delegate or the policy account, and it serves one corporation.
+- A `supplier-vs` key ([created here](./12-the-other-parties.md)). The VS account must not be a delegate or the policy account, and it serves one corporation.
 
 ## Steps
 
@@ -42,7 +42,12 @@ The identifier is a DID, not a DID URL, of at most 512 characters, that no other
 
 A VS account may hold only the six message types above. `--vs-account-spend-limit` is a budget for its operations. `--vs-account-period` needs that budget. `--vs-account-fee-spend-limit` makes the corporation pay the account's network fees, renewed every VS account fee period of the network (one day here).
 
-The event `register_verifiable_service` carries the `vs_id`. In this run it is `7`.
+The event `register_verifiable_service` carries the `vs_id`:
+
+```bash
+# vs_id from the event
+SUPPLIER_VS=7
+```
 
 A delegate who can register or update services chooses the VS account and its budget. Grant these types only to people you would trust with that.
 
@@ -51,7 +56,7 @@ A delegate who can register or update services chooses the VS account and its bu
 Pass the complete VS account configuration on every update. The current node build clears the VS account and its budget when an update leaves them out.
 
 ```bash
-veranad tx vs update-verifiable-service "$SUPPLIER" 7 "${VS_CONFIG[@]}" \
+veranad tx vs update-verifiable-service "$SUPPLIER" "$SUPPLIER_VS" "${VS_CONFIG[@]}" \
   --from supplier-ops --fee-granter "$SUPPLIER" "${TX[@]}"
 ```
 
@@ -60,7 +65,7 @@ veranad tx vs update-verifiable-service "$SUPPLIER" 7 "${VS_CONFIG[@]}" \
 A rotation needs a reserved identifier first. Reserving pays the service creation fee.
 
 ```bash
-veranad tx vs update-verifiable-service "$SUPPLIER" 7 "${VS_CONFIG[@]}" \
+veranad tx vs update-verifiable-service "$SUPPLIER" "$SUPPLIER_VS" "${VS_CONFIG[@]}" \
   --reserved-vid did:web:issuer.supplier.example.net \
   --from supplier-ops --fee-granter "$SUPPLIER" "${TX[@]}"
 ```
@@ -72,7 +77,7 @@ To drop a reservation, use `--release-reserved-vid` in the same way.
 Rotation is proposal only. Build the message, then run the [proposal flow](./11-delegates-and-proposals.md):
 
 ```bash
-veranad tx vs rotate-verifiable-identifier 7 did:web:issuer.supplier.example.net \
+veranad tx vs rotate-verifiable-identifier "$SUPPLIER_VS" did:web:issuer.supplier.example.net \
   --transition 720h --from "$SUPPLIER" --generate-only --chain-id "$CHAIN_ID" --node "$NODE" \
   | jq '.body.messages[0]' > rotate.json
 ```
@@ -84,7 +89,7 @@ The corporation and its identifier entries are never removed.
 ## Verify
 
 ```bash
-veranad query vs get --id 7 "${Q[@]}"
+veranad query vs get --id "$SUPPLIER_VS" "${Q[@]}"
 veranad query vs get --vid did:web:issuer.supplier.example.net "${Q[@]}"
 veranad query vs list "$(veranad keys show supplier-vs -a)" "${Q[@]}"
 ```

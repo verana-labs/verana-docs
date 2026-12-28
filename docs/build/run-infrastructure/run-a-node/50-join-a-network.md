@@ -132,7 +132,7 @@ A node that is catching up exits at an upgrade height before cosmovisor can swit
 ```bash
 sudo systemctl stop veranad
 
-cd $NODE_HOME/cosmovisor
+cd ~/.verana/cosmovisor
 ln -sfn upgrades/<upgrade-name> current
 cp ../data/upgrade-info.json upgrades/<upgrade-name>/
 cd ~

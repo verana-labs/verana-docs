@@ -64,7 +64,8 @@ An entry with no valid time, or whose ecosystem does not exist at that time, is 
 
 ```bash
 git clone https://github.com/verana-labs/verana-indexer.git
-# check out the v5 branch of the indexer
+cd verana-indexer
+git fetch origin pull/494/head:v5 && git checkout v5    # v5 is not merged yet
 pnpm i
 cp .env.example .env    # set CHAIN_RPC, NODE_REST_URL and the database
 pnpm run build && pnpm run migrate && pnpm start

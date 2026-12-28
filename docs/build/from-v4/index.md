@@ -62,7 +62,7 @@ Details: [services and wallets](./services-and-wallets.md).
 
 | Topic | In v5 |
 | --- | --- |
-| Messages and routes | The `pp` module becomes `ac`. New modules: `vs`, `ds` and `poa` |
+| Messages and routes | The `pp` module becomes `ac`. New modules: `vs`, `ds` and `poa`. The Cosmos `gov`, `distribution` and `mint` modules are gone |
 | Signing | Every VPR message signs with `signer`, and new amino converters are needed |
 | Events | New event types and attribute conventions |
 | Fees | One network gas price, set in fiat |

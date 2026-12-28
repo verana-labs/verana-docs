@@ -6,7 +6,7 @@ description: "Indexer v5 methods for trust deposits, participation deposits, eco
 # Trust deposit methods
 
 :::info Unreleased
-This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5). No v5 indexer release and no public v5 network exist yet.
+This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5) with its open update, [verana-spec #165](https://github.com/verana-labs/verana-spec/pull/165). No v5 indexer release and no public v5 network exist yet.
 :::
 
 A corporation has one trust deposit, never deleted, and one participation trust deposit for each participation (a service, a schema and a role). The chain deletes an empty participation deposit without any event; the indexer detects it. Balances are in trust units (TU). The fiat value at a time is `tu` times the peg value at that time. See the [conventions](./index.md).

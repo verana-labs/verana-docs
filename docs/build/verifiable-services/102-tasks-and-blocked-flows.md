@@ -83,7 +83,7 @@ POST $AGENT/v5/flows/$FLOW_ID/retry
 Authorization: Bearer $TOKEN
 ```
 
-The reasons are listed in [flows](../../reference/vs-agent/flows.md#blocked-reasons). `TRANSACTION` is not retried alone: read `data.log`.
+The reasons are listed in [flows](../../reference/vs-agent/flows.md#blocked-reasons). `TRANSACTION` is not retried alone: read `block.data.log`.
 
 ### 4. Drop a flow you no longer want
 

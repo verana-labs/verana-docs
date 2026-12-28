@@ -21,6 +21,8 @@ A shell that can query the network and sign transactions.
 - The RPC endpoint and chain id of a v5 network, when one opens, or a local development chain.
 - `jq`.
 
+The guides reuse the variables of this page and the ids you set later. Keep them in a file and load it in each new shell.
+
 ## Steps
 
 ### 1. Set the network variables
@@ -32,7 +34,18 @@ TX=(--node "$NODE" --chain-id "$CHAIN_ID" --gas auto --gas-adjustment 1.3 --gas-
 Q=(--node "$NODE" --output json)
 ```
 
-The guides append `"${TX[@]}"` to transactions and `"${Q[@]}"` to queries. The arrays work in bash and zsh.
+The guides append `"${TX[@]}"` to transactions and `"${Q[@]}"` to queries. The arrays work in bash and zsh. In zsh, the default shell of macOS, first run `setopt interactive_comments`. Without it, zsh does not accept the comments in the examples.
+
+On a local development chain started with the script of the node repository, use:
+
+```bash
+NODE=http://localhost:26657
+CHAIN_ID=vna-testnet-1
+veranad config set client chain-id "$CHAIN_ID"
+veranad config set client keyring-backend test
+```
+
+The funded key of that chain is `cooluser`, in the `test` keyring.
 
 The network has one gas price, set in fiat and converted into the native token once per epoch. Read it and put it in `--gas-prices`:
 
@@ -53,10 +66,11 @@ veranad keys add trade-ops    # a delegate, signs daily operations
 veranad keys add trade-vs     # the VS account of your service
 ```
 
-Keys live in your keyring. Back up each mnemonic. Fund the member keys with VNA from the network's faucet, when one is available, or from a funded account:
+Keys live in your keyring. Back up each mnemonic. Both members pay network fees when they vote, so fund both keys, from the network's faucet when one is available, or from a funded account:
 
 ```bash
-veranad tx bank send <funded-key> "$(veranad keys show alice -a)" 2000000000uvna "${TX[@]}"
+veranad tx bank multi-send <funded-key> "$(veranad keys show alice -a)" "$(veranad keys show bob -a)" \
+  2000000000uvna "${TX[@]}"
 ```
 
 `1 VNA = 1000000 uvna`.
@@ -70,6 +84,8 @@ veranad query tx <txhash> "${Q[@]}" | jq '{code, raw_log, events: [.events[] | s
 ```
 
 `code` 0 means success. Each guide names the event to look for.
+
+Wait until a transaction is in a block before you send the next one from the same key. Otherwise the second one fails with `account sequence mismatch`.
 
 ### 4. Read the network identifiers
 

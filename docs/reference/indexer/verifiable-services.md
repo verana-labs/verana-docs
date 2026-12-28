@@ -6,7 +6,7 @@ description: "Indexer v5 methods for verifiable service entries, identifier hist
 # Verifiable service methods
 
 :::info Unreleased
-This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5). No v5 indexer release and no public v5 network exist yet.
+This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5) with its open update, [verana-spec #165](https://github.com/verana-labs/verana-spec/pull/165). No v5 indexer release and no public v5 network exist yet.
 :::
 
 A verifiable service entry registers one identifier (`vid`, today a DID) for one corporation. The owner never changes. The chain stores only the current and the reserved identifier. The indexer keeps every former one. See the [conventions](./index.md) for encodings, paging, historical reads and errors.

@@ -6,7 +6,7 @@ description: "Indexer v5 methods for governance framework versions and acceptanc
 # Governance framework methods
 
 :::info Unreleased
-This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5). No v5 indexer release and no public v5 network exist yet.
+This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5) with its open update, [verana-spec #165](https://github.com/verana-labs/verana-spec/pull/165). No v5 indexer release and no public v5 network exist yet.
 :::
 
 A governance framework version belongs to an ecosystem (EGF), to a corporation (CGF) or to neither, which makes it a version of the network governance framework (NGF). Versions and documents are never deleted.
@@ -93,7 +93,7 @@ Could a corporation act in an ecosystem at time t? It had to accept the version 
 | `corporation_id` | uint64 | Required: the corporation that acts |
 | `at` | timestamp | The time t. Default: the response block's time. Not later than it |
 
-Result: `controller_corporation_id`, `is_controller`, `version_in_force`, `version_in_force_gfv_id`, `active_since`, `acceptance_deadline`, `accepted_version`, `accepted_at`, `accepted`, `in_grace`, `passes`, `barred_in_ecosystem` and `may_act`. The answer is in `may_act`: the controller always may act, others need `passes` and no bar.
+Result: `ecosystem_id`, `corporation_id`, `at`, `evaluated_height`, `controller_corporation_id`, `is_controller`, `version_in_force`, `version_in_force_gfv_id`, `active_since`, `acceptance_deadline`, `accepted_version`, `accepted_at`, `accepted`, `in_grace`, `passes`, `barred_in_ecosystem` and `may_act`. The answer is in `may_act`: the controller always may act, others need `passes` and no bar.
 
 It does not check the network framework, the bars of a given entry or any role rule.
 

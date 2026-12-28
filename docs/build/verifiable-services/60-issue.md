@@ -118,7 +118,7 @@ Authorization: Bearer $TOKEN
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| Flow `BLOCKED` with `VTJSC` | The schema of the ecosystem does not verify | Read `data.cause`, contact the ecosystem |
+| Flow `BLOCKED` with `VTJSC` | The schema of the ecosystem does not verify | Read `block.data.cause` of the flow, contact the ecosystem |
 | Flow `BLOCKED` with `BUDGET`, `FUNDS` or `FEES` | Money | See [fees and budgets](./80-fees-budgets-records.md) |
 | Flow `FAILED` | The claims fail the schema at signing | Fix the claims and offer again |
 

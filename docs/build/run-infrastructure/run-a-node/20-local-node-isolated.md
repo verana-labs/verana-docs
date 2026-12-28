@@ -82,7 +82,7 @@ With the first node still running, in the `verana-node` folder:
 
 The script deletes `~/.verana2` and creates a second node in it. It creates a corporation for that node, funds it, and passes a council proposal that admits the corporation and seats its validator. Then it starts the node in the background. Its RPC is `http://localhost:26757` and its log is `/tmp/verana-validator2.log`.
 
-Both validators have the same voting power, so the chain stops if one of them stops. To stop the second node for good, first [remove its validator](./60-join-validator.md#stop-validating).
+Both validators have the same voting power, so the chain stops if one of them stops. To stop the second node for good, first [remove its validator](./60-join-validator.md#stop-validating). Its key is `validator2`: add `--home ~/.verana2 --keyring-backend test`. Its process id is in `/tmp/verana-validator2.pid`.
 
 ## Verify
 

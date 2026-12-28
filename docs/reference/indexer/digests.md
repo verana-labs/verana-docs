@@ -6,7 +6,7 @@ description: "Indexer v5 methods for digest entries and credential digest anchor
 # Digest methods
 
 :::info Unreleased
-This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5). No v5 indexer release and no public v5 network exist yet.
+This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5) with its open update, [verana-spec #165](https://github.com/verana-labs/verana-spec/pull/165). No v5 indexer release and no public v5 network exist yet.
 :::
 
 A digest entry exists on chain for a revocable credential digest, or for a notarization. The chain deletes it at `expires`. A credential under a `DIGEST` anchoring schema has no entry: it lives only in the issuance record, which [List Digest Anchorings](#list-digest-anchorings) serves.

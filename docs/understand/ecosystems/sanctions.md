@@ -67,5 +67,5 @@ An exclusion is like withdrawing a diploma mill's recognition: its old diplomas 
 ## Where next
 
 - [Trust deposit and reputation](./trust-deposit-and-reputation.md)
-- Build: [Sanctions](../../build/ecosystems/41-sanctions.md)
+- Build: [Sanctions](../../build/ecosystems/45-sanctions.md)
 - Specification: [Slash participation trust deposit](https://verana-labs.github.io/verifiable-trust-vpr-spec/#mod-ac-msg-12-slash-participation-trust-deposit), [Trust resolution](https://verana-labs.github.io/verifiable-trust-spec/#tr-trust-resolution)

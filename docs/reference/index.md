@@ -16,7 +16,7 @@ Exact contracts for Verana v5. v5 is not released, and there is no public v5 net
 | [VS Agent](./vs-agent/index.md) | Administration interface, environment variables, events, public endpoints, flows | VS Agent v5 specification (draft) |
 | [Hosting provider](./hosting-provider/index.md) | Provider interface | Hosting provider v5 specification (draft) |
 | [Credentials](./credentials/index.md) | Essential Credential Schemas and credential formats | Verifiable Trust v5 specification |
-| [MCP server](./mcp-server.md) | Configuration, authorization, tools, resources, prompts | MCP server |
+| [MCP server](./mcp-server.md) | Not defined in v5 yet. How an agent reads and signs meanwhile | None yet |
 | [Faucet API](./faucet-api.md) | Routes, authentication, quotas, errors | Faucet specification |
 | [Glossary](./glossary.md) | The v5 vocabulary | |
 | [Specifications](./specifications.md) | Every normative document and how the docs cite it | |

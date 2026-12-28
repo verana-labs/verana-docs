@@ -1,7 +1,7 @@
 ---
 title: Sanctions
 description: "Slash a participation, exclude it, revoke an accreditation and repay a debt, with a computed example."
-sidebar_position: 41
+sidebar_position: 45
 persona: ecosystem-builder
 surface: cli
 verified_on: local v5 chain 2026-12-28
@@ -18,6 +18,7 @@ The council slashes half of the supplier's issuer participation, excludes it, se
 ## Prerequisites
 
 - A validated participation. A participation is one service, in one schema, in one role, and it has its own deposit.
+- The slash deletes the issuer entry that the other guides use, so run this guide after them.
 - A delegate with `slash-participation-trust-deposit`, `set-participation-exclusion` and `revoke-accreditation`.
 
 ## Steps
@@ -25,44 +26,55 @@ The council slashes half of the supplier's issuer participation, excludes it, se
 ### 1. Read the participation
 
 ```bash
-veranad query td get-participation-trust-deposit 7 1 issuer "${Q[@]}"
+veranad query td get-participation-trust-deposit "$SUPPLIER_VS" 1 issuer "${Q[@]}"
 ```
 
-It shows 0.103 trust units, with a cost of 10.3 (USD minor units).
+After the earlier guides (one onboarding, one renewal and one issuance), it shows 0.1015 trust units, with a cost of 10.15 (USD minor units).
 
 ### 2. Slash
 
 Arguments: corporation, `vs_id`, `schema_id`, role, fraction (greater than 0, at most 1).
 
 ```bash
-veranad tx ac slash-participation-trust-deposit "$CORP" 7 1 issuer 0.5 --exclude \
+veranad tx ac slash-participation-trust-deposit "$CORP" "$SUPPLIER_VS" 1 issuer 0.5 --exclude \
   --from trade-ops --fee-granter "$CORP" "${TX[@]}"
 ```
 
 The ecosystem controller or an ancestor validator of the participation can slash. Only the controller may `--exclude`. A slash:
 
-- removes `tu x fraction` trust units: 0.0515;
-- records a debt at the mint-time cost, `fiat_cost x removed / tu`: 5.15 minor units;
+- removes `tu x fraction` trust units: 0.05075;
+- records a debt at the mint-time cost, `fiat_cost x removed / tu`: 5.075 minor units;
 - deletes the validated entries of the participation (all of them when the controller slashes, the validator's branch otherwise);
 - bars the corporation from the ecosystem while the debt is unpaid or the exclusion stands.
 
-The debt is fixed in fiat. It does not fall with the value of trust units.
+The debt is fixed in fiat. It does not fall with the value of trust units. While it stands, the bar and the debt are visible:
+
+```bash
+veranad query td get-ecosystem-bar "$ECOSYSTEM" "$SUPPLIER_ID" "${Q[@]}"
+veranad query td get-participation-trust-deposit "$SUPPLIER_VS" 1 issuer "${Q[@]}"
+```
+
+```json
+{ "ecosystem_bar": { "ecosystem_id": "1", "corporation_id": "5", "participations": [ { "vs_id": "7", "schema_id": "1", "role": "ISSUER" } ] } }
+```
+
+The deposit shows `unrepaid_fiat` 5.075, `slash_count` 1 and `excluded` true.
 
 ### 3. Repay
 
-The sanctioned corporation repays in full, at the current rate. Its delegate needs `repay-slash`:
+The sanctioned corporation repays in full, at the current rate. Its delegate needs `repay-slash`. With the [sponsorship](./13-sponsor-a-corporation.md) of these guides the council pays it, because that sponsorship covers `repay-slash`:
 
 ```bash
-veranad tx td repay-slash "$SUPPLIER" --vs-id 7 --schema-id 1 --role issuer \
+veranad tx td repay-slash "$SUPPLIER" --vs-id "$SUPPLIER_VS" --schema-id 1 --role issuer \
   --from supplier-ops --fee-granter "$SUPPLIER" "${TX[@]}"
 ```
 
-The amount is the fiat debt divided by the current price, rounded up. With 1000000 `uvna` for one minor unit: 5.15 x 1000000 = `5150000uvna`, 5.15 VNA. The trust units and their cost return, `slash_count` stays 1. Repayment does not lift an exclusion.
+The amount is the fiat debt divided by the current price, rounded up. With 1000000 `uvna` for one minor unit: 5.075 x 1000000 = `5075000uvna`, 5.075 VNA. The trust units and their cost return, `slash_count` stays 1. Repayment does not lift an exclusion.
 
 ### 4. Lift or set an exclusion
 
 ```bash
-veranad tx ac set-participation-exclusion "$CORP" 7 1 issuer false \
+veranad tx ac set-participation-exclusion "$CORP" "$SUPPLIER_VS" 1 issuer false \
   --from trade-ops --fee-granter "$CORP" "${TX[@]}"
 ```
 
@@ -82,14 +94,10 @@ A **network slash** is a different sanction. It is decided by the council throug
 
 ```bash
 veranad query td get-ecosystem-bar "$ECOSYSTEM" "$SUPPLIER_ID" "${Q[@]}"
-veranad query td get-participation-trust-deposit 7 1 issuer "${Q[@]}"
+veranad query td get-participation-trust-deposit "$SUPPLIER_VS" 1 issuer "${Q[@]}"
 ```
 
-```json
-{ "ecosystem_bar": { "ecosystem_id": "1", "corporation_id": "5", "participations": [ { "vs_id": "7", "schema_id": "1", "role": "ISSUER" } ] } }
-```
-
-After the slash the deposit shows `unrepaid_fiat` 5.15, `slash_count` 1 and `excluded` true. Lists of sanctions are indexer functions (`IDX-TD-QRY` in the [indexer specification](../../reference/specifications.md)).
+After steps 3 and 4 the bar is gone, so the first query answers `not found`. The deposit shows `unrepaid_fiat` 0 and no `excluded` field. Lists of sanctions are indexer functions (`IDX-TD-QRY` in the [indexer specification](../../reference/specifications.md)).
 
 ## Troubleshooting
 
@@ -107,6 +115,6 @@ The draft describes slash, exclude, revoke and repay actions on an accreditation
 
 ## Next
 
-- [Digests](./45-digests.md).
+- [Identity schemas for your sector](./60-identity-schemas-for-your-sector.md).
 - Spec: [Slash Participation Trust Deposit](https://verana-labs.github.io/verifiable-trust-vpr-spec/#mod-ac-msg-12-slash-participation-trust-deposit), [Repay Slash](https://verana-labs.github.io/verifiable-trust-vpr-spec/#mod-td-msg-6-repay-slash).
 - Understand: [sanctions](../../understand/ecosystems/sanctions.md).

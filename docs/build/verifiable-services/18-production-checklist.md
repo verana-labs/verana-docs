@@ -43,6 +43,7 @@ You have checked the points that protect your keys, your money and your users.
 ### 4. Access
 
 - You chose who may sign in: wallet login, your identity provider, or both.
+- You created an application key before you opened `APP_LISTEN`. With `TENANCY=single` and no key, the application interface accepts every call.
 - Each application has its own [application key](./101-admin-access.md). You know how to replace it: a service holds two keys at most.
 - A webhook secret has at least 32 characters.
 

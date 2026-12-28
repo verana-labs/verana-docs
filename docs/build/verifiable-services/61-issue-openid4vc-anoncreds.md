@@ -71,8 +71,10 @@ To prepare a definition before the first issuance:
 POST $APP/v5/tenants/default/anoncreds/credential-definitions
 Authorization: Bearer $APP_KEY
 
-{ "schemaId": "vpr:verana:vna-testnet:cs:30" }
+{ "schemaId": "vpr:verana:vna-testnet:cs:31" }
 ```
+
+Here `cs:31` is a schema that declares AnonCreds. A schema has one format only.
 
 Then [offer](./60-issue.md) as usual. The format comes from the schema.
 

@@ -46,7 +46,7 @@ On the administration interface, only a member of the group, or a delegate that 
 The agent sends a `POST` with the event as JSON and a `Verana-Signature` header: the HMAC-SHA256 of the body with your secret, in hexadecimal. Compute it yourself and compare.
 
 ```bash
-printf '%s' "$BODY" | openssl dgst -sha256 -hmac "$SECRET"
+printf '%s' "$BODY" | openssl dgst -sha256 -hmac "$SECRET" | awk '{print $NF}'
 ```
 
 Answer `2xx`. The agent retries other answers with a growing delay for 24 hours. Drop a repeat by its `position`.
@@ -70,7 +70,7 @@ An event is a notice. Read the object it names. Message events of the applicatio
 
 ## Verify
 
-Create a task and see its `task.opened` event.
+Cancel a test flow and see its `flow.ended` event.
 
 ## Troubleshooting
 

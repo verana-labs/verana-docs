@@ -18,12 +18,12 @@ flowchart TB
   EC["Ecosystem"] -->|uses as its identity| VS
   AC["Accreditation entries"] --> VS
   DI["Credential digests"] --> VS
-  VS -.->|optional| ACC["VS account: the key the service signs with"]
+  VS -.->|optional| ACC["VS account: signs its registry transactions"]
 ```
 
 ## Registered once, owned by one
 
-- An identifier belongs to one entry, and an entry belongs to one corporation, for good.
+- An identifier belongs to one entry at a time. An entry belongs to one corporation for good.
 - Registration costs a non-refundable creation fee.
 - Entries are never removed.
 - Registration is a declaration. The registry does not check that you control the identifier. Trust comes from the credentials the service presents.

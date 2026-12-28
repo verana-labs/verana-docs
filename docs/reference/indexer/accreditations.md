@@ -6,7 +6,7 @@ description: "Indexer v5 methods for accreditations: get, list, history, benefic
 # Accreditation methods
 
 :::info Unreleased
-This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5). No v5 indexer release and no public v5 network exist yet.
+This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5) with its open update, [verana-spec #165](https://github.com/verana-labs/verana-spec/pull/165). No v5 indexer release and no public v5 network exist yet.
 :::
 
 An accreditation gives a verifiable service entry one role in a credential schema, within a window. The chain deletes an entry when it is revoked, slashed, withdrawn before its first validation or expired. The indexer keeps it.
@@ -38,7 +38,7 @@ The first matching row wins.
 
 ### Action hints
 
-The indexer lists the messages each related corporation may execute next: `corporation_available_actions` (owner), `validator_available_actions`, `controller_available_actions`. With `for_corporation_id` you also get `available_actions` and `unavailable_actions`, each with `reasons`:
+The indexer lists the messages each related corporation may execute next: `corporation_available_actions` (owner), `validator_available_actions`, `controller_available_actions`. With `for_corporation_id` you also get `available_actions`, the messages that corporation may execute, and `unavailable_actions`, each a `msg_type` with its `reasons`:
 
 `WRONG_STATE`, `NGF_BLOCKED`, `EGF_REQUIRED`, `BARRED_IN_ECOSYSTEM`, `VALIDATOR_NOT_ACTIVE`, `COUNTERPARTY_BARRED`, `ONBOARDING_PENDING`, `NO_TRUST_UNITS`, `OWNER_NETWORK_DEBT`.
 

@@ -51,6 +51,8 @@ Some journeys reuse what an earlier one saved in `journey_results/`.
 | Variable | Default | Meaning |
 |---|---|---|
 | `NODE_RPC` | a local node | RPC endpoint |
+| `NETWORK` | `local` for a local node | `local`, `devnet`, `testnet` or another name. Required when `NODE_RPC` is not a local node |
+| `NODE_REST` | port 1317 on the host of `NODE_RPC` | REST endpoint |
 | `HOME_DIR` | `~/.verana` for a local node | Keyring folder |
 | `FAUCET_KEY` | `cooluser` | Account that funds the journeys |
 | `COUNCIL_MNEMONICS` | none | Extra council keys, comma separated |
