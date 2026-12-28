@@ -1,91 +1,68 @@
 ---
-title: The three connection flows
-description: "Service to service, wallet to service, wallet to wallet: what each side verifies before the first message."
+title: Connection flows
+description: "Who checks whom before two services, a wallet and a service, or two wallets talk."
 sidebar_position: 7
 ---
 
-# The three connection flows
+# Connection flows
 
-Every connection on Verana starts with a verification, and the verification differs by who is on each side.
+In Verana both sides check each other before anything useful happens. A trusted channel proves which identifiers are talking. Verification then proves what they are.
 
-## Service to service
+## A wallet connects to a service
+
+```mermaid
+sequenceDiagram
+  participant W as Wallet
+  participant S as Service
+  W->>W: resolve the trust of the service
+  Note over W: refuse if not trusted
+  W->>S: open a trusted channel
+  S->>W: ask for the user agent credential
+  W->>S: present it
+  S->>S: check it
+  Note over W,S: both verified, service begins
+```
+
+The wallet checks first, so that nothing is sent to an unknown service. The service then asks which software it is talking to. The wallet answers without asking you, because a user agent credential is about the software, not about you. The service may then ask for a Badge, which needs your consent.
+
+## Two services connect
 
 ```mermaid
 sequenceDiagram
   participant A as Service A
-  participant R as Indexer
   participant B as Service B
-  A->>R: resolve B's DID
-  R-->>A: trusted
-  A->>B: DIDComm connection request
-  B->>R: resolve A's DID
-  R-->>B: trusted
-  B-->>A: connection accepted
-  Note over A,B: offers and requests, each checked against accreditations
+  A->>A: resolve the trust of B
+  A->>B: open a trusted channel
+  B->>B: resolve the trust of A
+  Note over A,B: both verified
 ```
 
-Both sides resolve the other's DID and connect only on a trusted verdict. The one exception is a validator receiving an applicant that is not yet verifiable, because the purpose of the connection is to make it so: the VS Agent then requires that a pending accreditation on the ECS Organization, Persona or Service schema, recorded on the registry, names it as validator. Once connected, a service that wants to issue or verify must be accredited for the schema, and the other side checks.
+Each service resolves the other. The service that receives the connection also checks that the caller can be reached over a trusted channel itself.
 
-## Wallet to service
+## Two wallets connect
 
 ```mermaid
 sequenceDiagram
-  participant P as Person
-  participant W as Wallet
-  participant R as Indexer
-  participant S as Service
-  W->>R: resolve the service DID
-  R-->>W: trusted, claims, accreditations
-  W->>P: Proof-of-Trust
-  P-->>W: accept
-  W->>S: connect
-  S->>W: request the user agent credential (specified, not yet enforced)
-  W-->>S: present it, unlinkably
-  Note over W,S: offers checked for Q2, requests for Q3
+  participant U1 as Wallet 1
+  participant U2 as Wallet 2
+  U1->>U2: open a trusted channel
+  U2->>U1: ask for the user agent credential
+  U1->>U2: present it
+  U1->>U2: ask for the user agent credential
+  U2->>U1: present it
 ```
 
-The wallet resolves the service, shows the Proof-of-Trust, and connects only after the person accepts. The service, in turn, asks the wallet to present its ECS User Agent credential before serving anything, and may additionally ask for a Badge to identify the person and whom they represent. Offers and requests that follow are checked against the service's accreditations.
+Wallets publish no identity document, so they verify each other over the channel. If either side fails, the channel closes.
 
-## Wallet to wallet
+## The one exception
 
-```mermaid
-sequenceDiagram
-  participant W1 as Wallet 1
-  participant W2 as Wallet 2
-  W1->>W2: connect
-  W2->>W1: request the user agent credential
-  W1-->>W2: present it
-  W1->>W2: request the user agent credential
-  W2-->>W1: present it
-  Note over W1,W2: channel opens once both verified (specified, not yet enforced)
-```
+A newcomer cannot prove who it is before it has its identity credentials. So a service that issues Organization, Persona, Service or User Agent credentials can run the application and issuance steps with a peer it has not verified yet, and nothing else.
 
-Two user agents each request the other's user agent credential, and the channel opens only when both have verified. No service is involved; what each side learns is which software it talks to, not who the person is.
+## One-way access
 
-:::warning Not yet enforced
-The user agent credential exchanges in the wallet-to-service and wallet-to-wallet flows are specified but not enforced today; see [Verifiable Services](./verifiable-services.md#what-a-verifiable-service-does).
-:::
+A service can also offer public content and a few standard endpoints without identifying the caller, for example the list that says which credentials are revoked. You still resolve the trust of the service before you use them.
 
-## Over OpenID4VC
+## Next
 
-```mermaid
-sequenceDiagram
-  participant P as Person
-  participant W as OpenID4VC wallet
-  participant R as Indexer
-  participant S as Issuer or verifier
-  S->>W: credential offer, or presentation request
-  W->>R: resolve the issuer or verifier DID
-  R-->>W: trusted, accreditation for the schema
-  W->>P: Proof-of-Trust in the consent screen
-  P-->>W: accept, or share
-  W->>S: OpenID4VCI or OpenID4VP flow, unchanged
-```
-
-Wallets on the bridge track have no DIDComm connection to resolve before. They resolve the issuer's DID when a credential offer arrives and the verifier's DID when a presentation request arrives, and show the Proof-of-Trust inside their consent screen before the person can accept.
-
-## Where next
-
-- [Verifiable AI agents](./verifiable-ai-agents.md): the same flows between agents.
-- Build: [Verify a peer before you connect](../../build/verifiable-services/index.md).
-- Specification: Verifiable Trust v4, `VS-CONN-VS`, `VS-CONN-VUA`, `VUA-CONN-VS`, `VUA-CONN-VUA`.
+- [Verifiable user agents](./verifiable-user-agents.mdx)
+- Specification: [Verifiable Trust, peer verification](https://verana-labs.github.io/verifiable-trust-spec/#vt-proto-verif-peer-verification).

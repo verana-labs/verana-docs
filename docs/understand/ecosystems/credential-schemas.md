@@ -1,54 +1,80 @@
 ---
 title: Credential schemas
-description: "A credential schema is a JSON schema plus the policy that governs it: who may issue, verify and hold, for how long, at what price."
-sidebar_position: 3
+description: "A JSON schema, a declaration of how its credentials behave, and the rules to issue, verify and hold them."
+sidebar_position: 2
 ---
 
 # Credential schemas
 
-A credential schema is what an ecosystem governs. It is a JSON schema, the shape of a credential, together with the policy that says how one becomes its issuer, its verifier or its holder, how long those accreditations last, and in what asset the ecosystem prices them. It belongs to one ecosystem. Once it is created, its shape and policy never change: only the validity periods can be adjusted, and the schema can be archived. A new shape is a new schema.
+A credential schema is what an ecosystem governs. It has four parts: the shape of the claims, a declaration, the onboarding rules for each role, and how fees are priced. An ecosystem controller creates it.
 
 ```mermaid
 flowchart TB
-  S[Credential schema on the registry] --> J[JSON schema: the claims]
-  S --> M[Onboarding modes: issuer, verifier, holder]
-  S --> V[Validity periods per role]
-  S --> P[Pricing asset: coin, trust unit or fiat]
-  E[Ecosystem DID] -->|issues| C[Schema credential, VTJSC]
-  C -->|binds to| S
-  I[Accredited issuer] -->|issues credentials referencing| C
+  S["Credential schema"] --> J["JSON schema<br/>the claims"]
+  S --> D["Declaration<br/>subject, presentation, format, anchoring"]
+  S --> M["Onboarding modes<br/>issuer, verifier, holder"]
+  S --> P["Pricing and validity periods"]
 ```
 
 ## The shape
 
-The JSON schema describes the credential subject: the claims, their types and constraints. The registry stores it canonicalised and immutable, so a verifier can check that a credential conforms to exactly what the ecosystem published. The ecosystem DID then issues a credential about the schema itself, the Verifiable Trust JSON Schema Credential, which carries the registry reference of the schema and its digest. Every credential issued under the schema points to that schema credential, directly for public W3C credentials, through the credential definition for AnonCreds, through the type metadata for SD-JWT. That one link is what lets a verifier walk from any credential to the ecosystem that governs it.
+A JSON schema describes the claims of the credential, their types and their limits. It is complete in one document: it cannot point to another document. The registry gives it its identifier.
+
+## The declaration
+
+The declaration tells services and wallets how to treat credentials of the schema.
+
+**Who the credential is about.** A service schema covers software, such as a service or a wallet instance. A person schema covers a natural person, who keeps the credential in their wallet.
+
+**How it is presented.** This applies to service credentials only.
+
+| Choice | Meaning | Everyday example |
+|---|---|---|
+| Public | The service publishes it for anyone to read. | A licence on the shop wall. |
+| On request | The service shows it to an authorised verifier without asking its owner. | A badge shown at the gate. |
+| On approval | The owner approves each request first. | A contract copy released after a manager says yes. |
+
+A person always decides in the wallet what to show.
+
+**Format.** Each schema has one format: W3C JSON-LD, AnonCreds, SD-JWT or, for persons, mdoc. A public credential is always W3C JSON-LD. If you need the same claims in two formats, create two schemas.
+
+**Anchoring.** It says what the registry records about each issued credential.
+
+| Choice | What happens |
+|---|---|
+| No digest | Nothing is anchored. The issuer must still be authorised when someone checks, and revocation uses the format's own method. |
+| Digest | Each issuance transaction carries a fingerprint of the credential. It dates the credential. |
+| Revocable digest | The fingerprint is also stored until the credential expires, and can be revoked. |
+
+W3C credentials are always anchored. AnonCreds credentials are never anchored.
 
 ## Onboarding modes
 
-For each role the schema says how an accreditation is obtained:
+For each role the schema says how a party is admitted.
 
-| Role | Modes |
-|---|---|
-| Issuer, verifier | **Open**: any corporation self-creates its accreditation, no questions asked. **Ecosystem onboarding process**: the ecosystem itself validates each applicant. **Grantor onboarding process**: accredited grantors validate applicants on the ecosystem's behalf. |
-| Holder | **Issuer onboarding process**: each holder runs an onboarding process with the issuer, which results in an accreditation for that holder. This is how an issuer tracks and later revokes a credential it issued to a service. **Permissionless**: holders need no entry at all, the usual case for credentials issued to people. |
+| Role | Mode | Meaning |
+|---|---|---|
+| Issuer and verifier | Open | Any corporation may act. No accreditation is needed. |
+| Issuer and verifier | Ecosystem onboarding process | The ecosystem validates each applicant. |
+| Issuer and verifier | Grantor onboarding process | Accredited grantors validate applicants. |
+| Verifier only | Credential based | Any service that holds a credential from a listed public service schema may verify. |
+| Holder | Issuer onboarding process | The issuer records each holder before issuing to it. |
+| Holder | No onboarding process | No record is needed. A person schema always uses this. |
 
-The ECS schemas illustrate the range: on testnet and devnet the Service schema is open to issuers, because an organisation may describe its own services; the Organization schema requires an ecosystem onboarding process to become its issuer, because somebody must verify legal entities; the Badge schema is open to issuers and permissionless for holders, because a company badges its own people.
+Open does not mean free of rules. A party still accepts the ecosystem's framework before it records an exchange, and can still be sanctioned. It may also create its own accreditation. An issuer does this, for example, to declare the fees it charges.
 
-## Validity periods
+## Validity periods and pricing
 
-Each role has a validity period in days, zero meaning no expiry. An accreditation obtained through an onboarding process lasts that long and must be renewed, which re-enters the onboarding process. Expiry is one of the ways an ecosystem keeps its tree current.
+Each role has a validity period in days. Zero means no expiry. A schema can also say how long one presentation counts as proof of a check.
 
-## Pricing asset
+Fees of a schema are priced in one asset: a coin on the network (VNA or another coin), or a fiat currency. With fiat, the fee itself is paid outside the registry. See [The business model](./business-model.md).
 
-Each schema expresses its fees in one asset: the network's coin or another coin on the chain, the trust unit (a value-stable unit converted to coin at transaction time), or a fiat currency, in which case the registry records the obligation and settlement happens off chain. Trust deposits are always in the network's coin whatever the pricing asset. The [business model](./business-model.md) page explains the fees themselves.
+## What never changes
 
-## Digest algorithm
-
-The schema fixes the hash algorithm used to anchor each public credential on the registry, which is what gives those credentials an objective issuance time.
+After creation you cannot change the JSON schema, the onboarding modes, the subject, the presentation mode, the format, the anchoring, the digest algorithm or the pricing asset. You can change the validity periods and, for credential based verification, the list of accepted schemas. A new shape means a new schema.
 
 ## Where next
 
-- [Participant tree and accreditation](./participant-tree-and-accreditation.md): the roles the modes refer to.
-- Build: [Define a credential schema](../../build/ecosystems/index.md).
-- Reference: the [five Essential Credential Schemas](../../reference/credentials/essential-credential-schemas.md) as examples of schemas and their policies.
-- Specification: VPR v4, Credential Schema module; Verifiable Trust v4, Verifiable Trust JSON Schema Credential.
+- [The accreditation tree](./accreditation-tree.md)
+- Build: [Define a credential schema](../../build/ecosystems/30-credential-schemas.md)
+- Specification: [CredentialSchema](https://verana-labs.github.io/verifiable-trust-vpr-spec/#credentialschema), [Credential schema declaration](https://verana-labs.github.io/verifiable-trust-spec/#vt-decl-credential-schema-declaration)

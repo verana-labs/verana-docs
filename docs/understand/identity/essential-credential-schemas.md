@@ -1,45 +1,66 @@
 ---
-title: Essential Credential Schemas
-description: "The five schemas that make a minimum trust resolution possible, who issues each, and why two of them never appear in a DID Document."
-sidebar_position: 4
+title: Essential credential schemas
+description: "The five identity credentials, who issues them, and how a verifier decides which ecosystem to believe."
+sidebar_position: 5
 ---
 
-# Essential Credential Schemas
+# Essential credential schemas
 
-Before an ecosystem can govern anything, somebody has to answer the basic questions: what is this service, who operates it, is this user agent genuine, who is the person behind it. The Essential Credential Schemas are the five schemas that answer them. They are governed by the ECS ecosystem. Every Verana network has one, and the Verana Council controls it on testnet.
+To compare identities across many services, verifiers need the same basic credentials everywhere. These are the essential credential schemas. Their content is fixed by the Verifiable Trust specification.
 
-| Schema | Identifies | Public or private | Who issues |
-|---|---|---|---|
-| Service | a Verifiable Service: name, type, description, logo, minimum age, terms, privacy policy | public, in the DID Document | the organisation behind the service; the schema is open to issuers |
-| Organization | the legal entity operating services: name, logo, registry identifier, address, country, optional jurisdiction and LEI | public | accredited ECS issuers, after verifying the entity |
-| Persona | a human-controlled persona operating services, the alternative to Organization | public | accredited ECS issuers |
-| User Agent | an instance of wallet or agent software and its version; the issuer identifies the product line | private, AnonCreds | accredited wallet vendors |
-| Badge | a human: badge number, name, photo, optional title, department, birth date, biometric template; the issuer identifies whom they represent | private, AnonCreds | any Verifiable Service, for its own people; the schema is open to issuers and permissionless for holders |
+| Schema | It says | Held by |
+| --- | --- | --- |
+| Service | what a service is | a service |
+| Organization | which legal entity this is | a service |
+| Persona | which persona this is, a public identity that a human controls | a service |
+| User Agent | which wallet or browser software this is | a software instance |
+| Badge | facts about a person who works with an organisation, such as name and badge number | a person, in their wallet |
 
 ```mermaid
 flowchart LR
-  ECS[ECS ecosystem DID] -->|schema credentials| S[Service] & O[Organization] & P[Persona] & U[User Agent] & B[Badge]
-  O -.->|issued to| Org[An organisation]
-  Org -->|issues| S
-  Org -->|issues| B
-  Vendor[Wallet vendor] -->|issues| U
+  EG["ECS ecosystem"] --> G["Accredited issuers"]
+  G -->|Organization or Persona| O["Your organisation's service"]
+  O -->|Service| S["Each of your services"]
+  V["User agent vendors"] -->|User Agent| W["Wallets and browsers"]
+  O -->|Badge| P["Your staff"]
 ```
 
-## Public and private
+## Who issues them
 
-Service, Organization and Persona credentials are W3C credentials published as linked presentations in DID Documents: anyone resolving the DID sees them, which is the point. User Agent credentials are held by wallet instances and Badge credentials by people. Both are AnonCreds credentials, exchanged over DIDComm and presented with selective disclosure. Neither is ever declared in a DID Document: a person's badge is shown to the service that asks, not to the world.
+| Schema | Who may issue |
+| --- | --- |
+| Service | anyone: a verified organisation describes its own services |
+| Organization | issuers accredited through an onboarding process |
+| Persona | issuers accredited through an onboarding process |
+| User Agent | issuers accredited through an onboarding process |
+| Badge | anyone: an organisation issues badges to its own people |
 
-## How they chain
+A Service credential counts only when its issuer is the service itself or another service of the same corporation.
 
-A Badge is trusted because its issuer is trust-resolved: the issuer is a Verifiable Service, which presents a Service credential, which leads to an Organization credential, which was issued by an accredited ECS issuer, which the ECS ecosystem accredited. The Badge's title and department are facts about the person, not authorizations: the authorization is the issuer's.
+Organization and Persona credentials are anchored with a revocable digest, so they can be withdrawn. They always expire. The Service credential is anchored with a plain digest. User Agent and Badge credentials are private AnonCreds credentials and are never published.
 
-## Reserved fragments
+A Badge states facts. It does not grant permissions. A verifier decides what a badge holder may do.
 
-The ECS ecosystem publishes one schema credential per ECS under fixed DID Document fragments, and services publish their Service, Organization and Persona credentials under fixed fragments too. The fixed names are what let a resolver find them without guessing.
+## Which ecosystem to believe
 
-## Where next
+Anyone can create an [ecosystem](../ecosystems/index.md) and publish a schema called "Organization". So each wallet and each service keeps a whitelist of the ecosystems it trusts for these credentials.
 
-- [Verifiable Trust Credentials](./verifiable-trust-credentials.md): the formats these schemas use.
-- Reference: the [five schemas, claim by claim](../../reference/credentials/essential-credential-schemas.md).
-- Build: [Become trusted](../../build/verifiable-services/index.md).
-- Specification: Verifiable Trust v4, Essential Credential Schemas.
+The whitelist names each ecosystem by its registry and its number on that registry, not by its identifier. The number never changes, while the identifier can be rotated. Each line also records when you added it. An ecosystem that was created after that time does not count, which stops someone from claiming a number you listed too early.
+
+```mermaid
+flowchart TB
+  C["Credential"] --> E["Which ecosystem published its schema?"]
+  E --> W{"On my whitelist?"}
+  W -->|yes| T["Keep checking"]
+  W -->|no| X["Not trusted"]
+```
+
+The list should cover all five schemas. A list without the Service schema, or without both Organization and Persona, can trust no service at all.
+
+An ecosystem may offer only some of the five. When a verifier reads an essential schema, it compares the schema with a fixed fingerprint published in the specification, so that an altered schema does not pass.
+
+## Next
+
+- [The attributes of each schema](../../reference/credentials/essential-credential-schemas.md)
+- [Trust resolution](./trust-resolution.md)
+- Specification: [Verifiable Trust, essential credential schemas](https://verana-labs.github.io/verifiable-trust-spec/#ecs-essential-credential-schemas).

@@ -1,70 +1,43 @@
 ---
-title: Verifiable User Agents and wallets
-description: "What a wallet, messenger or agentic browser does on Verana: three questions, a Proof-of-Trust, two integration tracks."
-sidebar_position: 3
+title: Verifiable user agents
+description: "Wallets and browsers that check services, issuers and verifiers for you."
+sidebar_position: 8
 ---
 
-import ProofOfTrustExample from '@site/src/components/ProofOfTrustExample';
+# Verifiable user agents
 
-# Verifiable User Agents and wallets
-
-A Verifiable User Agent is software that acts for a person, a mobile identity wallet, a DIDComm messenger, an agentic browser, and that refuses to trust blindly. Before it connects to a service, accepts a credential or shares one, it asks the network and shows the person the answer.
-
-## The three questions
-
-| | Question | When | Answer from |
-|---|---|---|---|
-| Q1 | Is this service a trusted Verifiable Service, and who operates it? | on every new connection | trust resolution of the service DID |
-| Q2 | Is this service accredited to issue this credential, in this ecosystem? | on every credential offer | the issuer's accreditation on the registry |
-| Q3 | Is this service accredited to request this credential? | on every presentation request | the verifier's accreditation on the registry |
+A user agent is the software you use to meet services: a wallet, a browser, a messaging app. A verifiable user agent checks them for you before you share anything.
 
 ```mermaid
-flowchart LR
-  P[Person] --> W[Verifiable User Agent]
-  W -->|Q1 who is this service| T[Trust resolution]
-  W -->|Q2 may it issue this| R[(Accreditations on the registry)]
-  W -->|Q3 may it request this| R
-  T --> S[Proof-of-Trust shown to the person]
-  R --> S
+flowchart TB
+  YOU["You"] --> UA["Verifiable user agent"]
+  UA --> Q1{"Is the service trusted?"}
+  Q1 -->|no| STOP["Do not connect"]
+  Q1 -->|yes| Q2{"May it issue or ask for this credential?"}
+  Q2 -->|no| REFUSE["Refuse"]
+  Q2 -->|yes| ASK["Show you who is asking, then act on your choice"]
 ```
 
-A failed Q1 means no connection. A failed Q2 or Q3 means the accept or share action is blocked or demoted behind an explicit warning; it never happens silently.
+## What it does
 
-## The Proof-of-Trust
+- It connects only to services that pass [trust resolution](./trust-resolution.md).
+- It checks that an issuer may issue what it offers, and that a verifier may ask for what it requests.
+- It shows you who runs the service, so that you decide with real information. This is the proof of trust.
+- It supports DIDComm Messaging version 2.
+- It presents its own user agent credential when a service asks for it.
 
-The integration guideline requires every integrated wallet to show the answer to Q1 the same way, so people learn to read it once:
+For example, a travel site asks your wallet for your passport data. Your wallet checks that the site is a verified company and that the ecosystem of the passport credential lets it ask. Only then does it show you the request.
 
-1. The verdict: trusted, untrusted, or could not verify, with the service DID and the time of evaluation.
-2. The service: name, type, logo, description, from its ECS Service credential.
-3. Who operates it: legal name, country, registry identifier, from the ECS Organization or Persona credential.
-4. The other credentials the service or its operator present, each with its own validity mark.
-5. The trust chain behind each credential, issuer to grantor to ecosystem, with the failures, when any, as first-class content.
+## Its own credential
 
-Wallets keep their own look; the order, the states and the iconography are the shared contract. Nothing is invented: no stars, no scores beyond what resolution returned.
+A user agent carries a User Agent credential, issued by an accredited issuer. It names the software and its version. It tells a service that the software at the other end follows the rules. The vendor earns a small share of the fees on exchanges made through its software, see [business model](../ecosystems/business-model.md).
 
-What a person sees for the playground's accredited demo issuer, and for its untrusted demo service:
+## Which exchanges it can handle alone
 
-<ProofOfTrustExample variant="trusted" />
-<ProofOfTrustExample variant="untrusted" />
+A wallet has no service entry, so it cannot record anything on the registry. When a wallet asks another party to show a credential, it can only do so where no record is required: a schema that anyone may verify, no fee, no validity period and no anchoring. Exchanges over OpenID4VC standards are also limited to cases that need no record.
 
-The [playground](https://playground.testnet.verana.network/personal-wallets) renders these cards live for every demo service, and its component is the reference wallets copy.
+## Next
 
-## Two integration tracks
-
-**Native.** The wallet speaks DIDComm. It connects to services over the bootstrap channel, resolves trust before the connection is used, receives AnonCreds or W3C credentials and presents them with selective disclosure.
-
-**Bridge.** The wallet is built on OpenID4VC, in the style of the European wallets. It keeps its OpenID4VCI and OpenID4VP flows unchanged and adds trust resolution of the issuer or verifier DID around its consent screens, rendering the Proof-of-Trust above the fold. Only resolvable DID methods qualify, did:web and did:webvh: a bare key cannot present credentials, so it cannot be trusted.
-
-## The user agent credential
-
-:::warning Not yet enforced
-Issuance of User Agent credentials by wallet vendors is not yet generally available, so services do not request the credential today and wallets do not check each other's. Wallets integrated under the current guideline are not presented as full Verifiable User Agents for that reason.
-:::
-
-A full Verifiable User Agent also carries an ECS User Agent credential, issued by its vendor, which a service may ask for before serving it, and which identifies the software without identifying the person. It is a private AnonCreds credential, presented with selective disclosure. It says nothing about the person: identifying the human behind the agent is out of its scope, and a service that needs it does so separately, through whatever credential its own context calls for, such as an ECS Badge for an employee or member, or an identity credential from an ecosystem that governs one.
-
-## Where next
-
-- Build: [Personal wallets](../../build/personal-wallets/index.md), and the normative [integration guideline](https://github.com/verana-labs/verana-spec/blob/main/playground/guidelines/personal-wallet-integration.md).
-- Try it live: the integrated wallets on the [playground](https://playground.testnet.verana.network/personal-wallets).
-- Specification: Verifiable Trust v4, `VUA-REQ`, `VUA-CONN-VS`, `CIT`, `PRT`.
+- [Connection flows](./connection-flows.md)
+- [Add Verana to a wallet](../../build/personal-wallets/index.md)
+- Specification: [Verifiable Trust, user agents](https://verana-labs.github.io/verifiable-trust-spec/#vua-req-requirements-for-a-user-agent-to-qualify-as-a-verifiable-user-agent-vua).

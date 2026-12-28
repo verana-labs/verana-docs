@@ -1,55 +1,87 @@
 ---
-title: Trust resolution and Proof-of-Trust
-description: "The recursive verification of a DID, where it ends, what fails, and where it runs."
+title: Trust resolution
+description: "From an identifier to a yes or no: every credential, issuer and accreditation is checked."
 sidebar_position: 6
 ---
 
-# Trust resolution and Proof-of-Trust
+# Trust resolution
 
-Trust resolution turns a DID into a decision. Given the DID of a service, it verifies the credentials the service presents, checks on the registry that each issuer was accredited to issue them, and does the same for each issuer in turn, until it reaches an ecosystem DID. If every step of the identity chain holds, the service is trusted and a Proof-of-Trust can be shown. If one fails, the service is not.
+Trust resolution answers one question: is this service trustworthy right now? It starts from the service's identifier and checks every link up to an ecosystem you trust. One broken link means the answer is no.
 
 ```mermaid
 flowchart TB
-  A[Resolve the DID<br/>fetch the DID Document] --> B[Fetch the linked presentations]
-  B --> C[Verify each credential's proof]
-  C --> D[Resolve its schema credential<br/>verify it, check the schema exists on the registry]
-  D --> E[Determine issuance time<br/>W3C: the anchored digest]
-  E --> F[Check the issuer's accreditation<br/>on the registry, at that time]
-  F --> G{Issuer is an ecosystem DID?}
-  G -->|no| H[Recurse: the issuer must itself<br/>be a Verifiable Service]
-  H --> B
-  G -->|yes| T[Trust root reached]
+  A["Read the identity document"] --> B["Check each credential's signature"]
+  B --> C["Find its schema and the ecosystem behind it"]
+  C --> D["Find when it was issued"]
+  D --> E["Was the issuer allowed to issue it?"]
+  E --> F["Is the issuer itself a verifiable service?"]
+  F -->|check the issuer the same way| A
+  C --> G["Trust root: a whitelisted ecosystem"]
 ```
 
-## The steps, in words
+## Inputs
 
-1. Resolve the DID and read its DID Document: the linked presentations and the endpoints.
-2. Verify each presented credential cryptographically: a signature for W3C, a proof for AnonCreds, the issuer-signed token and the key binding for SD-JWT.
-3. Resolve the schema credential each credential references, verify it, and confirm that an ecosystem DID issued it and that it binds to a schema that exists on the registry.
-4. For W3C credentials, recompute the digest and find it on the registry: its block time is the issuance time.
-5. Check on the registry that the issuer held an active issuer accreditation for that schema, at the issuance time for W3C credentials, now for the others.
-6. Every issuer met along the way must itself be a Verifiable Service: resolve it and repeat. The recursion ends at the ecosystem DID, which issued the schema credential and is the trust root of that chain.
-7. A failure in the identity chain (Service, Organization or Persona) makes the DID untrusted. Each other credential the DID presents gets its own mark and does not change the verdict.
+- The identifier of the service.
+- The state of the [registry](../network/verifiable-public-registry.md): entries, accreditations, digests, sanctions.
+- The identity documents and credentials, read from the web.
+- Your [whitelist](./essential-credential-schemas.md) of essential credential ecosystems.
 
-## What the result says
+## The answer
 
-A trusted verdict means: this DID presents a valid Service credential, and either it or the issuer of that Service credential presents exactly one valid Organization or Persona credential, and every link back to an ECS ecosystem the resolver trusts holds. The verdict carries the moment it was evaluated and, when the credentials or accreditations involved expire, the earliest of those expiries. Past that moment the verdict no longer holds; this is not a cache going stale.
+A verifiable trust resolution gives a trusted or not trusted answer, with the reason when it is not. It also gives the credentials it checked, each with its own result, issuer and end date.
 
-Beyond the verdict, resolution yields the claims of the identity credentials, the other credentials the service presents with their own verdicts, the accreditations the DID holds, and the endpoints it declares. That is the material of a Proof-of-Trust.
+The answer holds for one moment, called the evaluated time: the time the resolver ran the check. It comes with the earliest moment it stops holding, such as the first expiry along the chain.
 
-## Where it runs
+Anyone can run a resolution from public data. In practice an [indexer](../discovery/indexing.md) does it for you, and a verifier that needs certainty can redo it itself. The registry never resolves anything.
 
-Resolution is deterministic and anyone can run it from public data. In practice three places do:
+## A walk through a chain of trust
 
-- **The indexer** resolves every DID it finds and keeps the verdicts current, re-evaluating when a transaction touches the DID or when the service asks it to. Wallets, the frontend and the graph read its answers.
-- **The VS Agent** resolves peers before accepting connections and credentials, caching positive answers briefly and never negative ones.
-- **A wallet** resolves through an indexer, public or self-hosted, and shows the result.
+A customer opens a chat with "Acme Support".
 
-The registry itself never resolves anything. It stores the facts resolution relies on.
+```mermaid
+flowchart TB
+  CHAT["Acme Support service"] -->|Service credential, signed by| ACME["Acme's own service"]
+  ACME -->|Organization credential, signed by| CERT["Accredited identity issuer"]
+  CERT -->|accredited by| ECO["ECS ecosystem (on your whitelist)"]
+```
 
-## Where next
+1. The customer's wallet reads the identity document of Acme Support.
+2. It finds one Service credential, signed by Acme's own identifier, not by the chat service.
+3. So it looks at Acme. Acme presents one Organization credential. Acme and the chat service belong to the same corporation.
+4. The Organization credential was signed by an issuer that the ecosystem accredited, at the time it was anchored.
+5. The issuer is itself a verifiable service, so it is checked the same way.
+6. The chain ends at the ecosystem, which the wallet trusts. The answer is: trusted.
 
-- [The three connection flows](./connection-flows.md): when resolution happens.
-- Reference: the indexer's [resolve endpoint](../../reference/indexer-api/index.md).
-- Try it live: the Proof-of-Trust cards on the [playground](https://playground.testnet.verana.network) are live resolutions.
-- Specification: Verifiable Trust v4, `TR`; Indexer v4, trust evaluation lifecycle.
+## What makes a service untrusted
+
+- The identifier does not lead to a readable identity document.
+- The Service credential is missing, or there is more than one.
+- The Organization or Persona credential is missing or doubled, or is present where it must not be.
+- The service and the issuer of its Service credential belong to different corporations.
+- A signature is wrong, a key is revoked, or the content does not match the schema.
+- The issuer was not allowed to issue it when it mattered, or is not itself a verifiable service today.
+- The ecosystem behind a schema is not on your whitelist.
+- A digest was revoked, or a credential expired.
+- A participation or corporation involved was excluded.
+
+A problem with an extra credential only removes that credential. A problem with a credential the service needs makes the whole service untrusted.
+
+## Time, exclusions and windows
+
+**Issued then, checked now.** For an anchored credential, the issuer must have been accredited when it was issued. A later expiry or revocation of that accreditation does not cancel it. For a credential without a digest, the issuer must be allowed to issue now. Where a schema lets anyone issue, no accreditation is needed.
+
+**Holder relationships.** Some schemas require the holder to have an accreditation, validated by the issuer. When it ends, the credential stops counting.
+
+**Exclusion.** An [exclusion](../ecosystems/sanctions.md) is the strong sanction. Everything the excluded participation or corporation issued or validated stops being trusted, whatever its age, and so does the branch below it. An unpaid slash is different: it blocks new actions but cancels nothing already done.
+
+**Rotation.** After an identifier is [rotated](./service-registration.md), credentials naming the former one still count during the transition window, if they were issued before the rotation. A credential without a digest counts until the window closes.
+
+## When the answer changes
+
+A change on the registry, or a service announcing that its documents changed, makes resolvers check again. Some changes need no event: a credential or key simply expires. So a stored answer is always read together with its end time.
+
+## Next
+
+- [Connection flows](./connection-flows.md)
+- [Indexing](../discovery/indexing.md)
+- Specification: [Verifiable Trust, trust resolution](https://verana-labs.github.io/verifiable-trust-spec/#tr-trust-resolution).

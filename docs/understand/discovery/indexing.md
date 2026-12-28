@@ -1,45 +1,64 @@
 ---
-title: Indexing the trust network
-description: "What the indexer does: replay the chain, resolve every DID, evaluate trust, serve queries and streams. Why anyone can run one."
+title: Indexing
+description: "An indexer follows the registry from its start, resolves trust, and tells you what changed."
 sidebar_position: 1
 ---
 
-# Indexing the trust network
+# Indexing
 
-The registry stores facts; it does not interpret them. The indexer is the component that reads every block, follows every DID the registry mentions to its DID Document and its credentials, runs trust resolution on each, and serves the result. It is where the network becomes queryable.
+The registry keeps the current state only. It does not keep the history of exchanges, payouts or past values, and it does not check credentials. An indexer fills that gap. It reads every block from the first one and builds a queryable view.
+
+Think of a bank. The vault holds the money. The statements tell you what happened, when and to whom.
 
 ```mermaid
 flowchart LR
-  N[(Registry blocks)] --> R[Replay and store<br/>every entity with its history]
-  R --> D[Resolve DIDs<br/>fetch DID Documents and presentations]
-  D --> T[Evaluate trust<br/>verdict and expiry per DID]
-  T --> Q[Serve<br/>REST, WebSocket, TRQP]
-  Q --> G[Trust graph]
-  Q --> W[Wallets, agents, frontend]
+  CH["Registry blocks, transactions and events"] --> IX["Indexer"]
+  WEB["Identity documents and credentials"] --> IX
+  IX --> E["Entries, history and counters"]
+  IX --> T["Trust answers"]
+  IX --> S["Change streams"]
 ```
-
-## What it keeps
-
-Every corporation, ecosystem, governance framework, schema, participant entry, deposit, delegation, digest and exchange rate, with the block at which each changed, so a question can be asked as of any height. Statistics per ecosystem, schema and participant: how many active participants, how many credentials issued and verified, how much deposit, how many slashes.
-
-## What it computes
-
-For every DID it meets it performs trust resolution and records the verdict, the time of evaluation and the exact moment the verdict expires. It re-evaluates when a transaction touches the DID or anything the verdict depended on, and when a service asks it to after changing its DID Document. The verdict is not a cache with a time to live; it is a derived fact with a known boundary.
 
 ## What it serves
 
-- A REST API over every entity, with filtering, keyset pagination and point-in-time reads.
-- A resolve endpoint that returns the verdict and the material of a Proof-of-Trust, section by section.
-- A WebSocket stream of registry events, scoped to DIDs or to a corporation, with a catch-up pattern that leaves no gap.
-- The ToIP Trust Registry Query Protocol, for relying parties that speak that standard.
+- Every registry entry, with derived values, its history and its deleted entries.
+- Records of credential issuances and presentations, epochs and payouts, which exist only as events.
+- [Trust resolution](../identity/trust-resolution.md) results for the services it knows.
+- [Trust registry queries](./trqp.md).
+- The list of essential credential ecosystems it is configured with, so you know what it trusts.
 
-## Why run your own
+## When it reads again
 
-The public indexer is a convenience. A wallet vendor, a service operator or an auditor that wants to depend on nobody runs its own indexer against its own node: the data is public and the rules are specified, so two indexers agree when they see the same registry and the same published documents. Search results on Verana rest on data you can verify yourself.
+An indexer fetches a service's identity document and credentials when something on the registry calls for it: a registration, a rotation, or a service announcing that its documents changed. It does not poll on a timer. So a service that edits its documents must say so.
 
-## Where next
+Time passing changes answers without any event. The indexer works those out when you ask.
 
-- [The trust graph](./trust-graph.md): the query layer built on the indexer.
-- Build: [Run the indexer](../../build/run-infrastructure/index.md).
-- Reference: [Indexer API](../../reference/indexer-api/index.md).
-- Specification: Indexer v4.
+## Change streams
+
+Instead of asking again and again, you can follow changes.
+
+```mermaid
+sequenceDiagram
+  participant A as Your application
+  participant I as Indexer
+  A->>I: list the services you already know
+  A->>I: subscribe to changes
+  I-->>A: a service changed
+  Note over A: connection lost
+  A->>I: give me what changed since my last position
+```
+
+- The resolver stream reports changes to what resolvers answer for a service: its trust, identifiers, credentials and accreditations.
+- The events stream reports registry activity that concerns you: your entries, your corporation, your accounts, your exchanges.
+
+Both let you catch up after a break.
+
+## Who decides
+
+An indexer computes from public data with published rules, so anyone can check its answers. When a decision is important, verify it yourself.
+
+## Next
+
+- [Indexer reference](../../reference/indexer/index.md)
+- [Run an indexer](../../build/run-infrastructure/20-indexer.md)
+- Specification: [indexer v5](https://github.com/verana-labs/verana-spec/blob/main/v5/verana-indexer/spec.md).

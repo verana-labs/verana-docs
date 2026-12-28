@@ -1,17 +1,25 @@
 ---
 title: Ecosystems
+sidebar_position: 0
 ---
 
 # Ecosystems
 
-An ecosystem defines credential schemas, accredits the organisations that may issue and verify them, publishes its governance framework, and can run a business model on top. This is the first pillar of Verana.
+An ecosystem defines credential schemas, publishes a governance framework, and accredits the parties that may issue and verify. It can run a business model and sanction those who break its rules.
+
+```mermaid
+flowchart LR
+  F["Governance framework"] --> S["Credential schema"] --> T["Accreditation tree"] --> O["Onboarding"] --> X["Fees, deposits, sanctions"]
+```
 
 1. [Ecosystems and governance frameworks](./ecosystems-and-governance-frameworks.md)
-2. [Corporations and operators](./corporations-and-operators.md)
-3. [Credential schemas](./credential-schemas.md)
-4. [The participant tree and accreditation](./participant-tree-and-accreditation.md)
-5. [Onboarding processes](./onboarding-processes.md)
-6. [The business model](./business-model.md)
-7. [Trust deposit, slashing and reputation](./trust-deposit-and-reputation.md)
+2. [Credential schemas](./credential-schemas.md)
+3. [The accreditation tree](./accreditation-tree.md)
+4. [Onboarding processes](./onboarding-processes.md)
+5. [Corporations and delegates](./corporations-and-delegates.md)
+6. [Sponsored corporations](./sponsored-corporations.md)
+7. [Trust deposit and reputation](./trust-deposit-and-reputation.md)
+8. [Sanctions](./sanctions.md)
+9. [The business model](./business-model.md)
 
-Build on it: [Ecosystems with the Frontend](../../build/ecosystems/index.md). See it live: the [Vesta story](https://playground.testnet.verana.network/usecases/vesta).
+Build on it: [Ecosystem guides](../../build/ecosystems/index.md).

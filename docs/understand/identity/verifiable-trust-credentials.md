@@ -1,46 +1,86 @@
 ---
-title: Verifiable Trust Credentials
-description: "What makes a credential a Verifiable Trust Credential, the three formats, and when to use which."
-sidebar_position: 5
+title: Verifiable trust credentials
+description: "JSON Schema credentials, trust credentials, the four containers, and how signatures are checked."
+sidebar_position: 3
 ---
 
-# Verifiable Trust Credentials
+# Verifiable trust credentials
 
-A Verifiable Trust Credential is a credential that can be traced to an ecosystem on the registry. The trace runs through one object: the schema credential the ecosystem DID issued about the credential schema. Any credential that points to it, directly or indirectly, lets a verifier find the schema, the ecosystem, the issuer's accreditation, and so decide.
+A credential is a signed statement, such as "this company is registered" or "this person may sell insurance". A verifiable trust credential is one that follows the rules of an ecosystem, so that a verifier can tell whether the issuer was allowed to sign it.
+
+Two kinds of credential work together.
+
+- The **JSON Schema credential** is signed by the ecosystem. It says: this schema on the registry is ours. The ecosystem publishes it in its own identity document.
+- The **verifiable trust credential** is signed by an accredited issuer. It carries the facts, and it points back to the JSON Schema credential.
 
 ```mermaid
-flowchart LR
-  C[Credential] -->|references| J[Schema credential<br/>issued by the ecosystem DID]
-  J -->|binds to| S[Credential schema<br/>on the registry]
-  S --> E[Ecosystem]
-  C -->|issued by| I[Issuer DID]
-  I -->|accredited for S| E
+flowchart TB
+  EC["Ecosystem identifier"] -->|signs| JSC["JSON Schema credential"]
+  JSC -->|points to| CS["Credential schema on the registry"]
+  ISS["Accredited issuer"] -->|signs| VTC["Verifiable trust credential"]
+  VTC -->|points to| JSC
+  VTC -->|is about| H["Holder"]
+  CS -->|says who may issue| ISS
 ```
 
-## Three formats
+A verifier follows the arrows from the credential up to the ecosystem. See [trust resolution](./trust-resolution.md).
 
-**W3C JSON-LD.** The format of everything public about services: ECS Service, Organization and Persona credentials, schema credentials, certifications a service publishes. The subject is a DID. The credential is published as a linked presentation in the DID Document. Its issuance time is objective: the issuer anchors the credential's digest on the registry, and the block time of that anchor is when it was issued, which is what the issuer's accreditation is checked against. Issued over vt-flow and DIDComm between agents.
+## The four containers
 
-**AnonCreds.** The format of private credentials on the DIDComm rail: ECS User Agent, ECS Badge, and any credential where unlinkability matters. No subject DID; presentations prove claims without revealing the credential. Selective disclosure and predicates (over eighteen without the birth date). Revocation through registries. Exchanged over DIDComm. The link to the schema runs through the credential definition, which names the schema credential.
+A container is the technical format of a credential. Each schema declares exactly one, and the choice cannot change later.
 
-**SD-JWT VC.** The format of OpenID4VC, the rail European-style wallets speak. Selective disclosure by design, holder binding, and optional revocation through Token Status Lists signed by the issuer, which v4 trust resolution does not evaluate. The link to the schema runs through type metadata that the ecosystem anchor serves for each schema and that every accredited issuer references, so wallets of different vendors agree on the type.
+| Container | Choose it when | Keep in mind |
+| --- | --- | --- |
+| W3C Verifiable Credential | the credential is public or auditable, and you need a provable issuance date | presentations can be linked |
+| AnonCreds | a person or software must show facts without being tracked, including answers like "over 18" without a birth date | no anchored issuance date |
+| SD-JWT | the holder reveals only some claims, and you want OpenID4VC wallets or anchored revocation | presentations can be linked |
+| ISO mdoc | the holder is a person with a mobile document wallet | persons only; no anchoring and no issuance fee in this version |
 
-## Which one when
+For example, a company registration suits W3C: it is public by nature. A proof of age suits AnonCreds: the shop should not be able to follow you from one visit to the next.
 
-| Need | Format |
-|---|---|
-| Say something public about a service or an organisation | W3C JSON-LD |
-| ECS User Agent and ECS Badge, or other private and unlinkable credentials | AnonCreds |
-| Reach wallets built on OpenID4VC | SD-JWT VC |
-| Both wallet populations | issue the same schema over both rails; the playground does |
+Public credentials can appear in a service's identity document. Private ones (AnonCreds, SD-JWT, mdoc) are never published there.
 
-## What stays the same across formats
+```mermaid
+flowchart TB
+  Q1{"Published in an identity document?"}
+  Q1 -->|yes| W["W3C"]
+  Q1 -->|no| Q2{"Must presentations be unlinkable?"}
+  Q2 -->|yes| A["AnonCreds"]
+  Q2 -->|no| Q3{"For persons with a mobile document wallet?"}
+  Q3 -->|yes| M["mdoc"]
+  Q3 -->|no| S["SD-JWT"]
+```
 
-The issuer must hold an active accreditation for the schema, the credential must reference the ecosystem's schema credential, and the wallet checks both at reception while the verifier checks them again at presentation. The formats differ in how private the credential is and in when the issuer's accreditation is evaluated: at anchored issuance time for W3C, at the present time for the two private formats.
+## Signatures and keys
 
-## Where next
+The allowed algorithms are a closed list, so that two verifiers reach the same result.
 
-- [Trust resolution](./trust-resolution.md): how a verifier walks the chain.
-- Reference: [Credential formats](../../reference/credentials/formats.md) side by side.
-- Build: [Issue credentials](../../build/verifiable-services/index.md).
-- Specification: Verifiable Trust v4, `VT-CRED-W3C`, `VT-CRED-ANON`, `VT-CRED-SDJWT`.
+- Trust resolution accepts identifiers of the did:web or did:webvh method only.
+- W3C credentials use an Ed25519 signature or an ML-DSA signature, which is designed to resist quantum computers.
+- SD-JWT credentials use ES256 or ML-DSA.
+- mdoc credentials use a COSE signature on the P-256 curve.
+
+The signing key must be listed in the issuer's identity document. A key that is expired or revoked stops verification from that moment. An issuer must not alter a key that has signed material still in use. It can remove the key or mark it revoked, and it is advised to keep former keys listed.
+
+## Limits on schemas
+
+The schema describes which facts a credential holds, in JSON Schema 2020-12. To make every verifier compute the same answer, some things are restricted. A verifier fetches nothing while checking a credential against a schema, and does not check text formats.
+
+A schema that breaks the limits validates no credential at all. That happens when the schema:
+
+- declares another JSON Schema version, or none;
+- refers to something outside itself, or to something that does not exist;
+- declares a version or an identifier below its top level, or uses the same anchor name twice;
+- uses certain keywords of older JSON Schema versions, such as the old definitions and dependencies keywords or recursive references;
+- contains a loop of references that never reaches the data;
+- uses a "multiple of" rule that is not a whole number;
+- uses a text pattern outside the allowed set, such as one with a backreference or a lookahead.
+
+A structure that repeats through a property or a list item, such as a tree of departments, is not a loop.
+
+## Next
+
+- [Credential exchanges](./credential-exchanges.md)
+- [Credential formats](../../reference/credentials/formats.md): examples of each container.
+- [Credential schemas](../ecosystems/credential-schemas.md): how an ecosystem declares them.
+- Specification: [Verifiable Trust, credentials](https://verana-labs.github.io/verifiable-trust-spec/#vt-cred-verifiable-trust-credential).

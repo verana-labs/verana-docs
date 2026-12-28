@@ -1,46 +1,42 @@
 ---
-title: The trust graph
-description: "DIDs, corporations, ecosystems, schemas and credentials as a graph; faceted search and traversal queries, trusted-only by default."
+title: Trust graph
+description: "A search index over services, credentials, ecosystems and accreditations."
 sidebar_position: 2
 ---
 
-# The trust graph
+# Trust graph
 
-Search on the ordinary web indexes content and ranks it by signals anyone can game. Search on Verana indexes trust: who is accredited by whom, for what, since when, and what every service proves about itself. The trust graph is that index.
+:::info Draft
+This page follows the draft [Verana Graph v5 specification](https://github.com/verana-labs/verana-spec/pull/154). No v5 release exists yet.
+:::
+
+Sometimes you do not know the identifier you are looking for. You want "a verified travel agency in France that accepts my loyalty card". The trust graph answers that kind of question. It follows one indexer and links what it holds into a graph.
 
 ```mermaid
 flowchart LR
-  C[Corporation] -->|controls| E[Ecosystem]
-  E -->|owns| S[Credential schema]
-  C -->|owns| P[Participant entry]
-  P -->|for| S
-  P -->|validated by| P2[Parent participant]
-  DID[DID] -->|presents| CR[Credential]
-  CR -->|issued by| P
-  DID -->|declares| EP[Service endpoint]
+  CO["Corporation"] --> SVC["Service"]
+  SVC -->|presents| CR["Credential"]
+  CR -->|issued by| ISS["Issuer"]
+  CR -->|follows| SC["Credential schema"]
+  SC -->|belongs to| EC["Ecosystem"]
+  ISS -->|accredited in| EC
+  SVC -->|declares| EP["Endpoint"]
 ```
 
-## What is in it
+## What you can do
 
-Every DID the indexer trusts or has met, with its Essential Credentials and the other credentials it presents; every corporation, ecosystem, schema and participant entry by its stable registry identifier; every endpoint declared in a DID Document. Edges for ownership, control, accreditation, validation, issuance and presentation. Archived and revoked things stay reachable by traversal while something references them, but never come back as direct results.
+- Search the facts stated in published credentials, with filters and free text.
+- Rank and browse five kinds of result: services, ecosystems, corporations, credential schemas and service endpoints.
+- Walk the links: who issued this, which chain of validators stands behind an issuer, which credentials a service presents.
 
-## Two ways to ask
+## What to keep in mind
 
-**Search** runs over one surface at a time: DIDs, ecosystems, corporations, schemas or endpoints. It is ranked and faceted: a free-text query plus filters such as the ecosystem, the schema, the country of the operator, the type of endpoint. It returns snippets, compact cards whose field groups the caller selects. By default it returns only trusted results.
+- Results contain trusted entries by default.
+- The graph holds the current state, not the history.
+- It is public and needs no account.
+- A search result is not a verification. It tells you where to look. Before you rely on a service, [resolve its trust](../identity/trust-resolution.md) yourself.
 
-**Traverse** runs one of a fixed set of canonical queries from a starting point: the trust summary of a DID, the participants of a DID by role, the validator chain of an accreditation, the issuers of a schema, the ecosystems a corporation controls. Each query has a defined input and output, so a client can rely on it.
+## Next
 
-## The questions it answers
-
-Where is the customer support agent of this telecom company. Which shops in this city hold a verified business credential and sell a given product. Which ecosystems issue a given certification, and how many accredited issuers do they have. Who validated this issuer, and is that chain intact. Which services does this organisation operate.
-
-## Who uses it
-
-The search UI, for people. The Verana MCP server, for AI agents that need to find a counterpart by what it proves. Wallets, to enrich what they show. Ecosystems and auditors, to watch their tree.
-
-## Where next
-
-- [TRQP](./trqp.md): the standard query protocol next to the graph.
-- Build: [Run the graph and search](../../build/run-infrastructure/index.md); [See your service in the graph](../../build/verifiable-services/index.md).
-- Try it live: [search on testnet](https://search.testnet.verana.network).
-- Reference: [Graph API](../../reference/graph-api/index.md). Specification: Graph v4.
+- [Indexing](./indexing.md)
+- [Graph reference](../../reference/graph/index.md)
