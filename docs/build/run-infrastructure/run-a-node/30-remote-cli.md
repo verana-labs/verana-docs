@@ -1,119 +1,79 @@
 ---
-rework: draft
+title: Use the remote CLI
+description: "Query a Verana network and send transactions with veranad, without running a node."
+persona: operator
+surface: cli
+verified_on: pending
 ---
 
 # Using Remote CLI
 
-To interact with the Verana blockchain remotely, you can use the CLI (`veranad`) to query data and send transactions to networks like `vna-testnet-1` or `vna-mainnet-1`.
+You use `veranad` on your computer against a public node.
 
-## Pre-Requisites
+## Goal
 
-> **Prerequisite:** Ensure the `veranad` binary is installed and up-to-date.  
-> See [Install or Update Veranad Binary](./12-prerequisites.md#1-install-or-update-the-veranad-binary).
+You read data from a network and send a transaction to it.
 
-> **Tip:** If you have not created an account yet, see [Create and Fund an Account](./12-prerequisites.md#3-create-and-fund-an-account).
+## Prerequisites
 
-Environment variables to use with the documentation examples:
+- [The `veranad` binary](./12-prerequisites.md#1-install-or-update-the-veranad-binary).
+- [An account with test coins](./12-prerequisites.md#3-create-and-fund-an-account).
 
-Local environment (isolated node from `setup_primary_validator.sh`)
-```
-FAUCET_ACC="cooluser"
-FAUCET_ACC_LIT=verana16mzeyu9l6kua2cdg9x0jk5g6e7h0kk8q6uadu4
-CHAIN_ID="vna-testnet-1"
-NODE_RPC=http://localhost:26657
-```
+## Steps
 
-betanet environment (ephemeral; may be offline)
-```
-FAUCET_ACC="faucet"
-FAUCET_ACC_LIT=verana167vrykn5vhp8v9rng69xf0jzvqa3v79etmr0t2
-CHAIN_ID="vna-betanet-1"
-NODE_RPC=https://rpc.vna-betanet-1.devnet.verana.network
-```
+### 1. Choose the network
 
-Branch-based ephemeral environment (K8s)
-```
-# Namespace defaults to vna-devnet-<branch> with slashes replaced by hyphens
-# Example branch: feature/foo -> vna-devnet-feature-foo
-CHAIN_ID="vna-devnet-feature-foo"
-NODE_RPC="https://rpc.${CHAIN_ID}.devnet.verana.network"
-```
-
-devnet environment
-```
-FAUCET_ACC="faucet"
-FAUCET_ACC_LIT=verana167vrykn5vhp8v9rng69xf0jzvqa3v79etmr0t2
-CHAIN_ID="vna-devnet-1"
-NODE_RPC=http://node1.devnet.verana.network:26657
-```
-
-Testnet environment
-```
-FAUCET_ACC="faucet"
-FAUCET_ACC_LIT=verana167vrykn5vhp8v9rng69xf0jzvqa3v79etmr0t2
-CHAIN_ID="vna-testnet-1"
-NODE_RPC=https://rpc.testnet.verana.network
-```
-
-## Example Commands
-
-
-Query Balances on vna-testnet-1
+| Network | `CHAIN_ID` | `NODE_RPC` |
+|---|---|---|
+| testnet | `vna-testnet-1` | `https://rpc.testnet.verana.network` |
+| devnet | `vna-devnet-1` | `https://rpc.devnet.verana.network` |
+| [local node](./20-local-node-isolated.md) | `vna-testnet-1` | `http://localhost:26657` |
 
 ```bash
-veranad q bank balances $FAUCET_ACC_LIT \
-  --node $NODE_RPC
+export CHAIN_ID=vna-testnet-1
+export NODE_RPC=https://rpc.testnet.verana.network
 ```
 
-Send Tokens to Another Address
+### 2. Query
 
 ```bash
-veranad tx bank send <from-wallet> <to-wallet> 100000uvna \
+veranad query bank balances <address> --node $NODE_RPC
+veranad query ec list-ecosystems --node $NODE_RPC
+veranad query ec get-ecosystem 1 --node $NODE_RPC
+veranad query block --type=height 100 --node $NODE_RPC
+```
+
+### 3. Send coins
+
+```bash
+veranad tx bank send my-account <recipient-address> 100000uvna \
   --chain-id $CHAIN_ID --node $NODE_RPC \
-  --gas auto --fees 600000uvna
+  --keyring-backend file \
+  --gas auto --gas-adjustment 1.4 --gas-prices 0.0025uvna
 ```
 
-Query the Ecosystem module (`ec`, which replaces the former Trust Registry module):
-```bash
-veranad q ec list-ecosystems --node $NODE_RPC
-```
+The command shows the transaction and asks you to confirm. It then prints a `txhash`. `code: 0` here only means that the transaction entered the mempool.
 
-Query a single ecosystem by id:
-```bash
-veranad q ec get-ecosystem 1 --node $NODE_RPC
-```
+On a local node, the gas price is `0.25uvna`.
 
-Creating ecosystems, participants, and credential schemas is done on behalf of a Corporation. See the [module reference](../../../reference/cli/veranad/02-ec.md) for the full transaction flow.
-
-Query Blocks
+## Verify
 
 ```bash
-veranad q block 100 --type=height \
-  --node $NODE_RPC
+veranad query tx <txhash> --node $NODE_RPC
+veranad query bank balances <recipient-address> --node $NODE_RPC
 ```
 
-## Transfers & Fees
+The transaction shows `code: 0` and the recipient has the coins.
 
-Typical Verana testnet transfer (uvna) with explicit fees:
+## Troubleshooting
 
-```bash
-FROM="alice"
-TO="verana1..."
-AMOUNT="100000uvna"
+| Symptom | Cause | Fix |
+|---|---|---|
+| `insufficient fees` | The gas price is too low | Use `--gas-prices 0.0025uvna` or more |
+| `account ... not found` | The sender has no coins on this network | [Fund the account](./12-prerequisites.md#3-create-and-fund-an-account) |
+| `tx ... not found` | The transaction is not in a block yet | Wait a few seconds and query again |
 
-veranad tx bank send "$FROM" "$TO" "$AMOUNT" \
-  --chain-id "$CHAIN_ID" \
-  --node "$NODE_RPC" \
-  --gas auto \
-  --fees 600000uvna \
-  --keyring-backend test \
-  --yes
-```
+## Next
 
-Check balance:
-
-```bash
-veranad q bank balances "$TO" --node "$NODE_RPC" -o json | jq
-```
-
-Refer to the [Environments section](../environments/10-environments.md) for details on RPC endpoints for other networks.
+- [Command reference](../../../reference/cli/veranad/index.md). Ecosystems, schemas and participants are managed for a corporation by an authorized operator.
+- [Environments and endpoints](../environments/10-environments.md).

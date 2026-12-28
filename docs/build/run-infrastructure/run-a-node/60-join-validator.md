@@ -1,356 +1,134 @@
 ---
-rework: draft
+title: Join as a validator
+description: "Turn a synced Verana node into a validator, watch it, and unjail it."
+persona: operator
+surface: cli
+verified_on: pending
 ---
 
 # Join as a Validator
 
-This guide provides comprehensive instructions for joining the Verana testnet as a validator.
+A validator signs blocks and earns rewards for it. It loses part of its stake if it goes offline or signs two blocks at one height.
 
----
+## Goal
 
-## Table of Contents
-
-1. [What is a Validator?](#what-is-a-validator)
-2. [Prerequisites](#prerequisites)
-3. [Environment Parameters](#environment-parameters)
-4. [Security Considerations](#security-considerations)
-5. [Create Validator](#create-validator)
-6. [Validator Operations](#validator-operations)
-7. [System Configuration](#system-configuration)
-8. [Maintenance](#maintenance)
-9. [Troubleshooting](#troubleshooting)
-10. [Best Practices](#best-practices)
-
----
-
-## What is a Validator?
-
-Validators are responsible for committing new blocks to the blockchain through an automated voting process. They participate in consensus by voting on blocks and are rewarded for their service. A validator's stake can be slashed if they:
-- Become unavailable
-- Sign blocks at the same height (double-signing)
-- Violate network rules
-
----
+Your node is in the validator set of `vna-testnet-1` and signs blocks.
 
 ## Prerequisites
 
-> **Prerequisite:** Ensure the `veranad` binary is installed and up-to-date.  
-> See [Install or Update Veranad Binary](./12-prerequisites.md#1-install-or-update-the-veranad-binary).
+- A node that [joined testnet](./50-join-testnet.md) and has caught up: `catching_up` is `false`.
+- An [account with test coins](./12-prerequisites.md#3-create-and-fund-an-account) in a keyring on that server. This guide bonds 5 VNA.
+- A server that stays online, preferably [behind sentries](./70-sentry-architecture.md).
 
-> **Tip:** If you have not created an account yet, see [Create and Fund an Account](./12-prerequisites.md#3-create-and-fund-an-account).
+Know the live rules before you start ([all parameters](../../../reference/network/parameters.md)):
 
-- A running full node (see [Join Testnet](./50-join-testnet.md))
-- At least `1000000uvna` (1 VNA) for self-delegation — enough to satisfy the `min-self-delegation` used in the example below
-- A secure server with the following specifications:
-  - 32GB RAM
-  - 4+ CPU cores
-  - 1TB+ SSD storage
-  - Reliable internet connection (100+ Mbps)
-  - Static IP address
-  - 99.9% uptime
+| Rule | Value |
+|---|---|
+| Window in which missed blocks are counted | 100 blocks, about 10 minutes |
+| You are jailed when you miss | more than 50 of them, about 5 minutes offline |
+| Jail time | 10 minutes |
+| Stake lost for downtime | 1% |
+| Stake lost for double signing | 5%, and the validator is removed for good |
+| Active validators | up to 100, by stake |
+| Time to get unbonded stake back | 21 days |
 
----
+:::caution
+The chain stops if validators with more than one third of the stake are offline. Testnet has few validators, so do not bond a large amount before your node is stable.
+:::
 
-## Environment Parameters
+## Steps
 
-| Parameter | Value |
-|-----------|-------|
-| Chain ID | `vna-testnet-1` |
-| API | `https://api.testnet.verana.network` |
-| RPC | `https://rpc.testnet.verana.network` |
-| Explorer | `https://explorer.testnet.verana.network` |
-| Faucet | `https://faucet-vs.testnet.verana.network/invitation` |
+### 1. Create the validator file
 
----
-
-## Security Considerations
-
-### Sentry Node Architecture
-
-**We strongly recommend implementing a sentry node architecture to protect your validator from DDoS attacks:**
-
-```
-                    +----------------+
-                    |                |
-                    |  Sentry Node 1 |
-                    |                |
-                    +----------------+
-                           ^
-                           |
-                           v
-+----------------+  +----------------+  +----------------+
-|                |  |                |  |                |
-|  Sentry Node 2 |->|  Validator     |<-|  Sentry Node 3 |
-|                |  |                |  |                |
-+----------------+  +----------------+  +----------------+
-```
-
-See [Sentry Architecture and Connectivity](./70-sentry-architecture.md) for a partner-focused guide, including how to connect to Verana sentry hosts and how to structure your own sentry + validator topology.
-
-**Quick config note (validator):** set `pex = false` and use only sentry peers (with peer IDs) for `persistent_peers`.
-
-Example helper (pull sentry-only peers from the published list):
-```bash
-curl -s https://utc-public-bucket.s3.bhs.io.cloud.ovh.net/vna-testnet-1/persistent_peers/sentry_peers.json \
-  | jq -r '.persistent_peers'
-```
-
-Then update `~/.verana/config/config.toml`:
-```toml
-[p2p]
-pex = false
-persistent_peers = "<comma-separated-sentry-peers>"
-```
-
-### Key Management
-
-1. **Separate Keys:** Keep your validator key separate from your node.
-2. **Hardware Security:** Use a hardware wallet for the validator key.
-3. **Backup:** Regularly backup your keys and configuration.
-4. **Access Control:** Implement strict access controls to your validator server.
-
----
-
-## Create Validator
-
-### 1. Create a New Account
+Run this on the validator node. It holds the consensus key of your validator.
 
 ```bash
-# Create a new key
-veranad keys add <key-name> --keyring-backend test
-```
-> **Note:** Save the mnemonic phrase securely. You'll need it to recover your account.
-
-### 2. Get Testnet Tokens
-
-Request testnet tokens from the [Verana Faucet](https://faucet-vs.testnet.verana.network/invitation).
-
-```
-/to verana1sxau0xyttphpck7vhlvt8s82ez70nlzw2mhya0
-```
-*(Replace the address with your account address. You can use the command `veranad keys list --keyring-backend test` to find your address.)*
-
-### 3. Set Environment Variables
-
-Set the following variables for convenience (replace values as needed):
-
-```bash
-export validatorName=<key-name>
-export NODE_RPC=https://rpc.testnet.verana.network
 export CHAIN_ID=vna-testnet-1
+export KEY=my-account
+export MONIKER=my-validator
+
+cat > validator.json <<EOF
+{
+  "pubkey": $(veranad comet show-validator),
+  "amount": "5000000uvna",
+  "moniker": "$MONIKER",
+  "commission-rate": "0.1",
+  "commission-max-rate": "0.2",
+  "commission-max-change-rate": "0.01",
+  "min-self-delegation": "1000000"
+}
+EOF
+cat validator.json
 ```
 
-### 4. Prepare Validator Transaction
+| Field | Meaning |
+|---|---|
+| `amount` | Your self-delegation. Bond more than the minimum: if a downtime penalty takes you below `min-self-delegation`, you cannot unjail until you delegate more. |
+| `commission-rate` | Your share of the delegators' rewards. The network minimum is 0. |
+| `commission-max-rate` | The highest rate you can ever set. You cannot change it later. |
+| `commission-max-change-rate` | The largest rise in one day. You cannot change it later. |
+| `min-self-delegation` | In `uvna`. |
+
+### 2. Send the transaction
 
 ```bash
-# Fetch the validator operator address
-validatorOperatorAddress=$(veranad keys show $validatorName --keyring-backend test --bech val --address)
-
-# Check if the validator exists
-validatorStatus=$(veranad q staking validator $validatorOperatorAddress --node $NODE_RPC 2>&1)
-
-# Use provided pubkey or fetch from local tendermint
-pubkey_json=$(veranad tendermint show-validator)
-pubkey=$(echo $pubkey_json | jq -r '.key')
-
-# Create the JSON file for joining the validator
-echo '{
-"pubkey": {
-   "@type": "/cosmos.crypto.ed25519.PubKey",
-   "key": "'"$pubkey"'"
-},
-"amount": "990000000uvna",
-"moniker": "'"${validatorName}"'",
-"commission-rate": "0.1",
-"commission-max-rate": "0.2",
-"commission-max-change-rate": "0.01",
-"min-self-delegation": "1000000"
-}' > joiningvalidator.json
+veranad tx staking create-validator validator.json \
+  --from $KEY --keyring-backend file \
+  --chain-id $CHAIN_ID \
+  --gas auto --gas-adjustment 1.5 --gas-prices 0.0025uvna
 ```
 
-### 5. Create Validator Transaction
+The command uses your local node. It prints a `txhash`.
 
-Tokens are required to complete this step. If you don't have tokens yet, refer to step 2.
-
-> **Note:** The `commission-max-change-rate` is the maximum percentage point change per day. For example, 1% to 2% is a 1 percentage point change.
+### 3. Confirm it
 
 ```bash
-# Execute the create-validator transaction
-veranad tx staking create-validator ./joiningvalidator.json --from $validatorName --fees 600000uvna --chain-id $CHAIN_ID --node $NODE_RPC --keyring-backend test --yes
+veranad query tx <txhash>
 ```
 
-To verify that the transaction was successful, run the following command (you should not see any errors):
+`code` must be `0`. A `code: 0` at broadcast time is not enough.
+
+### 4. Back up the keys
+
+Keep two things offline:
+
+- the mnemonic of your account,
+- the file `~/.verana/config/priv_validator_key.json`, the consensus key.
+
+Never run two nodes with the same consensus key. They sign twice and you are removed.
+
+## Verify
 
 ```bash
-# Replace FB5EF0A6CC8460F77A6D33C2A8AC43CA2ADFBBBDDEAAA72292714297C74D196F with the txhash returned by the previous command
-veranad q tx FB5EF0A6CC8460F77A6D33C2A8AC43CA2ADFBBBDDEAAA72292714297C74D196F  --node $NODE_RPC
+VALOPER=$(veranad keys show $KEY --bech val -a --keyring-backend file)
+veranad query staking validator $VALOPER -o json | jq .validator
+veranad query slashing signing-info "$(veranad comet show-address)" -o json | jq .val_signing_info
 ```
 
----
-
-## Validator Operations
-
-### 1. View Validator Information
-
-```bash
-# View validator details
-veranad query staking validator \
-    "$(veranad keys show "$validatorName" --bech val -a --keyring-backend test)" \
-    --node "$NODE_RPC" \
-    --chain-id "$CHAIN_ID" -o json | jq
-
-# Check voting power (from RPC)
-curl -s "$NODE_RPC/status" | jq -r '.result.validator_info.voting_power'
-
-# View signing information (local validator)
-VALCONS=$(veranad tendermint show-address)
-veranad query slashing signing-info "$VALCONS" --node "$NODE_RPC" --chain-id "$CHAIN_ID" -o json | jq -r '.val_signing_info'
-
-# View signing information (remote-only)
-API_ENDPOINT="https://api.testnet.verana.network"
-# VALOPER="veranavaloper1..."  # set explicitly
-# or derive from a local key if you have it:
-VALOPER=$(veranad keys show "$validatorName" --bech val -a --keyring-backend test)
-CONS_PUBKEY_JSON=$(curl -s "$API_ENDPOINT/cosmos/staking/v1beta1/validators/$VALOPER" \
-  | jq -c '.validator.consensus_pubkey')
-HEX=$(veranad debug pubkey "$CONS_PUBKEY_JSON" | awk -F': ' '/Address:/{print $2}')
-VALCONS=$(veranad debug addr "$HEX" | awk -F': ' '/Bech32 Con:/{print $2}')
-veranad query slashing signing-info "$VALCONS" --node "$NODE_RPC" --chain-id "$CHAIN_ID" -o json | jq -r '.val_signing_info'
-```
-
-### 2. Unjail Validator
-
-If your validator gets jailed:
-
-```bash
-veranad tx slashing unjail \
-  --from "$validatorName" \
-  --chain-id "$CHAIN_ID" \
-  --node "$NODE_RPC" \
-  --keyring-backend test \
-  --fees 600000uvna \
-  --yes
-```
-
-Note: if you use `--dry-run`, `--from` must be a bech32 address (key names are not accepted in simulation mode).
-
----
-
-## System Configuration
-
-### 1. Configure Firewall
-
-```bash
-# Allow only necessary ports
-sudo ufw allow 26656/tcp  # P2P
-sudo ufw allow 26657/tcp  # RPC
-sudo ufw allow 1317/tcp   # API
-```
-
-### 2. Set Up Monitoring
-
-Install and configure monitoring tools:
-
-```bash
-# Install Prometheus
-sudo apt-get install prometheus
-
-# Install Node Exporter
-sudo apt-get install prometheus-node-exporter
-
-# Install Grafana
-sudo apt-get install grafana
-```
-
-### 3. Configure System Limits
-
-Create or edit `/etc/security/limits.conf`:
-
-```
-* soft nofile 65535
-* hard nofile 65535
-```
-
----
-
-## Maintenance
-
-### 1. Backup
-
-Regularly backup your validator's state:
-
-```bash
-# Backup the validator state
-tar -czf validator-backup.tar.gz ~/.verana
-
-# Backup keys
-veranad keys export $validatorName --unarmored-hex --unsafe > validator-key.txt
-```
-
-### 2. Updates
-
-When network upgrades are announced:
-
-1. Monitor the [Verana Discord](https://discord.gg/verana) for announcements.
-2. Update your node software.
-3. Restart your validator.
-
-### 3. Graceful Shutdown
-
-To halt your validator at a specific height:
-
-```bash
-veranad start --halt-height <height>
-```
-
----
+`status` is `BOND_STATUS_BONDED`. In the signing info, `missed_blocks_counter` stays low. It is left out when it is zero.
 
 ## Troubleshooting
 
-### Common Issues
+| Symptom | Cause | Fix |
+|---|---|---|
+| `status` is `BOND_STATUS_UNBONDED` and you are not jailed | Your stake is not in the top 100 | Delegate more |
+| `jailed` is `true` | You missed too many blocks | See below |
+| The node falls behind | Disk, network or peers | `journalctl -u veranad -f` |
 
-1. **Validator Not in Active Set**
-   - Check if you have enough voting power.
-   - Verify your commission rate is competitive.
-   - Ensure your node is fully synced.
-   - Check if you're in the top 100 validators by voting power.
+### Unjail
 
-2. **Node Not Syncing**
-   - Check your internet connection.
-   - Verify your peers are connected.
-   - Check system resources (CPU, RAM, disk space).
-   - Review logs for errors: `journalctl -u veranad -f`
+Fix the cause first and wait until the node has caught up. After `jailed_until` in the signing info, run:
 
-3. **Validator Jailed**
-   - Check for double-signing.
-   - Verify uptime.
-   - Check system time synchronization.
-   - Review slashing parameters.
+```bash
+veranad tx slashing unjail \
+  --from $KEY --keyring-backend file \
+  --chain-id $CHAIN_ID \
+  --gas auto --gas-adjustment 1.5 --gas-prices 0.0025uvna
+```
 
-4. **High Resource Usage**
-   - Monitor system resources.
-   - Check for memory leaks.
-   - Verify disk I/O performance.
-   - Review network bandwidth usage.
+Then run the checks of [Verify](#verify) again. `jailed` is shown only while it is `true`.
 
----
+## Next
 
-## Best Practices
-
-1. **Regular Maintenance**
-   - Monitor system resources.
-   - Check validator status.
-   - Review logs for errors.
-   - Update software regularly.
-
-2. **Security**
-   - Keep software updated.
-   - Use strong passwords.
-   - Implement firewall rules.
-   - Regular security audits.
-
-3. **Performance**
-   - Monitor voting power.
-   - Track missed blocks.
-   - Check commission rates.
-   - Review delegations.
+- Upgrades halt the chain at a set height, and every validator needs the new binary in cosmovisor before that. A validator that is late misses blocks and can be jailed. See [governance and upgrades](../governance/10-proposals.md).
+- [Sentry architecture](./70-sentry-architecture.md).

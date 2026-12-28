@@ -1,114 +1,44 @@
-
-
 # Verana Testnet
 
-**Chain ID:** `vna-testnet-1`  
-**Status:** Live  
-**Token:** VNA
+Testnet is the network to build and demonstrate on. Its coins have no value.
 
-## Endpoints
+| | Value |
+|---|---|
+| Chain id | `vna-testnet-1` |
+| Coin | VNA (`uvna`, 1 VNA = 1,000,000 `uvna`) |
+| Node version | `v0.10.8` |
+| Genesis | 13 October 2026, 22:36 UTC, version `v0.10.6` |
+| Upgrade `v0.10.7` | height 219020, 28 October 2026 |
+| Block time | about 6 seconds |
+| RPC | `https://rpc.testnet.verana.network` |
+| REST API | `https://api.testnet.verana.network` |
+| Indexer | `https://idx.testnet.verana.network` |
+| Trust graph | `https://graph.testnet.verana.network` |
+| Search | `https://search.testnet.verana.network` |
+| Frontend (**Get VNA** for test coins) | `https://app.testnet.verana.network` |
+| Faucet API | `https://faucet.testnet.verana.network/v1/info` |
+| Visualizer | `https://vis.testnet.verana.network` |
+| Explorer | `https://explorer.testnet.verana.network` |
+| Playground | `https://playground.testnet.verana.network` |
+| Genesis file | `https://utc-public-bucket.s3.bhs.io.cloud.ovh.net/vna-testnet-1/config/genesis.json` |
+| ECS ecosystem DID ([who runs what](../../../understand/network/who-runs-what.md)) | `did:webvh:QmaG8Zk91utJCRpHZ6ruVKwedNEWXUm1vnXvttf6pENZHM:council.testnet.verana.network` |
 
-| Endpoint Type | URL(s) |
-|---------------|--------|
-| **RPC (canonical)** | https://rpc.testnet.verana.network |
-| **API (canonical)** | https://api.testnet.verana.network |
-| **Indexer** | https://idx.testnet.verana.network |
-| **Trust graph** | https://graph.testnet.verana.network |
-| **Search** | https://search.testnet.verana.network |
-| **ECS ecosystem DID** (the Verana Council's VS Agent, see [Who runs what](../../../understand/network/who-runs-what.md)) | `did:webvh:QmaG8Zk91utJCRpHZ6ruVKwedNEWXUm1vnXvttf6pENZHM:council.testnet.verana.network` |
-| **Faucet** | https://faucet.testnet.verana.network (also the frontend's Get VNA action) |
-| **Explorer** | https://explorer.testnet.verana.network |
-| **Frontend** | https://app.testnet.verana.network |
-| **Playground** | https://playground.testnet.verana.network |
-| **persistent peers list (sentry-only)**| `ecc3e46c37da5bc4c8a1e691dbb8237844a7ea38@sentry1.testnet.verana.network:26656,0db8a040a40d9eaacce8f1a030bfd19b50cbf761@sentry2.testnet.verana.network:26656,a15f404f7a5c4bae791f75886cad45001957c6c3@sentry3.testnet.verana.network:26656` |
+## Peers
 
-**Notes**
-- Client apps should use the canonical RPC/API endpoints. These may be traffic-shaped to protect network stability, so partners are encouraged to run their own validator + sentry + app stack for long-term use.
-- Validator hosts are not public entry points. Use the sentry pool or your own sentries for P2P and RPC access.
+Connect your node to the public sentries:
 
-### Sentry hosts (P2P/RPC for operators)
-- `sentry1.testnet.verana.network`
-- `sentry2.testnet.verana.network`
-- `sentry3.testnet.verana.network`
-
-## Query the latest persistent peers list
+```text
+042007ba90215c51b9c91e8020e700be29f59e6d@sentry1.testnet.verana.network:26656
+ee2f079c23f2bacd63e9f6cfe56fe41533452e74@sentry2.testnet.verana.network:26656
+a9b9520cf7826f4ddd02c91a8623ae239440eee2@sentry3.testnet.verana.network:26656
 ```
-curl -s https://utc-public-bucket.s3.bhs.io.cloud.ovh.net/vna-testnet-1/persistent_peers/persistent_peers.json | jq -r '.persistent_peers'
-```
 
-Sentry-only list (preferred for partners):
-```
+```bash
 curl -s https://utc-public-bucket.s3.bhs.io.cloud.ovh.net/vna-testnet-1/persistent_peers/sentry_peers.json | jq -r '.persistent_peers'
 ```
 
-## Consensus Parameters
+See [Join testnet](../run-a-node/50-join-testnet.md) and [sentry architecture](../run-a-node/70-sentry-architecture.md). Applications use the RPC and REST endpoints above.
 
-| Parameter | Value |
-|-----------|-------|
-| Average Block Time | ~5 seconds |
-| Max Block Size | 22,020,096 bytes |
-| Max Gas Per Block | Unlimited (-1) |
+## Parameters
 
-## Economic Parameters
-
-| Parameter | Value |
-|-----------|-------|
-| Current Inflation Rate | 13% |
-| Min Inflation Rate | 7% |
-| Max Inflation Rate | 20% |
-| Rate Change | 13% |
-| Goal Bonded | 67% |
-| Blocks Per Year | 6,311,520 |
-
-## Staking Parameters
-
-| Parameter | Value |
-|-----------|-------|
-| Bond Denom | uvna (micro-VNA) |
-| Unbonding Time | 21 days (1,814,400s) |
-| Min Commission Rate | 0% |
-| Max Validators | 100 |
-
-## Distribution Parameters
-
-| Parameter | Value |
-|-----------|-------|
-| Community Tax | 2% |
-| Base Proposer Reward | 0% |
-| Bonus Proposer Reward | 0% |
-
-## Governance Parameters
-
-| Parameter | Value |
-|-----------|-------|
-| Min Deposit | 10,000,000 uvna |
-| Expedited Min Deposit | 50,000,000 uvna |
-| Voting Period | 1209600s (14 days) |
-| Expedited Voting Period | 24 hours (86400s) |
-| Deposit Period | 259200s (3 days) |
-| Quorum | 33.4% |
-| Threshold | 50% |
-| Veto Threshold | 33.4% |
-| Min Deposit Ratio | 1% |
-
-## Slashing Parameters
-
-| Parameter | Value |
-|-----------|-------|
-| Signed Blocks Window | 100 |
-| Min Signed Per Window | 50% |
-| Downtime Jail Duration | 10 minutes (600s) |
-| Double Sign Slash | 5% |
-| Downtime Slash | 1% |
-
-## Registry parameters
-
-Registry parameters are governed by proposal and read from the indexer rather than copied here:
-
-```bash
-curl -s https://idx.testnet.verana.network/v4/trust-deposit/params | jq
-curl -s https://idx.testnet.verana.network/v4/credential-schema/params | jq
-curl -s https://idx.testnet.verana.network/v4/participant/params | jq
-```
-
-Testnet is upgraded to v4 on 13 October 2026; see the [network parameters](../../../reference/network/parameters.md) reference for what each parameter means.
+See [network parameters](../../../reference/network/parameters.md).
