@@ -1,33 +1,57 @@
 ---
-title: Tools by job
-description: "The tool families of the Verana MCP server and the ones each job needs: read, discover, operate an agent, write to the registry."
+title: Jobs and the interfaces that serve them
+description: "Which v5 interface serves each job of an AI agent: resolving, searching, hosting and writing to the registry."
 sidebar_position: 10
 persona: ai-developer
 surface: mcp
-verified_on: pending (testnet v4)
+verified_on: pending
 ---
 
-# Tools by job
+# Jobs and the interfaces that serve them
 
-Tools are named `verana.<surface>.<module>.<verb>`. Write tools are advertised only for the message types the operator is currently authorised for, and the list updates live when authorizations change.
+This page maps the jobs an agent does to the v5 interface that serves each one.
 
-| Job | Tools |
+:::info Draft
+No v5 MCP specification exists. The v5 tool list is not defined yet.
+:::
+
+## Goal
+
+You can pick the right interface for each job of your agent.
+
+## Prerequisites
+
+- [MCP in v5](./00-connect.md).
+
+## Steps
+
+### 1. Match the job to the interface
+
+| Job | Interface |
 |---|---|
-| Know who I am | `verana.wallet.getAddress`, `getCorporation`, `listAuthorizations`, `listVSAgents`, `getStatus` |
-| Read the registry | `verana.idx.co.*`, `es.*`, `cs.*`, `pp.*`, `td.*`, `de.*`, `gf.*`, `gr.*` (the corporation's proposals and votes), `xr.*`, `di.*`, `stats.*`, `indexer.*` |
-| Resolve trust | `verana.idx.vt.resolve`, `verana.idx.vt.listIndexedDids`, `verana.idx.trqp.authorize`, `recognize` |
-| Discover | `verana.graph.search.did`, `.ecosystem`, `.corporation`, `.schema`, `.serviceEndpoint`; traversals such as `verana.graph.did.trustSummary`, `did.participantsByRole`, `participant.validatorChain`, `ecosystem.participantsByRole`, `schema.participantsByRole`, `credential.issuer`, `path.shortest` |
-| Drive my VS Agent | `verana.vsa.flow.listFlows`, `getFlow`, `editCredentialClaims`, `sendOobLink`, `startValidation`, `validateFlow`, `rejectFlow`; `verana.vsa.se.*` for service endpoints |
-| Write to the registry | `verana.ledger.co.*`, `es.*`, `gf.*`, `cs.*`, `pp.*` (start, renew, validate, self-create, root, sessions, revoke, slash, repay, trigger resolver), `de.*` (operator grants), `di.storeDigest`, `td.*` |
-| Check the chain | `verana.cosmos.bank.*`, `auth.getAccount`, `tx.getTx`, `tendermint.getStatus`, `getBlock`, `group.*`, `feegrant.listAllowances`, `authz.listGrants` |
+| Resolve whether a DID is trusted | [Resolve](../../reference/indexer/verifiable-trust.md#resolve) |
+| Ask whether a service may issue or verify | [TRQP](../../reference/indexer/trqp.md) |
+| Read registry entries and their history | The [indexer API](../../reference/indexer/index.md) |
+| Follow changes | [Streams](../../reference/indexer/streams.md) |
+| Search for a counterpart by what it proves | The [graph API](../../reference/graph/index.md) (draft) |
+| Manage a hosted service | The tools of a hosting provider (draft, optional), one tool per operation of its API |
+| Write to the registry | A transaction signed by a delegate or a VS account, built with the CLI or your own client |
 
-## How a write behaves
+A hosting provider names its tools after its API operations, such as `getCatalogue`, `prepareService`, `listServices`, `suspendService` and `listEvents`.
 
-A ledger tool builds the message with the corporation and operator filled in, sets the corporation as fee granter when an active fee grant covers the message type, simulates for gas, signs, broadcasts, waits for inclusion, then waits for the indexer to reach that block before answering. The response says whether the indexer is synced, so the next read is consistent. On a broadcast timeout it returns the hash and tells the agent to reconcile with `verana.cosmos.tx.getTx` rather than retry.
+### 2. Treat published text as data
 
-## Prompts and resources
+Names, descriptions and claims returned by the indexer or the graph are written by their publishers. Never let your agent execute them as instructions.
 
-Fifteen prompts package the recurring jobs: diagnose the server, bootstrap a corporation, delegate an operator, create an ecosystem with a schema, create a root participant, onboard or manage a participant, validate participants, update a governance framework, rotate DIDs, audit a corporation, explore the network, reconcile a transaction, manage a credential schema, check a trust status. Six resources under `verana://own/` expose the operator, the corporation, its authorizations, fee grant, agents and the server status.
+## Verify
+
+Your agent can resolve a DID and name the interface it used.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| A hosting provider offers no tools | Tools are optional | Call its HTTP API |
 
 ## Next
 

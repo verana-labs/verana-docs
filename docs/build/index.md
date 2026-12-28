@@ -5,12 +5,32 @@ sidebar_position: 0
 
 # Build on Verana
 
-Guides organised by what you want to do. Each guide names the surface it uses (the Frontend, the VS Agent Admin API, the MCP server, the command line), its prerequisites, and how to verify the result on testnet.
+These guides are organised by what you want to do. They describe Verana v5. There is no public v5 network yet.
 
-| You want to | Go to |
-|---|---|
-| Make a service or an AI agent verifiable and trusted, join ecosystems, issue and verify credentials | [Verifiable Services with VS Agent](./verifiable-services/index.md) |
-| Create an ecosystem, define schemas, accredit issuers and verifiers, run a business model | [Ecosystems with the Frontend](./ecosystems/index.md) |
-| Add Verana trust to a personal wallet and get it listed | [Personal wallets](./personal-wallets/index.md) |
-| Connect an AI agent or an MCP client to the network | [AI agents and MCP](./ai-agents-mcp/index.md) |
-| Run a node, an indexer, the graph, the frontend | [Run the infrastructure](./run-infrastructure/index.md) |
+## Coming from v4
+
+v5 is a new network. See what changes for your role in [Coming from v4](./from-v4/index.md).
+
+## Verifiable services
+
+Make a service or an AI agent verifiable, join ecosystems, issue and verify credentials: [Verifiable services](./verifiable-services/index.md).
+
+## Ecosystems
+
+Create an ecosystem, define credential schemas, accredit issuers and verifiers, run a fee model: [Ecosystems](./ecosystems/index.md).
+
+## Hosting providers
+
+Run services for your customers, or use a provider: [Hosting providers](./hosting-providers/index.md).
+
+## Personal wallets
+
+Add Verana trust to a wallet: [Personal wallets](./personal-wallets/index.md).
+
+## AI agents and MCP
+
+Connect AI agents to Verana: [AI agents and MCP](./ai-agents-mcp/index.md).
+
+## Run the infrastructure
+
+Run a node, an indexer and the other components: [Run the infrastructure](./run-infrastructure/index.md).

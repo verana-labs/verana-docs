@@ -1,261 +1,250 @@
 ---
-title: Governance proposals and upgrades
-description: Submit, fund and vote on a governance proposal, and upgrade your node when a software upgrade passes.
+title: Council proposals and upgrades
+description: "Submit, vote and execute a council proposal with veranad, and upgrade your node."
 persona: operator
 surface: cli
-verified_on: pending
+verified_on: local v5 chain 2026-12-28
 ---
 
-# Governance proposals and upgrades
+# Council proposals and upgrades
 
-Changes to the Verana network are decided by on-chain governance. A proposal carries one or more messages. If the vote passes, the chain executes them. This guide covers software upgrades and parameter changes.
+The council, a group of corporations, takes every network decision. There is no token vote and no deposit. Holding or bonding coins gives no say. See [network governance](../../../understand/network/network-governance.md).
+
+A decision is a council proposal that carries messages. When it passes and someone executes it, the council account signs those messages.
+
+Only a member corporation can submit or vote, and it does both through its own group. A delegate cannot do it for the corporation. So each step is a proposal of the corporation that carries a council action:
+
+```mermaid
+sequenceDiagram
+  participant P as Member of corporation A
+  participant Q as Member of corporation B
+  participant C as Council
+  P->>C: corporation A submits the proposal
+  P->>C: corporation A votes
+  Q->>C: corporation B votes
+  P->>C: execute
+```
 
 ## Goal
 
-A proposal is submitted, funded and voted on, and every node runs the right binary when a software upgrade takes effect.
+A council proposal changes a parameter, and you know how to upgrade a node when the council schedules an upgrade.
 
 ## Prerequisites
 
-- `veranad` v0.10.8, the version testnet and devnet run. See [Prerequisites for running a node](../run-a-node/12-prerequisites.md).
-- A key with VNA for the deposit and the fees.
-- To have a say in the vote, staked VNA.
-- For upgrades, a node run by cosmovisor. See [Join the testnet](../run-a-node/50-join-testnet.md) for the install and the directory layout.
-
-The commands below use these variables. They need `bash`. In `zsh`, the default shell on macOS, run `setopt sh_word_split` first, so that `$FEES` is read as separate options.
-
-```bash
-export NODE=https://rpc.testnet.verana.network
-export API=https://api.testnet.verana.network
-export CHAIN_ID=vna-testnet-1
-export FEES="--gas auto --gas-adjustment 1.5 --gas-prices 0.0025uvna"
-```
-
-## Who can propose and vote
-
-Any account can submit a proposal and any account can add to its deposit.
-
-Voting power is staked VNA. A validator votes with all the stake delegated to it. A delegator who votes replaces the validator's vote for their own share. A vote from an account with nothing staked has no weight.
+- [The `veranad` binary](../run-a-node/12-prerequisites.md#1-build-the-binary), and `jq`.
+- A key that is a member of the group of a council corporation, with coins for fees.
+- To try it alone, a [local chain](../run-a-node/20-local-node-isolated.md): `cooluser`, `council_member1` and `council_member2` each control one seat.
 
 ## The rules of a vote
 
-These are the testnet values. Devnet has the same ones. Governance can change them, so read them before you rely on them:
+Read them on your chain:
 
 ```bash
-veranad query gov params --node $NODE
+export NODE=http://localhost:26657
+export CHAIN_ID=vna-testnet-1
+export COUNCIL=$(veranad query poa council --node $NODE -o json | jq -r .authority)
+
+veranad query group group-policy-info $COUNCIL --node $NODE -o json | jq .info.decision_policy
 ```
 
-| Setting | Testnet value |
-|---|---|
-| Minimum deposit | 10 VNA |
-| Smallest single deposit | 1% of the minimum |
-| Time to reach the deposit | 48 hours |
-| Voting period | 10 minutes |
-| Quorum | 33.4% of the staked VNA must vote |
-| Threshold | more than 50% yes, not counting abstain |
-| Veto | more than 33.4% `no_with_veto` rejects the proposal |
-| Expedited proposal | 50 VNA deposit, 5 minute vote, 66.7% threshold |
+| Rule | Node default at genesis | Local setup script |
+|---|---|---|
+| Share of the member corporations that must vote yes | 0.6666 | 0.6666 |
+| Voting period | 336 hours | 30 seconds |
+| Earliest execution after submission | 48 hours | 10 seconds |
 
-The deposit comes back when the proposal passes or is rejected, and when it never reaches the minimum deposit. It is burned when the proposal is vetoed.
+The network governance framework sets the majorities of a network. The v5 node also refuses a council policy with a share below 0.6666, a voting period outside 30 seconds to 30 days, or an earliest execution below 10 seconds. The earliest execution may also be at most 7 days longer than the voting period.
 
 ## Steps
 
-### 1. Write the proposal file
-
-#### A software upgrade
-
-This is the proposal that upgraded testnet to v0.10.7. It is proposal 1 on testnet, submitted on 28 October 2026, and it took effect at height 219020, about one hour later.
-
-```json
-{
-  "messages": [
-    {
-      "@type": "/cosmos.upgrade.v1beta1.MsgSoftwareUpgrade",
-      "authority": "verana10d07y265gmmuvt4z0w9aw880jnsr700j22m4w8",
-      "plan": {
-        "name": "v0.10.7",
-        "height": "219020",
-        "info": "{\"binaries\":{\"linux/amd64\":\"https://github.com/verana-labs/verana-node/releases/download/v0.10.7/veranad-linux-amd64\",\"linux/arm64\":\"https://github.com/verana-labs/verana-node/releases/download/v0.10.7/veranad-linux-arm64\",\"darwin/amd64\":\"https://github.com/verana-labs/verana-node/releases/download/v0.10.7/veranad-darwin-amd64\",\"darwin/arm64\":\"https://github.com/verana-labs/verana-node/releases/download/v0.10.7/veranad-darwin-arm64\"}}"
-      }
-    }
-  ],
-  "metadata": "",
-  "deposit": "10000000uvna",
-  "title": "Upgrade to Verana v0.10.7",
-  "summary": "Software upgrade to Verana v0.10.7. Fills the pp and de lookup indexes through state migrations and bounds block gas to 100,000,000.",
-  "expedited": false
-}
-```
-
-For your own upgrade:
-
-- `authority` is the address of the governance module. Check it with `veranad query auth module-account gov --node $NODE`.
-- `plan.name` must be exactly the upgrade name built into the new binary. It is also the name of the cosmovisor directory.
-- `plan.height` must leave time for the vote and for every operator to install the binary. Testnet produces a block about every 6 seconds. Read the current height with `veranad status --node $NODE | jq -r .sync_info.latest_block_height`.
-
-#### A parameter change
-
-A parameter change sends the module's `MsgUpdateParams`. The message replaces all parameters of the module, so start from the live values and change only what you mean to change:
+### 1. Find your seat
 
 ```bash
-curl -s $API/td/v1/params | jq .params
+export KEY=<your-key>
+export FEES="--gas auto --gas-adjustment 1.5 --gas-prices 0.25uvna"
+export MEMBER=$(veranad keys show $KEY -a --keyring-backend test)
+SEATS=$(veranad query poa council --node $NODE -o json | jq -c .members)
+
+export SEAT=$(veranad query group groups-by-member $MEMBER --node $NODE -o json \
+  | jq -r --argjson s "$SEATS" '.groups[] | .admin as $a | select($s | index($a)) | $a')
+echo $SEAT
 ```
 
-This example raises `trust_deposit_rate` from 5% to 6%:
+`$SEAT` is the address of your corporation. Use your own keyring backend instead of `test`. In zsh, write `${=FEES}` where the commands below write `$FEES`. `0.25uvna` is the price of a local chain: [read the price](../../../reference/network/fees.md#network-gas-price) of yours.
 
-```json
-{
-  "messages": [
-    {
-      "@type": "/verana.td.v1.MsgUpdateParams",
-      "authority": "verana10d07y265gmmuvt4z0w9aw880jnsr700j22m4w8",
-      "params": {
-        "trust_deposit_share_value": "1.000000000000000000",
-        "trust_deposit_rate": "0.060000000000000000",
-        "wallet_user_agent_reward_rate": "0.100000000000000000",
-        "user_agent_reward_rate": "0.100000000000000000",
-        "trust_deposit_max_yield_rate": "0.200000000000000000",
-        "trust_deposit_block_reward_share": "0.200000000000000000"
-      }
-    }
-  ],
-  "metadata": "",
-  "deposit": "10000000uvna",
-  "title": "Raise the trust deposit rate to 6%",
-  "summary": "trust_deposit_rate from 0.05 to 0.06.",
-  "expedited": false
-}
-```
+### 2. Write the council messages
 
-The chain keeps its own `trust_deposit_share_value`, whatever the file says. The [parameters page](../../../reference/network/parameters.md) lists every parameter. `veranad tx gov draft-proposal` writes a skeleton file for any message type.
-
-### 2. Submit the proposal
+This example sets the parameter `twap_window` of the exchange rate module to 2 hours. Read the current value first:
 
 ```bash
-veranad tx gov submit-proposal proposal.json \
-  --from <key> --chain-id $CHAIN_ID --node $NODE $FEES
+veranad query xr params --node $NODE
 ```
-
-The answer has a `txhash`. A `code` of 0 only means that the transaction entered the mempool. Confirm that it ran:
 
 ```bash
-veranad query tx <txhash> --node $NODE
+cat > council-messages.json <<JSON
+[
+  {
+    "@type": "/verana.xr.v1.MsgUpdateParams",
+    "signer": "$COUNCIL",
+    "params": { "twap_window": "7200s" },
+    "keys": ["twap_window"]
+  }
+]
+JSON
 ```
 
-Then find the proposal id:
+A parameter message writes only the parameters that `keys` names. Write decimals as decimals, such as `"0.06"`. See [parameters](../../../reference/network/parameters.md) and [input forms](../../../reference/network/input-forms.md).
+
+### 3. Submit through your corporation
 
 ```bash
-veranad query gov proposals --node $NODE
+jq -n --arg seat "$SEAT" --arg member "$MEMBER" --arg council "$COUNCIL" \
+  --slurpfile msgs council-messages.json '{
+  group_policy_address: $seat, proposers: [$member], metadata: "",
+  title: "Submit a council proposal", summary: "Set twap_window to 2 hours",
+  messages: [{
+    "@type": "/cosmos.group.v1.MsgSubmitProposal",
+    group_policy_address: $council, proposers: [$seat], metadata: "",
+    title: "Set twap_window to 2 hours", summary: "twap_window of xr to 2h",
+    messages: $msgs[0]
+  }]
+}' > submit.json
+
+veranad tx group submit-proposal submit.json --exec try \
+  --from $KEY --keyring-backend test \
+  --chain-id $CHAIN_ID --node $NODE $FEES -y -o json | jq -r .txhash
 ```
 
-### 3. Complete the deposit
+`--exec try` counts your signature as a yes in your corporation and runs its proposal at once when that is enough. If your corporation needs more members, they vote on it, then someone executes it. In that case, use the hash of that execution transaction in the next command.
 
-A proposal with less than the minimum deposit waits in `PROPOSAL_STATUS_DEPOSIT_PERIOD`. Anyone can add to it:
+Wait for the block, then read the council proposal id:
 
 ```bash
-veranad tx gov deposit <proposal-id> 5000000uvna \
-  --from <key> --chain-id $CHAIN_ID --node $NODE $FEES
+veranad query tx <txhash> --node $NODE -o json \
+  | jq -r '[.events[] | select(.type=="cosmos.group.v1.EventSubmitProposal")
+      | .attributes[] | select(.key=="proposal_id") | .value | gsub("\"";"") | tonumber] | max'
+
+export ID=<proposal-id>
 ```
 
-The voting period starts when the deposit is complete.
+The transaction creates two proposals: yours and the council's. The council's has the higher id.
 
-### 4. Vote
+### 4. Each member corporation votes
 
-The options are `yes`, `no`, `abstain` and `no_with_veto`. You have 10 minutes on testnet.
+Each corporation votes the same way, with its own `$KEY`, `$MEMBER` and `$SEAT`:
 
 ```bash
-veranad tx gov vote <proposal-id> yes \
-  --from <key> --chain-id $CHAIN_ID --node $NODE $FEES
+jq -n --arg seat "$SEAT" --arg member "$MEMBER" --arg id "$ID" '{
+  group_policy_address: $seat, proposers: [$member], metadata: "",
+  title: "Vote on council proposal \($id)", summary: "yes",
+  messages: [{ "@type": "/cosmos.group.v1.MsgVote", proposal_id: $id,
+    voter: $seat, option: "VOTE_OPTION_YES", metadata: "" }]
+}' > vote.json
+
+veranad tx group submit-proposal vote.json --exec try \
+  --from $KEY --keyring-backend test \
+  --chain-id $CHAIN_ID --node $NODE $FEES -y
 ```
 
-Confirm it with `veranad query tx <txhash>`, as in step 2.
-
-### 5. Follow the result
+The options are `VOTE_OPTION_YES`, `VOTE_OPTION_NO`, `VOTE_OPTION_ABSTAIN` and `VOTE_OPTION_NO_WITH_VETO`. Votes must land within the voting period. On a local chain that is 30 seconds, so prepare the files first.
 
 ```bash
-veranad query gov tally <proposal-id> --node $NODE
-veranad query gov proposal <proposal-id> --node $NODE
+veranad query group votes-by-proposal $ID --node $NODE
+veranad query group tally-result $ID --node $NODE
 ```
 
-The status becomes `PROPOSAL_STATUS_PASSED`, `PROPOSAL_STATUS_REJECTED` or `PROPOSAL_STATUS_FAILED`. Failed means the vote passed but a message could not be executed. A parameter change is in force as soon as the status is passed. For a software upgrade, continue with step 6.
+### 5. Execute
 
-### 6. Install the upgrade binary before the plan height
-
-Every node operator does this, validators and full nodes alike. Check the scheduled plan:
+After the earliest execution time, any account can execute a proposal that has enough votes:
 
 ```bash
-veranad query upgrade plan --node $NODE
+veranad tx group exec $ID \
+  --from $KEY --keyring-backend test \
+  --chain-id $CHAIN_ID --node $NODE $FEES -y
 ```
 
-Download the binary for your platform from the release, and check it against `md5sums.txt`:
-
-```bash
-export VERSION=v0.10.7
-export RELEASE=https://github.com/verana-labs/verana-node/releases/download/$VERSION
-curl -fLO $RELEASE/veranad-linux-amd64
-curl -fsSL $RELEASE/md5sums.txt | grep linux-amd64
-md5sum veranad-linux-amd64
-```
-
-The two checksums must be equal. Put the binary in the cosmovisor directory named after the plan:
-
-```bash
-mkdir -p $HOME/.verana/cosmovisor/upgrades/$VERSION/bin
-cp veranad-linux-amd64 $HOME/.verana/cosmovisor/upgrades/$VERSION/bin/veranad
-chmod +x $HOME/.verana/cosmovisor/upgrades/$VERSION/bin/veranad
-$HOME/.verana/cosmovisor/upgrades/$VERSION/bin/veranad version
-```
-
-Do not replace the running binary and do not restart the node.
-
-### 7. Let the chain reach the plan height
-
-At the plan height the old binary stops with `UPGRADE "<name>" NEEDED at height: <height>` and writes `data/upgrade-info.json`. Cosmovisor reads that file, backs up the data, switches to `upgrades/<name>` and restarts the node. Blocks resume when validators with more than two thirds of the voting power run the new binary.
-
-Without cosmovisor, stop the node at that point, replace the binary and start it again.
-
-Cosmovisor makes the switch only on a node that is in step with the network. A node that is still catching up exits at the plan height before cosmovisor can act, and restarts in a loop. Switch it by hand, as in [step 7 of joining testnet](../run-a-node/50-join-testnet.md#7-switch-to-v0107).
-
-## Releases with no upgrade plan
-
-Some releases are installed as a plain binary replacement, with no proposal and no plan height. Testnet and devnet moved from v0.10.7 to v0.10.8 this way.
-
-Cosmovisor does not help here, because there is nothing to trigger it. Follow the release announcement. When a release changes how blocks are executed, the validators must switch together:
-
-1. Agree on the time with the other validators.
-2. Stop the node.
-3. Replace the binary that cosmovisor runs: `$HOME/.verana/cosmovisor/current/bin/veranad`.
-4. Start the node.
-
-A node that executes blocks differently from the rest of the network computes a different state and stops.
+All messages run together. If one fails, none applies, the proposal is final and the council starts again with a new one. An attempt before the earliest execution time runs no message. Try again after that time. A passed proposal that nobody executes expires 14 days after its voting period.
 
 ## Verify
 
 ```bash
-veranad query upgrade applied v0.10.7 --node $NODE
+veranad query xr params --node $NODE
 ```
 
-It returns the height at which the plan ran, `219020` on testnet. Check also that your node is catching up:
+`twap_window` is `2h0m0s`. A proposal that executed successfully is removed from the chain state, so `veranad query group proposal $ID` no longer finds it. Read the events of the execution transaction instead.
+
+On your local chain, repeat the steps with `3600s` to put the value back.
+
+## What the council can change
+
+| Decision | Message in the council proposal |
+|---|---|
+| Parameters of a module | `/verana.<module>.v1.MsgUpdateParams` |
+| Exchange rates and feeders | `MsgCreateExchangeRate`, `MsgSetExchangeRateState`, `MsgRescaleExchangeRate`, `MsgGrantExchangeRateAuthorization`, `MsgRevokeExchangeRateAuthorization` of `/verana.xr.v1` |
+| Network slash and corporation exclusion | `MsgSlashTrustDeposit`, `MsgSetCorporationExclusion` of `/verana.td.v1` |
+| Network governance framework | `MsgAddGovernanceFrameworkDocument`, `MsgIncreaseActiveGovernanceFrameworkVersion` of `/verana.gf.v1` |
+| Validators | `MsgAddValidator`, `MsgRemoveValidator` of `/verana.poa.v1`. See [become a validator](../run-a-node/60-join-validator.md) |
+| Members and decision policy | `MsgUpdateGroupMembers`, `MsgUpdateGroupPolicyDecisionPolicy` of `/cosmos.group.v1` |
+| Software upgrades | `MsgSoftwareUpgrade`, `MsgCancelUpgrade` of `/cosmos.upgrade.v1beta1` |
+| Consensus, staking and other chain parameters | the `MsgUpdateParams` of that module |
+
+Most of these have no command of their own: you write them in the messages file. The fields are in the [message catalog](../../../reference/network/message-catalog.md).
+
+- The two governance framework commands of `veranad tx gf` can write the message for you. Add `--network --from $COUNCIL --generate-only` and copy `body.messages`.
+- `veranad tx upgrade software-upgrade` builds a token-vote proposal, which a v5 chain does not have. Write the upgrade message by hand.
+
+## Software upgrades
+
+### Schedule
+
+The council messages file for an upgrade:
+
+```json
+[
+  {
+    "@type": "/cosmos.upgrade.v1beta1.MsgSoftwareUpgrade",
+    "authority": "$COUNCIL",
+    "plan": { "name": "<upgrade-name>", "height": "<height>", "info": "" }
+  }
+]
+```
+
+Replace `$COUNCIL`, `<upgrade-name>` and `<height>` with their values.
+
+- `name` must be exactly the upgrade name built into the new binary.
+- `height` must leave time for the vote and for every operator to install the binary.
+
+To cancel before that height, the council executes `/cosmos.upgrade.v1beta1.MsgCancelUpgrade` with the field `authority`.
+
+### Install the binary
+
+Every node operator does this, validators and full nodes alike, before the height:
 
 ```bash
-veranad status | jq '.sync_info | {latest_block_height, catching_up}'
+veranad query upgrade plan --node $NODE
+
+export DAEMON_NAME=veranad
+export DAEMON_HOME=$HOME/.verana
+cosmovisor add-upgrade <upgrade-name> <path-to-new-binary>
 ```
+
+At the height, the node stops and [cosmovisor](../run-a-node/50-join-a-network.md) starts the new binary. A node that is still catching up needs a [switch by hand](../run-a-node/50-join-a-network.md#5-pass-an-old-upgrade-while-catching-up).
+
+v5 is a fresh chain. No upgrade leads from v4 to v5.
 
 ## Troubleshooting
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| The transaction returned code 0 but nothing changed | Code 0 is only the mempool check | Run `veranad query tx <txhash>` and read the code and log there |
-| The transaction is refused for its fee | Gas price under 0.0025uvna | Pass `--gas-prices 0.0025uvna` |
-| Out of gas | The default gas limit is too low for the message | Pass `--gas auto --gas-adjustment 1.5` |
-| The proposal disappeared | It did not reach the minimum deposit in 48 hours | Submit it again |
-| The node stops with `UPGRADE "..." NEEDED` and stays down | No binary in `upgrades/<name>/bin`, or the directory name differs from the plan name | Install the binary under the exact plan name and start the node |
-| `BINARY UPDATED BEFORE TRIGGER!` | The new binary started before the plan height | Run the previous binary until the plan height |
-| The plan must not run | The vote passed by mistake, or the binary is faulty | Before the plan height, pass a proposal with `/cosmos.upgrade.v1beta1.MsgCancelUpgrade` |
-| A validator is jailed after the upgrade | It missed more than 50 of the last 100 blocks | Fix the node, wait 10 minutes, then run `veranad tx slashing unjail` |
+| `must be executed through a proposal of ...` | A seat tried to vote or propose with a plain transaction | Wrap the action in a proposal of the corporation |
+| `$SEAT` is empty | Your key is in no council corporation | Use a member key of a seat |
+| The vote is refused because the voting period ended | The votes came too late | Submit a new proposal |
+| The executor result is a failure | A message failed, or you executed too early | Read the logs of the execution transaction. If they say that you must wait, execute again later. Otherwise fix the message and submit a new proposal |
+| The node stops with `UPGRADE "..." NEEDED` | No binary under that upgrade name | Add it with `cosmovisor add-upgrade`, then start the node |
 
-Do not use `--unsafe-skip-upgrades` to get past a halt. It skips the migration of the upgrade, so your node no longer matches the network.
+Do not use `--unsafe-skip-upgrades` to get past a halt. It skips the upgrade, so your node no longer matches the network.
 
 ## Next
 
-- [Network parameters](../../../reference/network/parameters.md): every value that a proposal can change.
-- [Block rewards and fees](../../../reference/network/block-rewards.md): the community pool that governance can spend.
+- [Network parameters](../../../reference/network/parameters.md).
+- [Specification: network governance](https://verana-labs.github.io/verifiable-trust-vpr-spec/#network-governance).

@@ -5,26 +5,33 @@ sidebar_position: 1
 
 # Environments and endpoints
 
-| | devnet | testnet | mainnet |
-|---|---|---|---|
-| Chain id | `vna-devnet-1` | `vna-testnet-1` | not launched, planned for 2027 |
-| Node version | `v0.10.8` | `v0.10.8` | |
-| Stability | reset without notice | stable within a version; coins have no value | |
-| Node RPC | `https://rpc.devnet.verana.network` | `https://rpc.testnet.verana.network` | |
-| Node REST | `https://api.devnet.verana.network` | `https://api.testnet.verana.network` | |
-| Indexer | `https://idx.devnet.verana.network` | `https://idx.testnet.verana.network` | |
-| Trust graph | `https://graph.devnet.verana.network` | `https://graph.testnet.verana.network` | |
-| Search | `https://search.devnet.verana.network` | `https://search.testnet.verana.network` | |
-| Frontend | `https://app.devnet.verana.network` | `https://app.testnet.verana.network` | |
-| Visualizer | `https://vis.devnet.verana.network` | `https://vis.testnet.verana.network` | |
-| Faucet | `https://faucet.devnet.verana.network` | `https://faucet.testnet.verana.network` | |
-| Explorer | `https://explorer.devnet.verana.network` | `https://explorer.testnet.verana.network` | |
-| Playground | | `https://playground.testnet.verana.network` | |
-| ECS ecosystem DID (the Verana Council's VS Agent) | `did:webvh:QmS9A72aycFgQV18yAQ5yByhFuuAw4CWmCMfskd8YzczwG:council.devnet.verana.network` | `did:webvh:QmaG8Zk91utJCRpHZ6ruVKwedNEWXUm1vnXvttf6pENZHM:council.testnet.verana.network` | |
-| Verana Foundation VS Agent | `https://foundation.devnet.verana.network` | `https://foundation.testnet.verana.network` | |
+There is no public v5 network. So v5 has no public endpoints, chain id, genesis file or peers to list.
 
-The graph is an API: check it at `/health`. The faucet is an API too: check it at `/v1/info`. A [local node](../run-a-node/20-local-node-isolated.md) is initialised with the chain id `vna-testnet-1`.
+v5 starts from a new genesis. A v4 node, its data and its accounts do not move to v5.
 
-Who controls the ECS ecosystem, who owns the playground and the demos, and how to get your Organization credential on these networks: [Who runs what on devnet and testnet](../../../understand/network/who-runs-what.md).
+## What you can use today
 
-Each network page has the peers and chain history: [devnet](./15-devnet.md), [testnet](./20-testnet.md), [mainnet](./30-mainnet.md). Chain and registry parameters are in [network parameters](../../../reference/network/parameters.md).
+A chain on your own computer. See [run an isolated local node](../run-a-node/20-local-node-isolated.md).
+
+| Value of the local chain | Setting |
+|---|---|
+| Chain id | `vna-testnet-1`. The chain is yours alone. It is not a public network. |
+| RPC | `http://localhost:26657` |
+| REST API | `http://localhost:1317` |
+| gRPC | `localhost:9090` |
+
+## What you need when a v5 network opens
+
+Its operators publish these values. Do not use v4 values for them.
+
+| Value | Where you use it |
+|---|---|
+| Chain id | `--chain-id` of every transaction |
+| Genesis file | `~/.verana/config/genesis.json` of your node |
+| Persistent peers | `config.toml` of your node |
+| Node version, and the upgrades since genesis | Which binaries you install |
+| RPC and REST endpoints | [Remote CLI](../run-a-node/30-remote-cli.md) and your applications |
+
+A network started anew is a different registry, with its own schema identifiers. See [environments](../../../understand/network/environments.md).
+
+The v4 networks are described in the [v4 documentation](https://docs.verana.io/docs/build/run-infrastructure/environments/environments).

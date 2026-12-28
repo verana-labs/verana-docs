@@ -1,102 +1,121 @@
 ---
 title: Join an ecosystem
-description: "Find the ecosystem, open the schema's participant tree, join under the participant that will validate you, accept the governance framework, fill the form and sign."
+description: "Join as issuer or verifier: self-create under an open schema, or run an onboarding process, renew it or withdraw it."
 sidebar_position: 35
 persona: ecosystem-builder
-surface: frontend
-verified_on: 2026-10-27 (testnet v0.10.6, frontend 0.19.1)
+surface: cli
+verified_on: local v5 chain 2026-12-28
 ---
 
 # Join an ecosystem
 
-This is the other side of the tree: your corporation applies to issue, verify or hold an ecosystem's credential. You join from the schema's participant tree, under the participant you want as validator. When the role needs an onboarding process, that participant validates your application from its [Pending Tasks](./40-validate-applicants.md); when the role is open, your participant exists at once.
+You join a schema in a role: issuer, verifier, a grantor, or holder. Open roles need no entry. The others need an onboarding process with a validator.
+
+## Goal
+
+The supplier company becomes an issuer under the chamber, and self-creates an entry under the open schema.
 
 ## Prerequisites
 
-- A corporation acting in the frontend, with an operator authorization covering the participant messages. See [Create a corporation](./10-create-corporation.md). A holder of a permissionless schema needs neither, see [Holders](#holders).
-- The DID of the service that will hold the accreditation: your Verifiable Service's agent, already deployed.
-- Enough VNA. The validation fees and the trust deposit come from the corporation's account, the network fee from the account that signs. The form and the confirmation dialog show them before you sign.
+- A corporation with its delegate and a [registered service](./14-register-a-verifiable-service.md) (`vs_id` 7 here). The delegate has `accept-governance-framework-version`, `start-onboarding`, `renew-onboarding`, `withdraw-onboarding-request` and `self-create-accreditation`.
+- The ids of the validator entry (`GRANTOR`) and of the schema.
 
-## Find the ecosystem
+## Steps
 
-**Discover & Join** lists every ecosystem on the network with its trust state, its active schemas, its figures and the roles your corporation already holds in it. Search by DID, id, service or organization name, sort by **Newest first** or **Locked trust value**, show archived or untrusted ecosystems, and, with a corporation acting, hide the ecosystems you own or already take part in. While the list is not fully loaded, sorting and filters apply to the loaded results only, and the page says so. Open the governance framework with **EGF** before you commit. Each schema card shows its onboarding modes and validity periods, and its **Join** button opens the schema's participant tree. **View Ecosystem** opens the ecosystem page.
+### 1. Accept the ecosystem framework
 
-<Screenshot name="join/discover" alt="Discover & Join listing an ecosystem with its credential schema" />
+```bash
+veranad tx gf accept-gf-version "$SUPPLIER" 2 --ecosystem-id "$ECOSYSTEM" \
+  --from supplier-ops --fee-granter "$SUPPLIER" "${TX[@]}"
+```
 
-**Ecosystems** lists only the ecosystems your corporation controls or already takes part in, which is the quicker way back to one.
+### 2. Open role: nothing to do, or self-create
 
-## Open the participant tree
+Under an OPEN schema your service issues or verifies with its service entry alone. Create an entry when you want to bound it with a window or, as an issuer, to set the `--verification-fees` or `--validation-fees` you charge:
 
-On the ecosystem page, the tree icon (**View Participants**) on a schema card of the **Credential Schemas** tab opens that schema's participant tree, as does **Join** on Discover.
+```bash
+veranad tx ac self-create "$SUPPLIER" issuer "$OPEN_ROOT" 7 \
+  --from supplier-ops --fee-granter "$SUPPLIER" "${TX[@]}"
+```
 
-The tree starts at the ecosystem's root participant. Under each participant sit folders for the roles that can join below it: **Issuers** and **Verifiers** under the root, or **Issuer Grantors** and **Verifier Grantors** when the schema uses grantors, then **Holders** under each issuer. Each folder shows its onboarding mode, **onboarding process**, **open**, or **permissionless** for holders, and a **join** action.
+The role is `issuer` under an OPEN issuer mode, `verifier` under OPEN or CREDENTIAL verifier mode. The validator is the root. `--effective-until` is required when the root ends, and may not be after it.
 
-<Screenshot name="join/tree" alt="The participant tree of a schema with its role folders, their onboarding mode and the join action" />
+### 3. Onboarding: start
 
-Where you join is your choice of validator. The folder you pick sits under one participant, and that participant validates your application, or anchors your entry for an open role. To join as issuer under a grantor rather than under the ecosystem, open the grantor's node and join its **Issuers** folder. Under **Display**, tick **Business Rules** to compare the fees of the candidates, and **Unresolvable services** to show participants whose DID does not resolve yet.
+For grantor or ecosystem modes, apply to a validator entry:
 
-**join** is offered under an active participant only. Without a wallet it asks you to connect; without an acting corporation it is disabled and its tooltip says why. Its icon says how it will run: a lightning bolt when your operator authorization covers the message, a gavel when it opens a proposal for the corporation's members.
+```bash
+veranad tx ac start-onboarding "$SUPPLIER" issuer "$GRANTOR" 7 \
+  --from supplier-ops --fee-granter "$SUPPLIER" "${TX[@]}"
+```
 
-## Join
+You pay the validator entry's validation fees plus the trust deposit surcharge into escrow (105 VNA here). With a [sponsor](./13-sponsor-a-corporation.md) that covers the type, the sponsor pays.
 
-<StepThrough>
-<Step title="Accept the governance framework" shot="join/tree-egf">
+```bash
+ENTRY=5   # accreditation_id from the start_onboarding event
+```
 
-The join dialog opens on the ecosystem governance framework in force, in the language you choose, with its on-chain digest. **Verified** means the document the frontend fetched matches the digest; if it does not, you cannot accept it. Read it, tick the acceptance, **Continue**.
+A holder starts the same way, with role `holder` under an issuer entry.
 
-</Step>
-<Step title="Onboarding process: your DID" shot="join/tree-op-form">
+Then connect to the validator's service and run the onboarding exchange (see [step 2 of validate applicants](./40-validate-applicants.md)).
 
-For a role with an onboarding process, enter the **DID** that will hold the accreditation. The form shows what the transaction needs on top of the network fee: the validator's validation fees, escrowed until it decides, and your trust deposit. If your agent should sign for this participant, open **Advanced: VS operator delegation**, see [below](#vs-operator). **Confirm & Start Onboarding Process**.
+### 4. Withdraw a pending request
 
-</Step>
-<Step title="Open role: DID, window and fees" shot="join/tree-self-create">
+```bash
+veranad tx ac withdraw-onboarding-request "$SUPPLIER" "$ENTRY" \
+  --from supplier-ops --fee-granter "$SUPPLIER" "${TX[@]}"
+```
 
-For an open role you create the participant yourself: the **DID**, the effective window (an empty start means now, an empty end means no end date; if the root participant has an end date, you must give an end date no later than it, and your window cannot start before the root's) and, for an issuer, the validation and verification fees you will charge, in VNA (up to 6 decimals, empty means free). The same **Advanced: VS operator delegation** section is there. **Confirm & Self Create Participant**.
+It works on a pending request only. The escrow is refunded to the account that paid it. An entry that was never validated is deleted. A pending renewal returns to validated.
 
-</Step>
-</StepThrough>
+### 5. Renew
 
-## Sign
+Before the onboarding expires, renew with the same validator:
 
-The confirmation dialog shows the transaction, the network fee and who pays it, the validation fees escrowed for the validator and the trust deposit, before the wallet asks you to sign.
+```bash
+veranad tx ac renew-onboarding "$SUPPLIER" "$ENTRY" \
+  --from supplier-ops --fee-granter "$SUPPLIER" "${TX[@]}"
+```
 
-<Screenshot name="join/confirm-dialog" alt="The confirmation dialog of an onboarding process start" />
-
-## After you submit
-
-- For a role with an onboarding process, your participant appears in the tree under the validator, its onboarding process pending. Pending entries always show, whatever the filters. The validator finds it in its Pending Tasks, and its agent and yours run the evidence conversation. See [Validate applicants](./40-validate-applicants.md).
-- While it is pending, **Cancel Request** on your participant card cancels it. The escrowed fees come back to your corporation, and the deposit for this request stays in your trust deposit, as credit for the next deposit you owe.
-- Once validated, the participant is **active** until its end date. **Renew Onboarding Process** before the end starts a renewal with the same validator. You pay the validation fees and the deposit again. A renewal keeps the fees and discounts of the entry.
-- For an open role, the participant exists at once and is effective from its start; no validation is needed. Tick **Unresolvable services** if its DID does not resolve yet.
-
-<Screenshot name="participants/card-own" alt="The participant card of an active issuer, seen by its own corporation" />
-
-## VS operator
-
-When your corporation runs a VS Agent for this participant, open **Advanced: VS operator delegation** in the join form: the agent's account, the messages it may run for this participant (session recording for issuers and verifiers, validation for issuers and grantors, re-resolution for holders), an optional spend limit in uvna with its period in days, and whether your corporation pays the agent's network fees, with a fee budget. Leave it closed to sign and pay for this participant yourselves. It is frozen at creation: to change it, revoke the participant and create it again. See [Let the agent pay with corporation funds](../verifiable-services/81-pay-with-corporation-funds.mdx).
-
-## Holders
-
-The **Holders** folder under an issuer follows the schema's holder onboarding mode.
-
-- **Issuer onboarding process**: the issuer is your validator. Join its **Holders** folder like any other role with an onboarding process: an acting corporation is required, then the governance framework, your DID and the confirmation. The issuer validates you, then issues the credential.
-- **Permissionless**: there is no on-chain onboarding and nothing to sign, no wallet or corporation needed. **join** opens a dialog that reads the issuer's DID document and sends you to the issuer: **Visit the issuer's website** when it publishes one, **Email the issuer** when it publishes a contact email.
-
-<Screenshot name="join/holder-website" alt="The holder dialog of a permissionless schema, linking to the issuer's website" />
-
-When the issuer publishes neither, the dialog asks you to get in touch with the issuer to find out how to get a credential issued.
-
-<Screenshot name="join/holder-contact" alt="The holder dialog when the issuer publishes no website or email" />
+It works on a validated entry that you did not create yourself. You pay the validation fees again. The entry stays in its current window while the renewal is pending. The validator must validate it before that window ends. Otherwise withdraw the renewal and start a new process.
 
 ## Verify
 
 ```bash
-curl -s 'https://idx.testnet.verana.network/v4/participant/list?schema_id=<schema id>&did=<service did>' | jq '.participants[] | {id, role, op_state, validator_participant_id, effective_from, effective_until}'
+veranad query ac get "$ENTRY" "${Q[@]}"
 ```
+
+```json
+{
+  "accreditation": {
+    "id": "5",
+    "role": "ISSUER",
+    "validator_accreditation_id": "3",
+    "onboarding_state": "VALIDATED",
+    "effective_from": "2026-12-28T06:06:31Z",
+    "effective_until": "2027-12-28T06:06:31Z",
+    "onboarding_exp": "2027-12-28T06:06:31Z"
+  }
+}
+```
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| `corporation 5 must accept version 2 of the governance framework of ecosystem 1` (gf 1112) | framework not accepted | step 1 |
+| `the schema does not allow self-creation for this role` (ac 1149) | the role needs onboarding | start an onboarding process |
+| `effective_until is required under a validator that expires` (ac 1142) | root has an end | pass `--effective-until` |
+| `accreditation 5 is PENDING: wrong onboarding state` (ac 1115) | renewing a pending entry | wait for validation |
+| `accreditation 3 is not an entry of corporation 5: not authorized` (ac 1171) | another corporation's entry | use your own |
+| `corporation has barred participations in the ecosystem` (td 1110) | a sanction is unrepaid or an exclusion stands | see [sanctions](./41-sanctions.md) |
+
+## In the frontend
+
+The draft describes a join flow: ecosystem and framework acceptance, schema and role, service, validator with its offer and terms, then the result. For an open role you declare instead.
 
 ## Next
 
-- [Validate applicants](./40-validate-applicants.md), the validator's side.
-- For the agent's side of the same flow: [Join an onboarding process](../verifiable-services/42-join-onboarding-process.mdx).
-- Specification: VPR v4, `MOD-PP-MSG-1`, `MOD-PP-MSG-2`, `MOD-PP-MSG-14`; Frontend v4, `VFE-PAGE-DISCOVER`.
+- [Validate applicants](./40-validate-applicants.md).
+- Spec: [Start Onboarding](https://verana-labs.github.io/verifiable-trust-vpr-spec/#mod-ac-msg-1-start-onboarding), [Self Create Accreditation](https://verana-labs.github.io/verifiable-trust-vpr-spec/#mod-ac-msg-14-self-create-accreditation).
+- Understand: [onboarding processes](../../understand/ecosystems/onboarding-processes.md).

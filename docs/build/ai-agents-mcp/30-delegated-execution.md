@@ -1,28 +1,63 @@
 ---
 title: Delegated execution and limits
-description: "What the MCP server may sign, where the limits come from, and what a refusal looks like."
+description: "What a software agent may sign for a corporation in v5: delegates, VS accounts and their limits."
 sidebar_position: 30
 persona: ai-developer
-surface: mcp
-verified_on: pending (testnet v4)
+surface: cli
+verified_on: pending
 ---
 
 # Delegated execution and limits
 
-The server adds no authority. Everything it signs is bounded by the operator authorization the corporation granted to its account: the message types, a spending limit per period, an expiry. Read-only tools need nothing.
+Software that acts for a corporation signs with its own account. The corporation decides which messages that account may sign and how much it may spend.
 
-## Grant exactly what the agent needs
+:::info Draft
+This page follows the published [VPR v5 specification](https://verana-labs.github.io/verifiable-trust-vpr-spec/). No public v5 network exists yet.
+:::
 
-In the frontend, grant the operator account the message types the agent's job requires and no more: an agent that monitors needs none; an agent that onboards participants needs the participant messages; an agent that manages schemas needs the schema and governance framework messages. Add a fee grant with a limit so the corporation pays and a runaway is bounded. Revoke to stop it at once; the server's tool list shrinks live.
+## Goal
 
-## What a refusal looks like
+You know which of the two kinds of account your agent needs and what limits it.
 
-A tool call outside the authorization is not advertised in the first place. A call that reaches the chain and fails authorization comes back with the chain's error, named as such. A spending limit reached fails the same way, until the period resets if the grant has one.
+## Prerequisites
 
-## Human in the loop
+- A corporation. See [delegates and proposals](../ecosystems/11-delegates-and-proposals.md).
 
-Delegation on the registry is durable and public: it says what the operator may do at all. Approval of one specific action by an accountable human is the agent runtime's job, a consent gate in front of the tool call; the two layers work together.
+## Steps
+
+### 1. Choose the account
+
+| | Delegate | VS account |
+|---|---|---|
+| What it is | An account with a delegate authorization from the corporation | The account a registered service signs with, set on its verifiable service entry |
+| Scope | The message types of its authorization | The message types of that entry: record an issuance or a presentation, validate an onboarding, store or revoke a digest, trigger the resolver |
+| Exchanges | Cannot record them | Records credential issuances and presentations |
+
+An account cannot be both a delegate and a VS account of the same corporation.
+
+### 2. Set the limits
+
+A delegate authorization lists message types and can set a `spend_limit`, a renewal `period` and an `expiration`. A VS account configuration lists message types and can set an operation budget with its own renewal `period`, and a `fee_spend_limit` per network fee period. Spend limits do not cover transaction fees: the corporation pays those only through a fee allowance granted to the delegate, or through the `fee_spend_limit` of the entry. A delegate who holds the message types that appoint other accounts can grant spending beyond its own limit, so grant those only to accounts you trust with your funds.
+
+### 3. Know what refuses a call
+
+The registry rejects a message the account is not authorized for, an exhausted budget, an expired authorization and a corporation that has not accepted the governance framework it needs. A delegate must also accept the corporation's governance framework. A delegate cannot pass its authorization on: `x/authz` execution is refused for registry messages.
+
+### 4. Keep a human in the loop
+
+The registry says what an account may do at all. Approving one specific action is your agent runtime's job, before it signs.
+
+## Verify
+
+A message outside the authorization is refused by the chain.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| The account cannot record an issuance | It is a delegate | Use the VS account of the entry |
+| A call fails after a budget was used | The `spend_limit` is exhausted | Wait for the next period, if a period is set, or ask the corporation to raise it |
 
 ## Next
 
-- Specification: MCP server v4, `VMS-AUTH-CHAIN`; VPR v4, `AUTHZ-CHECK`.
+- [Delegable messages](../../reference/network/delegable-messages.md).

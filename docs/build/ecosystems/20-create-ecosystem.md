@@ -1,67 +1,112 @@
 ---
-title: Create an ecosystem and publish its governance framework
-description: "The ecosystem entry: DID, language, governance framework version one, activation, later versions, archiving."
+title: Create an ecosystem
+description: "Create the ecosystem with its identifier service and governance framework, then version, archive and update it."
 sidebar_position: 20
 persona: ecosystem-builder
-surface: frontend
-verified_on: 2026-10-14 (testnet v0.10.6, frontend 0.18)
+surface: cli
+verified_on: local v5 chain 2026-12-28
 ---
 
-# Create an ecosystem and publish its governance framework
+# Create an ecosystem
+
+An ecosystem is a governance framework and the credential schemas under it. Its identity is a verifiable service entry of the controlling corporation.
+
+## Goal
+
+The trade council creates its trade ecosystem.
 
 ## Prerequisites
 
-- A corporation with an operator authorization covering the ecosystem and governance framework messages, or members ready to vote.
-- The ecosystem's DID: the DID of its [anchor agent](./21-ecosystem-anchor.md), deployed and trusted.
-- The ecosystem governance framework version one, published at a stable URL. The Verana Council's [Template EGF](https://github.com/verana-labs/verana-council-gov/tree/main/template-egf) is a scaffold for writing it, and the [ECS ecosystem's framework](https://github.com/verana-labs/verana-council-gov/tree/main/ecs-egf) is a worked example; see the [builder's path](./00-path.md).
+- A [delegate](./11-delegates-and-proposals.md) with the ecosystem types, and its acceptance of the corporation framework.
+- Your ecosystem governance framework published, and its digest.
 
 ## Steps
 
-1. **Ecosystems** page, **Create Ecosystem**. Enter the DID, the primary language, and the governance framework document URL; the frontend computes its digest before you sign. **Confirm**, review the cost in the confirmation dialog, sign (or propose).
+### 1. Register the ecosystem's service
 
-<Screenshot name="ecosystems/create-form" alt="The Create Ecosystem form" />
+Register an entry for the DID that will represent the ecosystem, with a VS account that can trigger resolution. See [register a verifiable service](./14-register-a-verifiable-service.md):
 
-2. The frontend opens the new ecosystem. Its tabs show the basic information and the configuration actions (**Overview**), the governance framework with version one active (**Governance**) and the empty schema list (**Credential Schemas**).
+```bash
+veranad tx vs register-verifiable-service "$CORP" did:web:schemas.trade.example.com \
+  --vs-account "$(veranad keys show trade-vs -a)" \
+  --vs-account-msg-types trigger-resolver --vs-account-msg-types validate-onboarding \
+  --vs-account-msg-types store-digest --vs-account-msg-types revoke-digest \
+  --vs-account-fee-spend-limit 20000000uvna \
+  --from trade-ops --fee-granter "$CORP" "${TX[@]}"
+```
 
-<Screenshot name="ecosystems/detail" alt="A new ecosystem page" />
+```bash
+ES_VS=8   # vs_id of this entry
+```
 
-3. **Later versions**: on the **Governance** tab, **Add New EGF Document** for the next version, one per language, then **Increase Active EGF**. The active version is frozen; participants are bound by it.
+You may also use your corporation's own entry. Several ecosystems may share one identifier.
 
-<Screenshot name="ecosystems/egf-add-form" alt="The form to add an ecosystem governance framework document" />
+### 2. Create the ecosystem
 
-4. **Edit Configuration**, on **Overview**, makes the DID editable in place if the anchor moves: the ecosystem's DID can be updated by its controller.
+```bash
+SRI="sha384-$(openssl dgst -sha384 -binary egf-v1.pdf | openssl base64 -A)"
 
-<Screenshot name="ecosystems/edit-config" alt="The Edit Configuration form of an ecosystem" />
+veranad tx ec create-ecosystem "$CORP" "$ES_VS" en https://trade.example.com/egf-v1.pdf "$SRI" \
+  --from trade-ops --fee-granter "$CORP" "${TX[@]}"
+```
 
-5. **Archive** when the ecosystem retires, **Unarchive** to bring it back. Only the controlling corporation can do either. Read [what archiving does](#archiving) first.
+The event `create_ecosystem` carries the `ecosystem_id`. The document becomes version 1 of the framework, active at once. The corporation pays the ecosystem and document creation fees.
 
-The **Ecosystems** page lists the ecosystems your corporation owns or joined, with their schemas and figures.
+```bash
+ECOSYSTEM=1
+```
 
-<Screenshot name="ecosystems/list" alt="The Ecosystems page listing the corporation's ecosystem" />
+### 3. Publish framework versions
 
-## Archiving
+Add and activate versions as in [guide 12](./12-corporation-governance.md), with `--ecosystem-id "$ECOSYSTEM"`. Every corporation that joined has to accept the new version.
 
-Archiving puts a flag and a date on the ecosystem entry. It does not delete anything.
+### 4. Change the identifier, or archive
 
-- The entry, its governance framework, its schemas and its accreditations stay on the registry and stay readable.
-- The frontend marks the ecosystem **Archived**, and **Discover & Join** turns off its **Join** buttons.
-- When the indexer resolves the ecosystem's DID, it leaves archived ecosystems out unless the request asks for them.
+```bash
+# point the ecosystem at another entry of your corporation
+veranad tx ec update-ecosystem "$CORP" "$ECOSYSTEM" <vs-id> --from trade-ops --fee-granter "$CORP" "${TX[@]}"
 
-:::warning
-Archiving does not close the ecosystem on the chain. The chain does not check the flag when someone joins, renews, or records an issuance or a verification. To stop an accreditation, [revoke it](./41-revoke-slash-repay.md) or set its end date.
-:::
+# archive, then unarchive
+veranad tx ec archive-ecosystem "$CORP" "$ECOSYSTEM" true  --from trade-ops --fee-granter "$CORP" "${TX[@]}"
+veranad tx ec archive-ecosystem "$CORP" "$ECOSYSTEM" false --from trade-ops --fee-granter "$CORP" "${TX[@]}"
+```
 
-A credential schema has the same **Archive** action, with the same limit.
+`--transition` on `update-ecosystem` sets how long the former identifier stays valid. Archiving is informational: indexers hide an archived ecosystem when asked for active entries only. It blocks nothing on chain.
 
 ## Verify
 
 ```bash
-curl -s 'https://idx.testnet.verana.network/v4/ecosystem/get/<id>?gf_data=all' | jq '.ecosystem | {id, did, active_version, versions}'
+veranad query ec get-ecosystem "$ECOSYSTEM" --active-gf-only "${Q[@]}"
 ```
 
-The [trust graph](https://search.testnet.verana.network) lists the ecosystem once the indexer has resolved its DID.
+```json
+{
+  "ecosystem": {
+    "id": "1",
+    "vs_id": "8",
+    "language": "en",
+    "active_version": 2,
+    "acceptance_deadline": "2027-01-27T06:04:40Z",
+    "versions": [ { "version": 2, "documents": [ { "url": "https://trade.example.com/egf-v2.pdf" } ] } ]
+  }
+}
+```
+
+Lists of ecosystems are indexer functions (`IDX-ES-QRY` in the [indexer specification](../../reference/specifications.md)).
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| `language must be BCP 47: invalid language tag` (ec 1107) | such as `english` | use `en` |
+| `verifiable service 7 belongs to corporation 5: verifiable service is not owned by the corporation` (ec 1113) | another corporation's entry | use your own |
+| `ecosystem already in target archive state` (ec 1105) | archiving twice | nothing to do |
+
+## In the frontend
+
+The draft describes creating an ecosystem from its identifier service, language and document, and an ecosystem page with tabs for overview, governance, credential schemas, participants, sanctions, activity and JSON.
 
 ## Next
 
-- [Run the ecosystem anchor](./21-ecosystem-anchor.md), then [define credential schemas](./30-credential-schemas.md).
-- Specification: VPR v4, `MOD-ES-MSG-1` to `MOD-ES-MSG-3`, Governance Framework module; Frontend v4, `VFE-PAGE-ES`.
+- [Publish the ecosystem's DID Document](./21-ecosystem-anchor.md).
+- Spec: [Create Ecosystem](https://verana-labs.github.io/verifiable-trust-vpr-spec/#mod-es-msg-1-create-ecosystem).
