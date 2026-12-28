@@ -25,7 +25,9 @@ When a corporation applies for an accreditation that names your ecosystem (or on
 <Screenshot name="validate/task-card" alt="The participant card of a pending application" />
 
 2. Review the applicant: its Proof-of-Trust (is it a trusted Verifiable Service, who operates it), the governance framework acceptance, the evidence your process requires. Send an out-of-band link from the agent when you need a form or documents.
-3. Decide. **Accept and Set Validated**: set the end date within the schema's validity period (empty takes the longest allowed), confirm or adjust the fees the applicant will charge below it (in VNA), and the digest of your onboarding summary if you keep one. **Confirm**, then confirm the transaction. Or **reject** from the agent with a reason; the applicant may cancel and recover its escrow.
+3. Decide. **Accept and Set Validated**: set the end date within the schema's validity period (empty takes the longest allowed), set the fees the applicant will charge below it (in VNA), and give the digest of your onboarding summary if you keep one. On a renewal the fees stay as they are. **Confirm**, then confirm the transaction. Or **reject** from the agent with a reason. The rejection is not a chain transaction: the entry stays pending until the applicant cancels it and recovers its escrow.
+
+When you accept, the escrowed fees move to your corporation, and your corporation's trust deposit grows by the same amount as the applicant's deposit for this request.
 
 <StepThrough>
 <Step title="Accept and Set Validated" shot="validate/accept-form">
@@ -48,6 +50,8 @@ The participant is **active**, its onboarding process **validated**, with its ef
 4. For a holder role on a schema with issuer onboarding process, the agent issues the credential after validation, with the claims you set.
 
 When your agent holds the VS operator authorization covering validation, `validate` on the agent signs the transaction itself; otherwise the frontend's pending task is where an operator signs it.
+
+If your validator agent signed a transaction that failed, the participant card has a **Validator agent** box. **Check agent flow** reads the failure from the agent, and **Retry** sends the transaction again.
 
 ## Later
 

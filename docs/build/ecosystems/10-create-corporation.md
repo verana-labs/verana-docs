@@ -44,7 +44,7 @@ The confirmation dialog shows the transaction, the network fee and who pays it. 
 </Step>
 <Step title="Operator grant" shot="corporation/wizard-grant">
 
-The corporation exists. The last step offers the guided first proposal: **Grant me operator authorization**, so your account can act for the corporation without a vote for every transaction. With threshold one it executes at once. You can skip it and do it later from the Corporation page; see [Operators, proposals and fee grants](./11-operators-proposals.md).
+The corporation exists. The last step offers the guided first proposal: **Grant me operator authorization**, so your account can act for the corporation without a vote for every transaction. With a single member, threshold one and a minimum execution period of zero, it executes at once. You can skip it and do it later from the Corporation page; see [Operators, proposals and fee grants](./11-operators-proposals.md).
 
 </Step>
 </StepThrough>

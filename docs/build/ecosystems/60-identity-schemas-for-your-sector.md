@@ -1,6 +1,6 @@
 ---
 title: Offer identity schemas for your sector
-description: "How a sector body or a country publishes its own organisation or person schemas, accredits issuers, and lets wallets trust them. Verandia and the Chamber of Commerce as examples."
+description: "How a sector body or a country publishes its own organisation or person schemas, accredits issuers, and lets wallets trust them. Verandia as an example."
 sidebar_position: 60
 persona: ecosystem-builder
 surface: frontend
@@ -20,10 +20,9 @@ The ECS ecosystem answers the universal questions: what is this service, who ope
 
 The authority's ecosystem can also issue ECS Organization credentials if it is accredited by the ECS ecosystem as an ECS issuer: a business registry is the natural issuer of organisation identity in its country.
 
-## Two worked examples on the playground
+## A worked example on the playground
 
 - **Verandia**: a fictional republic whose business registry issues organisation identity, whose civil registry issues a citizen credential, and whose tax office and a bank authenticate citizens without passwords. [playground.testnet.verana.network/usecases/verandia](https://playground.testnet.verana.network/usecases/verandia)
-- **Chamber of Commerce (Colombia)**: a chamber issuing business credentials to its 150 000 registered companies, consumed by a bank. [playground.testnet.verana.network/usecases/ccm](https://playground.testnet.verana.network/usecases/ccm)
 
 ## Next
 

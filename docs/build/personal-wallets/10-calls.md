@@ -15,7 +15,7 @@ Everything a wallet needs is one indexer, public or self-hosted.
 
 ```bash
 curl -s -X POST https://idx.testnet.verana.network/v4/verifiable-trust/resolve -H 'content-type: application/json' \
-  -d '{"did":"did:webvh:…","ecsCredentials":true,"presentations":{"includeInvalid":true},"participations":{"states":["ACTIVE"]}}'
+  -d '{"did":"did:webvh:…","ecsCredentials":true,"presentations":{"unresolvableCredentialIds":true,"invalidCredentialIds":true},"participations":{"states":["ACTIVE"]}}'
 ```
 
 Read `trusted`, `evaluatedAtTime`, `expiresAtTime`; the Service and Organization or Persona claims from `ecsCredentials[]`; the other credentials from `presentations[]` with their invalid and unresolvable ids; the accreditations from `participations[]`.
@@ -40,7 +40,7 @@ A wallet vendor that wants to depend on nobody runs its own indexer against a no
 
 ## TRQP
 
-The indexer also answers the ToIP Trust Registry Query Protocol. Wallets that already integrate trust registries through TRQP can use it for Q2 and Q3; the resolve endpoint remains richer for Q1.
+The indexer also answers the ToIP Trust Registry Query Protocol. Wallets that already integrate trust registries through TRQP can use it for Q2 and Q3; the resolve endpoint remains richer for Q1. TRQP identifies an entity by the DID of the corporation, not of the service, and answers for the whole corporation: read `corporationId` from the resolve response, get its DID from `/v4/corporation/get/{id}`, and check the service's own participations separately.
 
 ## Next
 

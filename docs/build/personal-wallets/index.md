@@ -11,4 +11,4 @@ A Verana-integrated wallet answers three questions for its user: is this service
 3. [Render the Proof-of-Trust](./20-proof-of-trust.md)
 4. [Test and get listed](./30-test-and-get-listed.md)
 
-Six wallets are listed today on the [playground](https://playground.testnet.verana.network/personal-wallets).
+Five wallets are listed today on the [playground](https://playground.testnet.verana.network/personal-wallets).

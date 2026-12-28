@@ -5,7 +5,7 @@ description: "The Verana MCP server: configuration, transports, authorization, a
 
 # Verana MCP server
 
-The server exposes the registry, the indexer, the graph and VS Agents to Model Context Protocol clients, acting for one corporation with one operator key. Source: the [mcp-server repository](https://github.com/verana-labs/mcp-server) and the [MCP server v4 specification](https://github.com/verana-labs/verana-spec/blob/main/v4/mcp-server/spec.md).
+The server exposes the registry, the indexer, the graph and VS Agents to Model Context Protocol clients, acting for one corporation with one operator key. It is defined by the [MCP server v4 specification](https://github.com/verana-labs/verana-spec/blob/main/v4/mcp-server/spec.md). No public container image or package is published yet.
 
 ## Configuration
 
@@ -26,7 +26,7 @@ The server exposes the registry, the indexer, the graph and VS Agents to Model C
 | `MCP_BEARER_TOKEN` | http | | Shared secret, at least 32 characters |
 | `VERANA_LOG_LEVEL` | no | `info` | |
 
-HTTP endpoints: `POST`, `GET`, `DELETE /mcp` (bearer, sessions), `GET /healthz`, `GET /metrics`.
+HTTP endpoints: `POST`, `GET`, `DELETE /mcp` (bearer, sessions), `GET /healthz` (503 until the server has started, then 200), `GET /metrics`.
 
 ## Authorization model
 
@@ -74,4 +74,4 @@ Operations: `diagnose-server`, `reconcile-transaction`. Governance: `bootstrap-c
 
 ## Errors
 
-One envelope with a stage (`validation`, `authorization`, `broadcast`, `confirmation`, `indexer`, `upstream`) and a code; `BCAST_TIMEOUT` and `VSA_AUTH_FAILED` are the two a client handles specially.
+One envelope with a stage (`input_validation`, `authz`, `build`, `broadcast`, `upstream`, `bootstrap`) and a code; `BCAST_TIMEOUT` and `VSA_AUTH_FAILED` are the two a client handles specially.

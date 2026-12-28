@@ -14,7 +14,7 @@ Tools are named `verana.<surface>.<module>.<verb>`. Write tools are advertised o
 | Job | Tools |
 |---|---|
 | Know who I am | `verana.wallet.getAddress`, `getCorporation`, `listAuthorizations`, `listVSAgents`, `getStatus` |
-| Read the registry | `verana.idx.co.*`, `es.*`, `cs.*`, `pp.*`, `td.*`, `de.*`, `gf.*`, `gr.*` (the corporation's proposals and votes), `xr.*`, `di.*`, `stats.*` |
+| Read the registry | `verana.idx.co.*`, `es.*`, `cs.*`, `pp.*`, `td.*`, `de.*`, `gf.*`, `gr.*` (the corporation's proposals and votes), `xr.*`, `di.*`, `stats.*`, `indexer.*` |
 | Resolve trust | `verana.idx.vt.resolve`, `verana.idx.vt.listIndexedDids`, `verana.idx.trqp.authorize`, `recognize` |
 | Discover | `verana.graph.search.did`, `.ecosystem`, `.corporation`, `.schema`, `.serviceEndpoint`; traversals such as `verana.graph.did.trustSummary`, `did.participantsByRole`, `participant.validatorChain`, `ecosystem.participantsByRole`, `schema.participantsByRole`, `credential.issuer`, `path.shortest` |
 | Drive my VS Agent | `verana.vsa.flow.listFlows`, `getFlow`, `editCredentialClaims`, `sendOobLink`, `startValidation`, `validateFlow`, `rejectFlow`; `verana.vsa.se.*` for service endpoints |
@@ -27,7 +27,7 @@ A ledger tool builds the message with the corporation and operator filled in, se
 
 ## Prompts and resources
 
-Fifteen prompts package the recurring jobs: diagnose the server, bootstrap a corporation, delegate an operator, create an ecosystem with a schema, create a root participant, onboard or manage a participant, validate participants, update a governance framework, rotate DIDs, audit a corporation, explore the network, reconcile a transaction. Six resources under `verana://own/` expose the operator, the corporation, its authorizations, fee grant, agents and the server status.
+Fifteen prompts package the recurring jobs: diagnose the server, bootstrap a corporation, delegate an operator, create an ecosystem with a schema, create a root participant, onboard or manage a participant, validate participants, update a governance framework, rotate DIDs, audit a corporation, explore the network, reconcile a transaction, manage a credential schema, check a trust status. Six resources under `verana://own/` expose the operator, the corporation, its authorizations, fee grant, agents and the server status.
 
 ## Next
 
