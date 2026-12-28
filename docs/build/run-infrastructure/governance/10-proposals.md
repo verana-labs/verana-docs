@@ -213,6 +213,8 @@ At the plan height the old binary stops with `UPGRADE "<name>" NEEDED at height:
 
 Without cosmovisor, stop the node at that point, replace the binary and start it again.
 
+Cosmovisor makes the switch only on a node that is in step with the network. A node that is still catching up exits at the plan height before cosmovisor can act, and restarts in a loop. Switch it by hand, as in [step 7 of joining testnet](../run-a-node/50-join-testnet.md#7-switch-to-v0107).
+
 ## Releases with no upgrade plan
 
 Some releases are installed as a plain binary replacement, with no proposal and no plan height. Testnet and devnet moved from v0.10.7 to v0.10.8 this way.

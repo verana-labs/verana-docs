@@ -19,7 +19,7 @@ You cannot start with the newest version. You start with `v0.10.6` and change bi
 | From block | Binary |
 |---|---|
 | 1 (genesis) | `v0.10.6` |
-| 219020 (governance upgrade `v0.10.7`) | `v0.10.7` |
+| 219020 (governance upgrade `v0.10.7`) | `v0.10.7`, see [step 7](#7-switch-to-v0107) |
 | 709500 | `v0.10.8`, see [step 8](#8-switch-to-v0108) |
 
 ## Goal
@@ -149,7 +149,7 @@ EOF
 |---|---|
 | `DAEMON_ALLOW_DOWNLOAD_BINARIES=false` | Cosmovisor runs only binaries that you placed yourself |
 | `DAEMON_RESTART_AFTER_UPGRADE=true` | The node restarts with the new binary |
-| `UNSAFE_SKIP_BACKUP=false` | Cosmovisor copies `data/` before each switch. Keep enough free disk for one copy. |
+| `UNSAFE_SKIP_BACKUP=false` | Cosmovisor copies `data/` before each switch that it makes. Keep enough free disk for one copy. |
 
 ### 6. Open the P2P port and start
 
@@ -165,16 +165,23 @@ journalctl -u veranad -f
 
 The RPC port 26657 listens on `localhost` only and the REST API is off. Do not open them unless you mean to serve others.
 
-### 7. Wait for the `v0.10.7` switch
+### 7. Switch to `v0.10.7`
 
-At height 219020 the log shows `UPGRADE "v0.10.7" NEEDED at height: 219020`. Cosmovisor backs up the data, switches to `v0.10.7` and restarts the node. You do nothing.
+At height 219020 the node stops with `UPGRADE "v0.10.7" NEEDED at height: 219020`, and `systemd` restarts it again and again. A node that is catching up exits before cosmovisor can switch the binary, so you switch it yourself:
 
 ```bash
-ls -l ~/.verana/cosmovisor/current
+sudo systemctl stop veranad
+
+cd ~/.verana/cosmovisor
+ln -sfn upgrades/v0.10.7 current
+cp ../data/upgrade-info.json upgrades/v0.10.7/
+cd ~
+
+sudo systemctl start veranad
 veranad version
 ```
 
-`current` now points to `upgrades/v0.10.7`.
+The version is `v0.10.7` and the height rises past 219020. The `cp` line records the upgrade as done, so that cosmovisor does not repeat it.
 
 ### 8. Switch to `v0.10.8`
 
@@ -185,11 +192,12 @@ export DAEMON_NAME=veranad
 export DAEMON_HOME=$HOME/.verana
 export V8=~/verana-bin/v0.10.8/veranad-linux-$(dpkg --print-architecture)
 
-cosmovisor add-upgrade v0.10.8 $V8 --upgrade-height 709500
+cosmovisor add-upgrade v0.10.8 $V8 --upgrade-height 709500 --force
 ```
 
-It prints `v0.10.8 upgrade binary will switch at height 709500`. Cosmovisor then backs up the data, switches and restarts the node at that height.
+It prints `v0.10.8 upgrade binary will switch at height 709500`. This time the node keeps running, so cosmovisor makes the switch itself: at that height it backs up the data, switches and restarts the node.
 
+- **`--force` is required.** Without it the command stops with `file already exists`, because step 7 left an `upgrade-info.json`.
 - **Not earlier than step 7.** The governance upgrade overwrites the height that you set before it.
 - **Any height from 669971 to 741241 works.** Those blocks hold no transactions, so both versions compute the same state. Outside that range the two versions can disagree and your node stops.
 - **Keep the RPC port.** Cosmovisor reads the height with `veranad status`. If you changed the RPC port in `config.toml`, set the same one as `node` in `~/.verana/config/client.toml`, or the switch does not happen.
@@ -208,8 +216,8 @@ Your node has caught up when `catching_up` is `false` and `latest_block_height` 
 | Symptom | Cause | Fix |
 |---|---|---|
 | `wrong Block.Header.AppHash` at block 2 | The node started with a newer binary than `v0.10.6` | Stop the service, put `v0.10.6` in `cosmovisor/genesis/bin/veranad`, run `veranad comet unsafe-reset-all`, start again |
-| `UPGRADE "v0.10.7" NEEDED` and the node does not move | Cosmovisor did not find the binary | Check `~/.verana/cosmovisor/upgrades/v0.10.7/bin/veranad`, then `sudo systemctl restart veranad` |
-| The node stops after block 741242 with a wrong hash | It still runs `v0.10.7` | Stop the service, run `veranad rollback` to undo the last block, do step 8, start again |
+| `UPGRADE "v0.10.7" NEEDED` and the node restarts in a loop | Normal at height 219020 while the node catches up | Do [step 7](#7-switch-to-v0107) |
+| The height stops rising at 741242 or later, with `wrong Block.Header.LastResultsHash` or `wrong Block.Header.AppHash`. Peers drop | The node still runs `v0.10.7` | [Recover from a late switch](#recover-from-a-late-switch) |
 | No peers | Another node connects from your IP, or port 26656 is blocked outbound | Use one IP per node and check your firewall |
 | `peer is not sending us data fast enough` | A peer is slow and the node drops it | Nothing, while the height keeps rising |
 
@@ -218,6 +226,27 @@ Your node has caught up when `catching_up` is `false` and `latest_block_height` 
 :::
 
 The `--unsafe-skip-upgrades` flag skips the data migration of an upgrade. It does not fix a sync problem.
+
+### Recover from a late switch
+
+`veranad rollback` undoes the last block. Select `v0.10.8` before you start again, or the old binary repeats the same block:
+
+```bash
+sudo systemctl stop veranad
+veranad rollback
+
+export DAEMON_NAME=veranad
+export DAEMON_HOME=$HOME/.verana
+export V8=~/verana-bin/v0.10.8/veranad-linux-$(dpkg --print-architecture)
+cosmovisor add-upgrade v0.10.8 $V8 --upgrade-height 709500 --force
+
+cd ~/.verana/cosmovisor
+ln -sfn upgrades/v0.10.8 current
+cp ../data/upgrade-info.json upgrades/v0.10.8/
+cd ~
+
+sudo systemctl start veranad
+```
 
 ## Optional settings
 
