@@ -6,19 +6,19 @@ sidebar_position: 3
 
 # TRQP
 
-The Trust Registry Query Protocol is the Trust over IP standard for asking a trust registry two questions: is this entity authorized for this action under this governance framework, and does this registry recognise that other registry. Relying parties that speak TRQP can ask Verana without learning its data model.
+The Trust Registry Query Protocol is the Trust over IP standard for asking a trust registry two questions: is this entity authorized for this action on this resource under this authority, and does this authority recognise that entity. Relying parties that speak TRQP can ask Verana without learning its data model.
 
 ```mermaid
 flowchart LR
   RP[Relying party<br/>speaks TRQP] -->|authorization query| IDX[Indexer<br/>TRQP endpoint]
   IDX -->|maps to| P[Participant entries<br/>on the registry]
   RP -->|recognition query| IDX
-  IDX -->|maps to| E[Ecosystems and<br/>their governance frameworks]
+  IDX -->|maps to| E[Ecosystems and the<br/>corporations that control them]
 ```
 
 ## How Verana answers
 
-An authorization query names an entity, an action and a resource, and asks whether the entity is authorized at a given time. The indexer maps the entity to a DID, the action to a role (issuer or verifier), the resource to a credential schema, and answers from the participant entries: an active accreditation at that time means yes. A recognition query asks whether one governance framework recognises another; the indexer answers from the ecosystems the registry holds and their active governance frameworks. A profile endpoint describes the registry and the vocabulary it uses.
+An authorization query names an authority, an entity, an action and a resource, and can ask about a given time. On Verana the authority is an ecosystem's DID, the entity is a corporation's DID, the action is issuing, verifying, granting one of those two roles, or governing, and the resource is a credential schema. The indexer answers from the participant entries: an active accreditation at that time means yes. A recognition query asks whether a corporation, as authority, recognises an ecosystem: the answer is yes when that corporation controls the ecosystem. A profile endpoint describes the registry and the vocabulary it uses.
 
 ## When to use TRQP rather than the graph
 

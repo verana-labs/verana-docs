@@ -6,7 +6,7 @@ sidebar_position: 3
 
 # Credential schemas
 
-A credential schema is what an ecosystem governs. It is a JSON schema, the shape of a credential, together with the policy that says how one becomes its issuer, its verifier or its holder, how long those accreditations last, and in what asset the ecosystem prices them. It belongs to one ecosystem and, once created, its shape and policy never change; only the validity periods can be adjusted. A new shape is a new schema.
+A credential schema is what an ecosystem governs. It is a JSON schema, the shape of a credential, together with the policy that says how one becomes its issuer, its verifier or its holder, how long those accreditations last, and in what asset the ecosystem prices them. It belongs to one ecosystem. Once it is created, its shape and policy never change: only the validity periods can be adjusted, and the schema can be archived. A new shape is a new schema.
 
 ```mermaid
 flowchart TB
@@ -30,9 +30,9 @@ For each role the schema says how an accreditation is obtained:
 | Role | Modes |
 |---|---|
 | Issuer, verifier | **Open**: any corporation self-creates its accreditation, no questions asked. **Ecosystem onboarding process**: the ecosystem itself validates each applicant. **Grantor onboarding process**: accredited grantors validate applicants on the ecosystem's behalf. |
-| Holder | **Issuer onboarding process**: the issuer creates an accreditation for each holder, which is how an issuer tracks and later revokes a credential it issued to a service. **Permissionless**: holders need no entry at all, the normal case for credentials issued to people. |
+| Holder | **Issuer onboarding process**: each holder runs an onboarding process with the issuer, which results in an accreditation for that holder. This is how an issuer tracks and later revokes a credential it issued to a service. **Permissionless**: holders need no entry at all, the usual case for credentials issued to people. |
 
-The ECS schemas illustrate the range: the Service schema is open to issuers, because a service may describe itself; the Organization schema requires ecosystem onboarding process, because somebody must verify a legal entity; the Badge schema is open to issuers and permissionless for holders, because a company badges its own people.
+The ECS schemas illustrate the range: on testnet and devnet the Service schema is open to issuers, because an organisation may describe its own services; the Organization schema requires an ecosystem onboarding process to become its issuer, because somebody must verify legal entities; the Badge schema is open to issuers and permissionless for holders, because a company badges its own people.
 
 ## Validity periods
 
@@ -40,7 +40,7 @@ Each role has a validity period in days, zero meaning no expiry. An accreditatio
 
 ## Pricing asset
 
-Fees in the ecosystem are expressed in one asset per schema: the network's coin or another coin on the chain, the trust unit (a value-stable unit converted to coin at transaction time), or a fiat currency, in which case the registry records the obligation and settlement happens off chain. Trust deposits are always in the network's coin whatever the pricing asset. The [business model](./business-model.md) page explains the fees themselves.
+Each schema expresses its fees in one asset: the network's coin or another coin on the chain, the trust unit (a value-stable unit converted to coin at transaction time), or a fiat currency, in which case the registry records the obligation and settlement happens off chain. Trust deposits are always in the network's coin whatever the pricing asset. The [business model](./business-model.md) page explains the fees themselves.
 
 ## Digest algorithm
 

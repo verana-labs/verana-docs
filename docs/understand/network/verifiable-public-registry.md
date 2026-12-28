@@ -16,7 +16,8 @@ flowchart TB
     CO --> DE[Delegations<br/>operators, agents, fee grants]
     DI[Digests]
     XR[Exchange rates]
-    GF[Governance frameworks]
+    CO --> GF[Governance frameworks]
+    EC --> GF
   end
   G[Network governance] --> XR
   G --> params[Module parameters]
@@ -28,7 +29,7 @@ Registrations and their history. A corporation and its group. An ecosystem and t
 
 ## What is deliberately not on chain
 
-Verification. The registry never resolves a DID, never fetches a credential, never decides whether something is trustworthy. That is done by indexers, agents and wallets from the public facts. It keeps the registry neutral about DID methods and credential formats, cheap to run, and impossible to use as an oracle that could be wrong.
+Verification. The registry never resolves a DID, never fetches a credential, never decides whether something is trustworthy. That is done by indexers, agents and wallets from the public facts. This keeps the registry neutral about DID methods and credential formats, and cheap to run.
 
 ## Digests
 
@@ -36,7 +37,7 @@ The one content the registry anchors is a hash. An issuer anchors the digest of 
 
 ## Governance
 
-Module parameters, the exchange rate lifecycle and network-level slashing are governance decisions, made by proposal and vote among the network's validators and token holders. The parameters that shape the business model, the trust deposit rate, the wallet and user agent reward rates, the maximum validity periods, are among them. The Verana Council, a body of founding organisations, governs the network and the ECS ecosystem.
+Module parameters, the exchange rate lifecycle and network-level slashing are governance decisions, made by proposal and vote among the network's validators and the holders who delegate to them. The parameters that shape the business model, the trust deposit rate, the wallet and user agent reward rates, the maximum validity periods, are among them. The Verana Council, a body of founding organisations, is meant to govern the network and the ECS ecosystem. Its [governance documents](https://github.com/verana-labs/verana-council-gov) are drafts until ratified, and council-based on-chain governance is on the roadmap for v5.
 
 ## Accounts and fees
 

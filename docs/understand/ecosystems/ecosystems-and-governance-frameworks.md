@@ -32,13 +32,13 @@ The governance framework is a commitment to the participants and to the wallets 
 
 ## Who controls an ecosystem
 
-A corporation. It creates the entry, publishes and activates governance framework versions, defines credential schemas, creates the root of each participant tree, and may validate applicants itself or delegate that to grantors. It can rotate the ecosystem DID and archive the ecosystem; an archived ecosystem stays readable and its existing accreditations remain valid until they expire, but no new participant can join.
+A corporation. It creates the entry, publishes and activates governance framework versions, defines credential schemas, creates the root of each participant tree, and may validate applicants itself or delegate that to grantors. It can rotate the ecosystem DID and archive the ecosystem. Archiving marks the ecosystem as no longer in use: it stays readable and search hides it by default. In v4 the flag does not by itself end existing accreditations or block new ones.
 
 One corporation can control several ecosystems, and can at the same time be a mere participant in ecosystems it does not control. A company network, for instance, controls the ecosystem of its partners while holding an organization credential from the ECS ecosystem and a certification from a sector body.
 
 ## The ECS ecosystem
 
-Every Verana network has one ecosystem that comes first: the ECS ecosystem, which governs the five Essential Credential Schemas that identify services, organisations, personas, user agents and the people behind them. It is governed by the Verana Council, and its accredited issuers are the organisations that verify legal entities. Every other ecosystem relies on it: a participant of any ecosystem is first a Verifiable Service identified through ECS credentials.
+Every Verana network relies on one ecosystem in particular: the ECS ecosystem, which governs the five Essential Credential Schemas that identify services, organisations, personas, user agents and the people behind them. It is governed by the Verana Council, and its accredited issuers are the organisations that verify legal entities. Every other ecosystem relies on it: a participant of any ecosystem is expected to be a Verifiable Service, identified through ECS credentials.
 
 ## Where next
 

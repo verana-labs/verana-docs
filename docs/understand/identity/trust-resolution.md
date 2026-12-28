@@ -6,7 +6,7 @@ sidebar_position: 6
 
 # Trust resolution and Proof-of-Trust
 
-Trust resolution turns a DID into a decision. Given the DID of a service, it verifies the credentials the service presents, checks on the registry that each issuer was accredited to issue them, and does the same for each issuer in turn, until it reaches an ecosystem DID. If every step holds, the service is trusted and a Proof-of-Trust can be shown. If any step fails, the service is not.
+Trust resolution turns a DID into a decision. Given the DID of a service, it verifies the credentials the service presents, checks on the registry that each issuer was accredited to issue them, and does the same for each issuer in turn, until it reaches an ecosystem DID. If every step of the identity chain holds, the service is trusted and a Proof-of-Trust can be shown. If one fails, the service is not.
 
 ```mermaid
 flowchart TB
@@ -28,12 +28,12 @@ flowchart TB
 3. Resolve the schema credential each credential references, verify it, and confirm that an ecosystem DID issued it and that it binds to a schema that exists on the registry.
 4. For W3C credentials, recompute the digest and find it on the registry: its block time is the issuance time.
 5. Check on the registry that the issuer held an active issuer accreditation for that schema, at the issuance time for W3C credentials, now for the others.
-6. Every issuer met along the way must itself be a Verifiable Service: resolve it and repeat. The recursion ends at the ecosystem DID, which issued the schema credential and is the trust root.
-7. One failure anywhere fails the whole resolution.
+6. Every issuer met along the way must itself be a Verifiable Service: resolve it and repeat. The recursion ends at the ecosystem DID, which issued the schema credential and is the trust root of that chain.
+7. A failure in the identity chain (Service, Organization or Persona) makes the DID untrusted. Each other credential the DID presents gets its own mark and does not change the verdict.
 
 ## What the result says
 
-A trusted verdict means: this DID presents a valid Service credential, and either it or the issuer of that Service credential presents exactly one valid Organization or Persona credential, and every link back to the ECS ecosystem holds. The verdict carries the moment it was evaluated and the moment it stops being valid: the earliest expiry among the credentials and accreditations involved. Crossing that moment means the DID is genuinely no longer trustable, not that a cache went stale.
+A trusted verdict means: this DID presents a valid Service credential, and either it or the issuer of that Service credential presents exactly one valid Organization or Persona credential, and every link back to an ECS ecosystem the resolver trusts holds. The verdict carries the moment it was evaluated and, when the credentials or accreditations involved expire, the earliest of those expiries. Past that moment the verdict no longer holds; this is not a cache going stale.
 
 Beyond the verdict, resolution yields the claims of the identity credentials, the other credentials the service presents with their own verdicts, the accreditations the DID holds, and the endpoints it declares. That is the material of a Proof-of-Trust.
 
@@ -51,5 +51,5 @@ The registry itself never resolves anything. It stores the facts resolution reli
 
 - [The three connection flows](./connection-flows.md): when resolution happens.
 - Reference: the indexer's [resolve endpoint](../../reference/indexer-api/index.md).
-- Try it live: every card on the [playground](https://playground.testnet.verana.network) is a live resolution.
+- Try it live: the Proof-of-Trust cards on the [playground](https://playground.testnet.verana.network) are live resolutions.
 - Specification: Verifiable Trust v4, `TR`; Indexer v4, trust evaluation lifecycle.

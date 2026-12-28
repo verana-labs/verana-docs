@@ -18,8 +18,11 @@ Documentation explains and guides; the specifications decide. When a page here a
 | MCP server v4 | Tools, resources, prompts, authorization, transaction flow | [verana-spec/v4/mcp-server](https://github.com/verana-labs/verana-spec/blob/main/v4/mcp-server/spec.md) |
 | Frontend v4 | The console: corporation context, pages, transaction model | [verana-spec/v4/verana-frontend](https://github.com/verana-labs/verana-spec/blob/main/v4/verana-frontend/spec.md) |
 | Faucet v4 | The faucet service API | [verana-spec/v4/verana-faucet](https://github.com/verana-labs/verana-spec/blob/main/v4/verana-faucet/spec.md) |
+| Visualizer v4 | The public, read-only 3D view of the network | [verana-spec/v4/verana-visualizer](https://github.com/verana-labs/verana-spec/blob/main/v4/verana-visualizer/spec.md) |
 | Playground | Site specification and the wallet integration guidelines | [verana-spec/playground](https://github.com/verana-labs/verana-spec/tree/main/playground) |
 | Trust Registry Query Protocol | ToIP TRQP, served by the indexer | [trustoverip.github.io/tswg-trust-registry-protocol](https://trustoverip.github.io/tswg-trust-registry-protocol/) |
+
+Verifiable Trust v4 and VPR v4 are stable. The component specifications are drafts.
 
 ## Governance documents
 
@@ -34,12 +37,12 @@ The Verana Council maintains the governance documents of the network in [verana-
 
 ## How the docs cite them
 
-Requirement identifiers appear in the form the specifications use: `VS-REQ-3`, `TR-4`, `MOD-PP-MSG-1`, `VSA-ADM-AUTH`, `IDX-VT-QRY-1`, `TG-FCT-3`, `VMS-TOOLS-LEDGER`. Each guide ends with the clauses it rests on.
+Requirement identifiers appear in the form the specifications use: `VS-REQ-3`, `TR-4`, `MOD-PP-MSG-1`, `VSA-ADM-AUTH`, `IDX-VT-QRY-1`, `TG-FCT-3`, `VMS-TOOLS-LEDGER`. Many guides end with the clauses they rest on.
 
 ## Versions
 
 | Docs version | Specifications | Network |
 |---|---|---|
 | v4 (current) | Verifiable Trust v4, VPR v4, component specs under `v4/` | testnet from 2026-10-13, devnet |
-| v5 (next) | opened when v5 work starts | |
+| v5 (next) | drafts of [Verifiable Trust v5](https://verana-labs.github.io/verifiable-trust-spec/) and [VPR v5](https://verana-labs.github.io/verifiable-trust-vpr-spec/), component specs under `v5/` | not what testnet or devnet run |
 | v3 (old) | Verifiable Trust v3, VPR v3 | archived |

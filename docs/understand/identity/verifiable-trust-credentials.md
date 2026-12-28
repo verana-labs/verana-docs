@@ -21,21 +21,16 @@ flowchart LR
 
 **W3C JSON-LD.** The format of everything public about services: ECS Service, Organization and Persona credentials, schema credentials, certifications a service publishes. The subject is a DID. The credential is published as a linked presentation in the DID Document. Its issuance time is objective: the issuer anchors the credential's digest on the registry, and the block time of that anchor is when it was issued, which is what the issuer's accreditation is checked against. Issued over vt-flow and DIDComm between agents.
 
-**AnonCreds.** The format of private credentials on the DIDComm rail: ECS User Agent and ECS Badge for DIDComm wallets, and any credential where unlinkability matters. No subject DID; presentations prove claims without revealing the credential. Selective disclosure and predicates (over eighteen without the birth date). Revocation through registries. Exchanged over DIDComm. The link to the schema runs through the credential definition, which names the schema credential.
+**AnonCreds.** The format of private credentials on the DIDComm rail: ECS User Agent, ECS Badge, and any credential where unlinkability matters. No subject DID; presentations prove claims without revealing the credential. Selective disclosure and predicates (over eighteen without the birth date). Revocation through registries. Exchanged over DIDComm. The link to the schema runs through the credential definition, which names the schema credential.
 
-**SD-JWT VC.** The format of OpenID4VC, the rail European-style wallets speak. Selective disclosure by design, holder binding, revocation through Token Status Lists signed by the issuer. The link to the schema runs through type metadata that the ecosystem anchor serves for each schema and that every accredited issuer references, so wallets of different vendors agree on the type.
-
-:::info Coming in v5: mdoc (ISO 18013-5 and 23220)
-A fourth format is planned for v5: mdoc, the ISO mobile document format used by mobile driving licences and the EU Digital Identity Wallet. It will travel over OpenID4VC like SD-JWT VC and be bound to a schema credential the same way, so the trust decision stays the one described here. Until then, mdoc credentials cannot be Verifiable Trust Credentials.
-:::
+**SD-JWT VC.** The format of OpenID4VC, the rail European-style wallets speak. Selective disclosure by design, holder binding, and optional revocation through Token Status Lists signed by the issuer, which v4 trust resolution does not evaluate. The link to the schema runs through type metadata that the ecosystem anchor serves for each schema and that every accredited issuer references, so wallets of different vendors agree on the type.
 
 ## Which one when
 
 | Need | Format |
 |---|---|
 | Say something public about a service or an organisation | W3C JSON-LD |
-| Identify software or people privately, unlinkably | AnonCreds |
-| ECS User Agent or Badge on an OpenID4VC wallet | SD-JWT VC |
+| ECS User Agent and ECS Badge, or other private and unlinkable credentials | AnonCreds |
 | Reach wallets built on OpenID4VC | SD-JWT VC |
 | Both wallet populations | issue the same schema over both rails; the playground does |
 

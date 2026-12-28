@@ -56,8 +56,8 @@ The [Essential Credential Schemas](../identity/essential-credential-schemas.md) 
 
 - **One agent is the anchor.** The Council's VS Agent is the DID of the ECS ecosystem. It publishes the five schemas, and every wallet, agent and indexer that trusts this network lists its DID as a trusted ECS ecosystem.
 - **It issues Organization credentials.** The same agent holds the Issuer accreditation on the Organization schema. It delivers the credential that says which legal organisation operates a service.
-- **A person validates every request.** A Council member reviews each onboarding request in the Verana frontend and validates it there. No script approves an organisation.
-- **It can accredit other issuers.** 2060 OÜ is one: its agent also issues Organization credentials, to the organisations it serves.
+- **A person validates every request.** A Council member reviews each onboarding request in the Verana frontend and validates it there.
+- **It can accredit other issuers.** 2060 OÜ is one: its agent also issues Organization credentials, to the organisations it serves. On testnet, a demo issuer owned by the Foundation (`insee.d4nx.demos.verana.network`) is accredited too.
 - **Service credentials are not its job.** An organisation issues the Service credential of each of its own services.
 
 | | devnet | testnet |
@@ -114,7 +114,7 @@ The Verana Foundation is an organisation like any other on the network: it has a
 | Foundation DID | `did:webvh:Qma1EyBguZS7v4LYPECKGbHUoadNVq97ZapYH9fcLr2ShN:foundation.devnet.verana.network` | `did:webvh:QmciVJyb9p7ngnnorEz7pJAHuDNotUBJbk3JMa5fYdzEVA:foundation.testnet.verana.network` |
 | Corporation address | `verana1mqevjln5hxv3qgd3c4m5zjeeand5hkc7r33ty82fjukw9shxjh6sczryfr` | `verana1pewneqv0ek6ymynzqeh06mw3hh5p53tv7028s76wz3lgdzhyvxwssd0p5d` |
 
-The [playground](https://playground.testnet.verana.network) runs on testnet only. Everything in it is a resource of the Foundation's corporation:
+The [playground](https://playground.testnet.verana.network) runs on testnet only. Its current stories are resources of the Foundation's corporation. Testnet also still holds entries of an earlier playground setup under separate corporations. The current stories consist of:
 
 - **The demo organisations.** Vesta Appliances, the Republic of Verandia, the hiring and exchange stories, the accredited and unaccredited demo services: each is a VS Agent with its own DID. They are fictional, and they say so in their name: "(demo)".
 - **Their ecosystems and schemas.** The Vesta Repair Network, the ISO certification registry, the Verandian registries and the others are ecosystems that the Foundation's corporation controls.
@@ -163,7 +163,7 @@ A demo with a corporation of its own got its Organization credential the way you
 Anyone can ask. The Council issues Organization credentials on both networks, charges no validation fee, and a Council member validates each request by hand.
 
 1. **Create your corporation and fund it.** See [Create a corporation](../../build/ecosystems/10-create-corporation.md). The coin is free from the faucet.
-2. **Run your agent in standalone mode.** Set `TRUSTED_ECS_ECOSYSTEM_DIDS` to the ECS ecosystem DID of the network (the table above) and the organisation claims (`ECS_CLAIMS_ORG_*`). See [Configuration](../../build/verifiable-services/17-configuration.mdx).
+2. **Run your agent in standalone mode.** Configure it to trust the ECS ecosystem DID of the network (the table above) and give it your organisation's claims. See [Configuration](../../build/verifiable-services/17-configuration.mdx).
 3. **Start the onboarding process.** In the frontend, **Discover & Join**, open the ECS ecosystem, select the **Organization** schema and the role **Holder**, and choose the Verana Council as validator. Enter your agent's DID and set your agent's account as VS operator.
 4. **Wait for a Council member.** Your agent sends the request by itself. A member sees your DID and the claims your agent sent, and validates the request in the frontend. This is a manual step, so it is not instant. If the request stays pending, ask on the [Verana Discord](https://discord.gg/edjaFn252q).
 5. **Check the result.** Your agent receives the credential, publishes it in its DID Document, and issues its own Service credential. See [Check that your service is trusted](../../build/verifiable-services/23-check-trusted.mdx).

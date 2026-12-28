@@ -16,7 +16,7 @@ Verana supports three credential formats. Each is a Verifiable Trust Credential 
 | Link to the schema | `credentialSchema.id` is the VTJSC | the credential definition's `relatedJsonSchemaCredentialId` | the Type Metadata's `relatedJsonSchemaCredentialId`, after `vct#integrity` |
 | Issuance time | objective: the JCS digest is anchored on chain, its block time is the issuance time | not objective | not objective |
 | Issuer authorization checked | at the anchored issuance time | now | now (reception time is checked by the wallet) |
-| Revocation | none at credential level in v4: revoke the holder's participant entry | revocation registries | Token Status Lists signed by the issuer |
-| Typical use | ECS Service, Organization, Persona; VTJSCs; any public claim about a service | ECS User Agent, ECS Badge; privacy-preserving personal credentials | ECS User Agent, ECS Badge; wallet-facing credentials in the EU style; the playground DemoCredential |
+| Revocation | none at credential level in v4: revoke the holder's participant entry | revocation registries | optional Token Status Lists signed by the issuer; not evaluated by trust resolution in v4 |
+| Typical use | ECS Service, Organization, Persona; VTJSCs; any public claim about a service | ECS User Agent, ECS Badge; privacy-preserving personal credentials | wallet-facing credentials in the EU style; the playground DemoCredential |
 
 Where each is specified: `VT-CRED-W3C`, `VT-CRED-ANON`, `VT-CRED-SDJWT` in the [Verifiable Trust specification](https://verana-labs.github.io/verifiable-trust-spec/versions/v4/).

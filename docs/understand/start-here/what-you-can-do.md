@@ -21,13 +21,23 @@ Eight jobs cover what organisations, wallet vendors, operators and AI developers
 
 ## Three surfaces, one rule
 
+```mermaid
+flowchart LR
+  P[People] --> FE[Frontend]
+  S[Services] --> A[VS Agent]
+  AI[AI agents and automation] --> M[MCP server]
+  FE -->|for a corporation| R[(Registry)]
+  A -->|for a corporation| R
+  M -->|for a corporation| R
+```
+
 Nearly everything on the registry is done on behalf of a corporation, never by a bare account. The surfaces differ in who holds the keys:
 
 - **The Frontend** is for people: the members of a corporation sign with their browser wallet, directly or through group proposals. Use it to set things up and to govern.
 - **VS Agent** is for services: it holds its own account, authorised by the corporation for a precise set of operations on specific participant entries, and acts without a human in the loop. Use it to run.
 - **The MCP server** is for AI agents and automation: an operator account exposed as tools.
 
-The command line exists and is documented in the reference, but a v4 user rarely types a registry message by hand.
+The command line exists and is documented in the reference. You need it mostly to run nodes and to automate.
 
 ## Before you build
 

@@ -6,7 +6,7 @@ sidebar_position: 2
 
 # VS Agent
 
-VS Agent is the runtime an organisation deploys next to each service it wants to make verifiable. The service keeps its business logic; the agent takes care of everything the Verifiable Trust model requires: identity, credentials, trust decisions, protocols, and the registry operations the corporation authorises it for. In European terms it is a business wallet; it is also a DIDComm agent, an OpenID4VC issuer and verifier, an AnonCreds registry and a registry operator.
+VS Agent is the runtime an organisation deploys next to each service it wants to make verifiable. The service keeps its business logic; the agent takes care of everything the Verifiable Trust model requires: identity, credentials, trust decisions, protocols, and the registry operations the corporation authorises it for. It is a DIDComm agent, an OpenID4VC issuer and verifier, an AnonCreds registry and a registry operator.
 
 ```mermaid
 flowchart LR
@@ -30,7 +30,7 @@ flowchart LR
 - **Protocols.** DIDComm v1 and v2 with the standard protocols (connections, messages, present proof, issue credential, and optional ones), OpenID4VCI and OpenID4VP with SD-JWT VC and status lists, AnonCreds with revocation.
 - **Flows.** The applicant and the validator side of vt-flow: onboarding processes, direct issuance, issuance after validation, revocation updates.
 - **Ecosystem anchor.** When its DID is an ecosystem's DID, it publishes the schema credentials, the SD-JWT type metadata and the AnonCreds schema for every credential schema the ecosystem creates, automatically.
-- **Registry operations.** Signs, under its VS operator authorization, the transactions its corporation listed: start and validate onboarding processes, record sessions, anchor digests, trigger re-resolution.
+- **Registry operations.** Signs, under its VS operator authorization, the transactions its corporation listed: validate onboarding processes, record credential sessions (which anchor credential digests), and ask for its DID to be resolved again.
 
 ## Interfaces
 
@@ -43,7 +43,7 @@ flowchart LR
 
 ## Deployment
 
-One container per agent, with a PostgreSQL database and Redis. It needs a stable public HTTPS origin, because the DID is derived from it, and a network path to a node and an indexer. Docker Compose on one host or a Helm chart on Kubernetes; the configuration is environment variables. Two modes: standalone, where the agent is an organisation with its own identity credential, and delegated, where a parent Verifiable Service issues its Service credential.
+One container per agent, with a PostgreSQL database in production; the Helm chart can run one for you. It needs a stable public HTTPS origin, because the DID is derived from it, and a network path to a node and an indexer. Docker Compose on one host or a Helm chart on Kubernetes; the configuration is environment variables. Two modes: standalone, where the agent is an organisation with its own identity credential, and delegated, where a parent Verifiable Service issues its Service credential.
 
 ## What it is not
 
