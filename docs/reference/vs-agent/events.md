@@ -11,9 +11,9 @@ The agent notifies a backend of state changes through one webhook, configured wi
 
 - One HTTP `POST` per event, body is the envelope, `Content-Type: application/json`.
 - `Authorization: Bearer <EVENTS_WEBHOOK_API_KEY>` when the key is set.
-- Any `2xx` response is a completed delivery. Anything else is logged and may be retried.
+- Any `2xx` response is a completed delivery. A failed delivery is logged, and the agent does not send it again.
 - Delivery never blocks DIDComm, flows or Admin API requests.
-- Order is best effort and a retry can duplicate a delivery. Deduplicate on `id`.
+- Order is best effort. After downtime of your backend, read the records to catch up.
 - Events can carry personal data. Use `https://` whenever the path to the consumer leaves the trusted network.
 
 ## Envelope
@@ -39,13 +39,15 @@ Types follow `{scope}.{module}.{event}`, mirroring the Admin API paths. Two kind
 | Type | Trigger | `data` |
 |---|---|---|
 | `didcomm.connections.state-updated` | Connection created or changed | Connection record plus `previousState` |
+| `didcomm.invitations.state-updated` | Invitation created or changed | Invitation record plus `previousState` |
+| `didcomm.discover-features.disclose-received` | A peer answered a feature query of the agent | `connectionId`, `threadId`, `features[]` with `featureType`, `id` and `roles` or `value` |
 | `didcomm.basic-messages.message-received` | Basic message received | Message record |
 | `didcomm.receipts.message-receipts-received` | Receipts message received | `connectionId`, `receipts[]` with `messageId`, `state`, `timestamp` |
 | `didcomm.reactions.message-reactions-received` | Reactions message received | `connectionId`, `reactions[]` with `messageId`, `emoji`, `action`, `timestamp` |
-| `didcomm.user-profile.profile-received` | Profile received | `connectionId`, `threadId`, `profile`, `sendBackYours` |
-| `didcomm.user-profile.request-profile-received` | Profile requested | `connectionId`, `threadId`, `query` |
-| `didcomm.media-sharing.share-media-received` | Media shared | `connectionId`, `threadId`, `description`, `items` |
-| `didcomm.media-sharing.request-media-received` | Media requested | `connectionId`, `threadId`, `description`, `itemIds` |
+| `didcomm.user-profile.profile-received` | Profile received | `connectionId`, `threadId`, `parentThreadId`, `profile`, `sendBackYours` |
+| `didcomm.user-profile.request-profile-received` | Profile requested | `connectionId`, `threadId`, `parentThreadId`, `query` |
+| `didcomm.media-sharing.share-media-received` | Media shared | `connectionId`, `threadId`, `parentThreadId`, `description`, `items` |
+| `didcomm.media-sharing.request-media-received` | Media requested | `connectionId`, `threadId`, `parentThreadId`, `description`, `itemIds` |
 | `didcomm.calls.call-offer-received` | Call offered | `connectionId`, `threadId`, `callType`, `parameters`, `description`, `offerStartTime`, `offerExpirationTime` |
 | `didcomm.calls.call-accept-received` | Call accepted | `connectionId`, `threadId`, `parameters` |
 | `didcomm.calls.call-reject-received` | Call rejected | `connectionId`, `threadId` |
@@ -55,12 +57,16 @@ Types follow `{scope}.{module}.{event}`, mirroring the Admin API paths. Two kind
 | `didcomm.question-answer.answer-received` | Answer received | `connectionId`, `threadId`, `response` |
 | `didcomm.mrtd.mrz-data-received` | MRZ data received | `connectionId`, `threadId`, `mrzData` |
 | `didcomm.mrtd.emrtd-data-received` | eMRTD data received and verified | `connectionId`, `threadId`, `dataGroups` |
-| `didcomm.mrtd.problem-report-received` | MRTD problem report | `connectionId`, `threadId`, `reason` |
+| `didcomm.mrtd.problem-report-received` | MRTD problem report | `connectionId`, `threadId`, `parentThreadId`, `reason` |
 | `didcomm.presentations.state-updated` | Presentation record created or changed | Presentation record plus `previousState` |
 | `didcomm.credential-exchanges.state-updated` | Credential exchange created or changed | Credential exchange record plus `previousState` |
 | `openid4vc.credential-exchanges.state-updated` | OpenID4VCI issuance session changed | Session record plus `previousState` |
 | `openid4vc.presentations.state-updated` | OpenID4VP verification session changed | Session record plus `previousState` |
 | `vt.flows.state-updated` | A credential acquisition flow changed state | Flow record plus `previousState` |
 | `vpr.notification` | The agent processed an indexer transaction event | `eventType`, `did`, `blockHeight`, `txHash`, `timestamp`, `payload` (`module`, `action`, `messageType`, `txIndex`, `messageIndex`, `sender`, `relatedDids`, `entityType`, `entityId`), plus `changes` when resolved |
+
+The `didcomm.mrtd.*` events need the MRTD plugin. Any other inbound message of the chat modules arrives as `didcomm.{module}.{message-name}-received` with `connectionId`, `threadId` and `message`. External plugin packages add their own `didcomm.{module}.{type}-received` types.
+
+When your agent is the verifier, the presentation event for `presentation-received` is sent only after the trust decision.
 
 `vpr.notification` is emitted for every processed indexer event even when the default handler of that event is disabled. A consumer that misses one recovers from the indexer's events endpoint with `after_block_height`: the indexer, not the agent, is the durable source of chain events.

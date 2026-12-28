@@ -4,7 +4,7 @@ description: "Enable the issuer capability, create a credential offer for an SD-
 sidebar_position: 60
 persona: vs-builder
 surface: admin-api
-verified_on: pending (testnet v4, VS Agent 2.0)
+verified_on: pending (testnet v4, VS Agent 2.1)
 ---
 
 # Issue credentials with OpenID4VC
@@ -16,7 +16,7 @@ OpenID4VCI is the rail of the European-style wallets. Your agent acts as the cre
 - An active **Issuer** accreditation for the schema, with the agent as VS operator ([join](./41-join-open-schema.mdx)).
 - OpenID4VC enabled: `OID4VC_CONFIG_FILE_LOCATION` pointing at a configuration file, `{}` for development signing.
 - The schema credential id (the VTJSC URL) of the schema, from the ecosystem anchor's DID Document or from the indexer.
-- A wallet that speaks OpenID4VCI and is integrated with Verana, for example one of the [listed wallets](https://playground.testnet.verana.network/personal-wallets).
+- A wallet that speaks OpenID4VCI with DPoP and is integrated with Verana, for example one of the [listed wallets](https://playground.testnet.verana.network/personal-wallets).
 
 ## Steps
 
@@ -38,7 +38,9 @@ curl -s -X POST http://127.0.0.1:3000/v2/openid4vc/credential-offer -H 'content-
 }' | jq
 ```
 
-The response has `credentialExchangeId` and `url`, the credential offer URL. Show it as a QR code or a link; the wallet opens it with its `openid-credential-offer` scheme.
+The response has `credentialExchangeId` and `url`, the credential offer URL. Show it as a QR code or a link; the wallet opens it.
+
+The token endpoint requires DPoP. Since VS Agent 2.1 you can serve wallets without DPoP: set `issuer.dpopRequired` to `false` in the configuration file. Their access token is then a plain bearer token, which anyone who obtains it can use until it expires.
 
 ### 3. The wallet's side
 
@@ -58,7 +60,14 @@ Pass `statusListId` and `statusListIndex` in the offer to register the credentia
 
 ## Verify
 
-Issue the credential to a listed wallet on testnet: the wallet shows your Proof-of-Trust with the Q2 verdict and the credential lands in it. The exchange record reaches its final state.
+Issue the credential to a listed wallet on testnet: the wallet shows your Proof-of-Trust with the Q2 verdict and the credential lands in it. The exchange record reaches the state `Completed`.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| The offer call answers `409` | The agent holds no active Issuer accreditation for the schema | [Join](./41-join-open-schema.mdx) the schema, then retry |
+| The wallet cannot get a token | The wallet sends no DPoP proof | Use a wallet with DPoP, or set `issuer.dpopRequired` to `false` |
 
 ## Production
 

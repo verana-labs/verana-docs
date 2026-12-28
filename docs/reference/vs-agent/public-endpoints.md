@@ -22,7 +22,7 @@ The operator cannot create, modify or delete the agent-managed entries through t
 
 ## DIDComm inbound endpoint
 
-Each `DIDCommMessaging` endpoint is an `https://` or `wss://` URL at the host, port and base path of `PUBLIC_API_BASE_URL`. On `https://` the agent accepts a DIDComm message as the body of a `POST`; on `wss://` as one WebSocket message. Both envelopes (v1 and v2) are accepted on either.
+VS Agent 2.1 publishes one `DIDCommMessaging` endpoint, a `wss://` URL at the host, port and base path of `PUBLIC_API_BASE_URL`. It takes one DIDComm message per WebSocket message, in either envelope (v1 or v2).
 
 ## Verifiable Trust resources
 
@@ -30,7 +30,7 @@ Each `DIDCommMessaging` endpoint is an `https://` or `wss://` URL at the host, p
 |---|---|---|
 | Linked presentation | the `serviceEndpoint` of its entry | JSON document holding the presentation and the credential it wraps. |
 | VTJSC | the URL that is the credential `id` | Under `PUBLIC_API_BASE_URL`; stable while published. Credential definitions reference it by `relatedJsonSchemaCredentialId`, verifiers by `credentialSchema.id`. |
-| `#whois` presentation | the same endpoint as the ECS Service entry | `did:webvh` only, in addition to the required entry, never instead of it. |
+| `#whois` presentation | the same endpoint as the ECS Service entry | Added for the Service credential the agent issues to itself, in addition to the required entry. |
 | Placeholders | `/vt/default/logo.svg`, `/vt/default/terms.html`, `/vt/default/privacy.html` | Optional; content stable while a credential carries their digest. |
 | SD-JWT VC type metadata | `/vt/vct/{credentialSchemaId}` | Served by the ecosystem anchor for each VTJSC it issues, whether or not OpenID4VC is enabled. `vct` equals that URL; `relatedJsonSchemaCredentialId` is the VTJSC id; no `schema` or `schema_uri`; identical bytes on every request. |
 
@@ -57,6 +57,14 @@ Tails files are served at the `tailsLocation` the revocation registry definition
 
 One AnonCreds schema governs every AnonCreds credential of a VTJSC, and its publisher is the issuer of the VTJSC, normally the ecosystem anchor. Attribute names are the `credentialSubject` properties of the JSON schema; the resource metadata carries the VTJSC id as `relatedJsonSchemaCredentialId`.
 
+## DID Document, API description and web page
+
+| Path | Purpose |
+|---|---|
+| `/.well-known/did.json`, `/.well-known/did.jsonl` | The DID Document and the did:webvh log. With a base path in `PUBLIC_API_BASE_URL` they are at `{base}/did.json` and `{base}/did.jsonl`. |
+| `/api` | API description (Swagger) of the public listener, unless `ENABLE_PUBLIC_API_SWAGGER` is `false` |
+| `/` | The agent's web page |
+
 ## OpenID4VC endpoints
 
 Served only when `OID4VC_CONFIG_FILE_LOCATION` is set.
@@ -64,7 +72,7 @@ Served only when `OID4VC_CONFIG_FILE_LOCATION` is set.
 | Path | Purpose |
 |---|---|
 | `/.well-known/openid-credential-issuer`, `/.well-known/oauth-authorization-server`, `/.well-known/jwt-vc-issuer` | Issuer and authorization server metadata |
-| `/oid4vci/issuer/...` | Token and credential traffic of the issuer capability |
+| `/oid4vci/issuer/...` | Token and credential traffic of the issuer capability. The token endpoint requires DPoP unless the configuration sets `issuer.dpopRequired` to `false`. |
 | `/oid4vp/verifier/...` | Authorization request and response traffic of the verifier capability |
 | `/oid4vc/status-list/{statusListId}` | A Token Status List, `application/statuslist+jwt`, signed with the issuer certificate chain (`x5c`), one bit per status (`0` valid, `1` invalid) |
 
@@ -76,4 +84,4 @@ Methods that start a DIDComm exchange without a connection return an Out-of-Band
 
 ## Health
 
-Liveness and readiness are Admin API methods served without authentication in both auth modes: `GET /v2/agent/health/live` answers `200` as soon as the HTTP listener is up; `GET /v2/agent/health/ready` answers `200` once the bootstrap sequence completed and the agent has caught up with the indexer, `503 NOT_READY` otherwise.
+Liveness and readiness are Admin API methods served without authentication in both auth modes: `GET /v2/agent/health/live` answers `200` as soon as the HTTP listener is up, and `503` only if the agent cannot recover without a restart; `GET /v2/agent/health/ready` answers `200` once the bootstrap sequence completed and the agent has caught up with the indexer, `503 NOT_READY` otherwise.

@@ -4,7 +4,7 @@ description: "Create a credential definition on the ecosystem's AnonCreds schema
 sidebar_position: 61
 persona: vs-builder
 surface: admin-api
-verified_on: pending (testnet v4, VS Agent 2.0)
+verified_on: pending (testnet v4, VS Agent 2.1)
 ---
 
 # Issue credentials with AnonCreds over DIDComm
@@ -39,11 +39,12 @@ curl -s -X POST http://127.0.0.1:3000/v2/didcomm/credential-offer -H 'content-ty
   "credentialDefinitionId": "<credentialDefinitionId>",
   "claims": [ {"name":"memberName","value":"Jane Doe"}, {"name":"memberId","value":"M-1234"}, {"name":"since","value":"2026-01-15"} ],
   "revocationRegistryDefinitionId": "<revRegId>",
+  "revocationRegistryIndex": 7,
   "didcommVersion": "v2"
 }' | jq '{credentialExchangeId, shortUrl}'
 ```
 
-Without a `connectionId` the agent returns an invitation and a short URL to show as a QR code; with one, it offers on the existing connection. The wallet resolves your DID and checks your accreditation before showing the offer.
+Without a `connectionId` the agent returns an invitation and a short URL to show as a QR code; with one, it offers on the existing connection. An integrated wallet resolves your DID and checks your accreditation before showing the offer.
 
 ### 3. Follow the exchange
 
@@ -56,6 +57,13 @@ States follow Issue Credential 2.0. Set `autoAccept` on the offer to let the age
 ## Verify
 
 A Hologram Messaging install on testnet receives the credential after showing your Proof-of-Trust; the exchange reaches `done`.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| The offer answers `409` | The agent holds no active Issuer accreditation for the schema | [Join](./41-join-open-schema.mdx) the schema, then retry |
+| The offer is refused for a revocable credential definition | `revocationRegistryDefinitionId` or `revocationRegistryIndex` is missing | Send both |
 
 ## Next
 

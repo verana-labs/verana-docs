@@ -4,7 +4,7 @@ description: "Apply with the frontend, let the agent run the flow with the valid
 sidebar_position: 42
 persona: vs-builder
 surface: frontend, admin-api
-verified_on: pending (testnet v4, VS Agent 2.0)
+verified_on: pending (testnet v4, VS Agent 2.1)
 ---
 
 # Join through an onboarding process
@@ -24,7 +24,7 @@ Under **Advanced: VS operator delegation** in the join form, name the agent's ac
 Your agent connects to the validator and sends the onboarding request. For schemas other than ECS it sends no claims: the validator collects what it needs through its own process, often an out-of-band link.
 
 ```bash
-curl -s http://127.0.0.1:3000/v2/vt/flows | jq '.items[] | {participantSessionId, flowState, connectionState, oobLink: .oob}'
+curl -s http://127.0.0.1:3000/v2/vt/flows | jq '.items[] | {participantSessionId, flowState, connectionState, oobLink}'
 ```
 
 When the state is `OOB_PENDING`, the flow record carries the link and its description: a form, a document upload, an identity check on the validator's site. Complete it; the validator resumes.
@@ -45,10 +45,10 @@ Before the effective end, renew from the participant card in the frontend: a new
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| `AWAITING_OP` | The agent has not seen the pending entry | Check the DID and VS operator on the entry; check the indexer subscription |
+| `AWAITING_OP` | The agent has not seen the pending entry | Check the DID on the entry; check the indexer subscription |
 | The validator refused the connection | Your agent is not trusted and the schema is not an ECS schema | Become trusted first |
 | `OOB_PENDING` with an expired link | You missed the validator's deadline | Ask the validator to resend, or cancel and re-apply |
-| Rejected with a reason | The validator's decision, per its governance framework | Address the reason, re-apply |
+| The flow is `TERMINATED_BY_VALIDATOR` | The validator refused; the reason is in the flow's `errorMessage` | Address the reason, cancel the pending entry and apply again |
 
 ## Next
 

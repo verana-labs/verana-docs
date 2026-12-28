@@ -4,7 +4,7 @@ title: Verifiable Services with VS Agent
 
 # Verifiable Services with VS Agent
 
-VS Agent is the agent runtime that turns a service or an AI agent into a Verifiable Service: it holds the DID and the credentials, speaks DIDComm and OpenID4VC, resolves trust, and operates on the registry for your corporation. These guides are written against VS Agent 2.0 and the v4 testnet; each states the surface it uses and how to verify its result.
+VS Agent is the agent runtime that turns a service or an AI agent into a Verifiable Service: it holds the DID and the credentials, speaks DIDComm and OpenID4VC, resolves trust, and operates on the registry for your corporation. These guides are written against VS Agent 2.1 and the v4 testnet; each states the surface it uses and how to verify its result.
 
 Start on your own computer with [Run VS Agent on your computer](./01-run-locally.mdx): no server, only Docker and an ngrok tunnel. Then take the [quickstart](./00-quickstart.mdx) on a public host, and follow the path:
 
@@ -22,4 +22,4 @@ Start on your own computer with [Run VS Agent on your computer](./01-run-locally
 | Operate | [events](./100-events.mdx), [admin authentication](./101-admin-auth.mdx), [backup and restore](./102-backup-restore.mdx), [observe](./103-observe.mdx), [upgrade](./104-upgrade.mdx) |
 | Be found | [the graph and wallets](./110-graph-and-wallets.mdx) |
 
-Verification status: every guide carries `verified_on` in its front matter. Guides marked pending are written from the VS Agent 2.0 specification and code and will be run end to end on the v4 testnet, which goes live on 13 October 2026.
+Verification status: every guide carries `verified_on` in its front matter. Guides marked pending are written from the VS Agent specification and code and have not yet been run end to end on the testnet.

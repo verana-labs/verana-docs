@@ -32,17 +32,17 @@ The corporation's fee allowance for an agent is the sum of the limits of its liv
 
 ## What the agent does
 
-It names the corporation's account as fee granter on every transaction a record allows, and pays itself otherwise. When no record exists for an entry, the agent needs balance and the corporation must co-sign, except for the validation transaction, which the agent hands to an operator.
+It names the corporation's account as fee granter on every transaction a record allows, and pays itself otherwise. When no record covers a message, the agent cannot send it for the corporation, unless its account holds an operator authorization instead. A validation then waits for an operator to sign it.
 
 ## When a limit is hit
 
-The transaction fails with an authorization error; the agent logs it, the flow waits, and the frontend's Agents page shows the record's limits. Raise them by recreating the entry, or fund the agent's account directly.
+The transaction fails; the agent logs it, the flow waits, and the frontend's Agents page shows the record's limits. To raise a limit, recreate the entry. If only the fee allowance ran out, you can also fund the agent's account.
 
 ## Read the authorizations
 
 ```bash
 curl -s 'https://idx.testnet.verana.network/v4/delegation/vs-operator-authorizations?corporation_id=<id>&only_active=true' | jq
-curl -s 'https://idx.testnet.verana.network/v4/delegation/fee-grants?corporation_id=<id>' | jq
+curl -s 'https://idx.testnet.verana.network/v4/delegation/fee-grants?grantor_corporation_id=<id>' | jq
 ```
 
 ## Next

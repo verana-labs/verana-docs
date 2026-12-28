@@ -23,7 +23,7 @@ Your corporation can revoke its own accreditation. The validator and the ecosyst
 
 ## What your backend should do
 
-Listen to `vt.flows.state-updated` with `PARTICIPANT_REVOKED` or `PARTICIPANT_SLASHED`, and to `vpr.notification`, and stop offering the affected service. A slashed entry resumes only after the corporation repays the slashed amount from the frontend.
+Listen to `vt.flows.state-updated` with `PARTICIPANT_REVOKED` or `PARTICIPANT_SLASHED`, and to `vpr.notification`, and stop offering the affected service. A slashed entry does not become active again. Repaying the slashed deposit from the frontend settles the debt; to continue, apply for a new accreditation.
 
 ## Next
 

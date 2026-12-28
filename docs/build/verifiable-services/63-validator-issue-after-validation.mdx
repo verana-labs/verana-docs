@@ -4,7 +4,7 @@ description: "The validator side of vt-flow: receive applications, collect evide
 sidebar_position: 63
 persona: vs-builder
 surface: admin-api, frontend
-verified_on: pending (testnet v4, VS Agent 2.0)
+verified_on: pending (testnet v4, VS Agent 2.1)
 ---
 
 # Act as validator and issue after validation
@@ -26,25 +26,25 @@ When your accreditation lets you validate others (an ecosystem root, a grantor, 
 
 ```bash
 # what is waiting
-curl -s http://127.0.0.1:3000/v2/vt/flows?role=validator | jq '.items[] | {participantSessionId, flowState, applicantDid}'
+curl -s "http://127.0.0.1:3000/v2/vt/flows?role=validator" | jq '.items[] | {participantSessionId, flowState, peerDid}'
 
 # send the applicant to your evidence portal
-curl -s -X POST http://127.0.0.1:3000/v2/vt/flows/<id>/oob-link -H 'content-type: application/json' \
-  -d '{"url":"https://portal.example.com/apply/abc","description":"Upload your registration certificate","expiresAt":"2026-11-01T00:00:00Z"}'
+curl -s -X POST http://127.0.0.1:3000/v2/vt/flows/<participantSessionId>/oob-link -H 'content-type: application/json' \
+  -d '{"url":"https://portal.example.com/apply/abc","description":"Upload your registration certificate","expiresAt":"2027-02-01T00:00:00Z"}'
 
 # when the evidence is in, resume
-curl -s -X POST http://127.0.0.1:3000/v2/vt/flows/<id>/start-validation
+curl -s -X POST http://127.0.0.1:3000/v2/vt/flows/<participantSessionId>/start-validation
 
 # for a holder: set the claims of the credential you will issue
-curl -s -X PUT http://127.0.0.1:3000/v2/vt/flows/<id>/claims -H 'content-type: application/json' \
+curl -s -X PUT http://127.0.0.1:3000/v2/vt/flows/<participantSessionId>/claims -H 'content-type: application/json' \
   -d '{"claims":{"memberName":"Jane Doe","memberId":"M-1234"}}'
 
 # validate: fees for the applicant's future operations, optional end date
-curl -s -X POST http://127.0.0.1:3000/v2/vt/flows/<id>/validate -H 'content-type: application/json' \
+curl -s -X POST http://127.0.0.1:3000/v2/vt/flows/<participantSessionId>/validate -H 'content-type: application/json' \
   -d '{"issuanceFees":0,"verificationFees":0,"effectiveUntil":"2027-10-01T00:00:00Z"}'
 
 # or refuse
-curl -s -X POST http://127.0.0.1:3000/v2/vt/flows/<id>/reject -H 'content-type: application/json' \
+curl -s -X POST http://127.0.0.1:3000/v2/vt/flows/<participantSessionId>/reject -H 'content-type: application/json' \
   -d '{"code":"vt-flow.validation-refused","description":"The certificate does not match the applicant."}'
 ```
 
@@ -56,7 +56,7 @@ Pending tasks lists the same applications grouped by ecosystem and schema, with 
 
 ## Later
 
-You can revoke the holder's entry from the frontend; the applicant's agent receives the update and removes the credential. You can issue an updated credential on the still-open connection.
+You can revoke the holder's entry from the frontend; the applicant's agent receives the update and removes the credential.
 
 ## Next
 

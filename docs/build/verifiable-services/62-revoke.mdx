@@ -4,7 +4,7 @@ description: "Token Status Lists for SD-JWT, revocation registries for AnonCreds
 sidebar_position: 62
 persona: vs-builder
 surface: admin-api
-verified_on: pending (testnet v4, VS Agent 2.0)
+verified_on: pending (testnet v4, VS Agent 2.1)
 ---
 
 # Revoke credentials
@@ -35,7 +35,7 @@ The agent publishes the new status list; verifiers that request non-revocation p
 
 ## Public JSON-LD credentials: revoke the accreditation
 
-A W3C credential issued over vt-flow to a service has no credential-level revocation in v4. Revoke the holder's accreditation on the registry instead (participant card in the frontend): the holder's agent deletes the credential and removes it from its DID Document, and trust resolution stops accepting it.
+VS Agent 2.1 has no Admin API method to revoke a single W3C credential issued over vt-flow. Revoke the holder's accreditation on the registry instead (participant card in the frontend): the holder's agent deletes the credential and removes it from its DID Document, and trust resolution stops accepting it.
 
 ## Next
 

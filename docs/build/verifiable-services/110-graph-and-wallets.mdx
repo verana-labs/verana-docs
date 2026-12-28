@@ -15,16 +15,16 @@ Once trusted, your service is discoverable. This is how to look at yourself the 
 
 ```bash
 curl -s -X POST https://graph.testnet.verana.network/v4/graph/search -H 'content-type: application/json' \
-  -d '{"surface":"Did","q":"Example Company","limit":5}' | jq '.items[] | {did, snippet}'
+  -d '{"surface":"Did","freeText":"Example Company","limit":5}' | jq '.hits[] | {did: .id, service: .snippet.service.name, operator: .snippet.operator.name}'
 curl -s -X POST https://graph.testnet.verana.network/v4/graph/traverse -H 'content-type: application/json' \
   -d '{"query":"A1","input":{"did":"did:webvh:…"}}' | jq
 ```
 
-Search returns a snippet card: your service and operator claims, your accreditations, your endpoints. The trust summary traversal (`A1`) shows the chain behind each credential. The [search UI](https://search.testnet.verana.network) renders the same.
+Each search hit has a `snippet` with the trust verdict, your service and operator claims, and your endpoints. The trust summary traversal (`A1`) returns the verdict for one DID with its evaluation time and corporation. The [search UI](https://search.testnet.verana.network) searches the same graph.
 
 ## In wallets
 
-Every integrated wallet renders the same five blocks: the verdict, your service (name, type, logo, description), who operates it (name, country, registry id), your other credentials, and the chain behind each. What people see is your claims; give them a square logo that reads at 40 pixels, a description that says what the service does, real terms and privacy pages.
+A wallet that integrates Verana shows your Proof-of-Trust: the verdict, your service and who operates it. What people see is your claims; give them a square logo that reads at 40 pixels, a description that says what the service does, real terms and privacy pages.
 
 ## Improving
 

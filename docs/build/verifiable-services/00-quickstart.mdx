@@ -4,7 +4,7 @@ description: "Deploy VS Agent on a public host, obtain its identity credentials 
 sidebar_position: 1
 persona: vs-builder
 surface: admin-api, frontend
-verified_on: pending (testnet v4, VS Agent 2.0)
+verified_on: pending (testnet v4, VS Agent 2.1)
 ---
 
 import CodeBlock from '@theme/CodeBlock';
@@ -23,13 +23,13 @@ A DID of the form `did:webvh:<scid>:agent.example.com` that any wallet or servic
 - A host reachable on the public internet with a DNS name you control, for example `agent.example.com`, with Docker installed. A small virtual machine anywhere is enough. No server yet? [Run VS Agent on your computer](./01-run-locally.mdx) first, then come back for the trust steps.
 - A browser wallet that works with Cosmos chains (Keplr or Leap) with a testnet account. Get test coins from the **Get VNA** action on the frontend's Account page, or from the faucet listed in [Environments and endpoints](../run-infrastructure/environments/10-environments.md).
 - A corporation on testnet that your account can act for. If you have none, [create one](../ecosystems/index.md) first: it takes five minutes in the frontend and you come back here with its id.
-- About an hour, most of it waiting for a validator.
+- Time to wait: a validator has to process your application.
 
 ## Steps
 
 ### 1. Deploy the agent
 
-Follow [Deploy on one VM with Docker Compose](./11-docker-compose.mdx) with the `.env` values of this quickstart: your corporation id, a freshly generated mnemonic for the agent's account, the testnet endpoints, the DID of the testnet ECS ecosystem, and the claims of your service and organisation. Start the stack and wait for readiness:
+Follow [Deploy on one VM with Docker Compose](./11-docker-compose.mdx) with the `.env` values of this quickstart: your corporation id, a freshly generated mnemonic for the agent's account, your own wallet key, the testnet endpoints, the DID of the testnet ECS ecosystem, and the claims of your service and organisation. Start the stack and wait for readiness:
 
 ```bash
 curl -s http://127.0.0.1:3000/v2/agent/health/ready   # 200 when the agent caught up with the indexer
@@ -40,7 +40,7 @@ Keep the DID. Everything you do on the registry now names it.
 
 ### 2. Give the agent's account a little balance
 
-The agent pays its own transaction fees until the corporation grants it a fee grant. Its address was printed with the mnemonic when you generated it; a fresh agent also logs it at start, in a warning that the account is unfunded. Send it a few test coins from your wallet: the faucet only funds an account that signs its challenge, which is your wallet's, not the agent's.
+The agent pays its own transaction fees until the corporation grants it a fee grant. Its address was printed with the mnemonic when you generated it; a fresh agent also logs it at start, in a warning that the account is unfunded. Send it a few test coins from your wallet: **Get VNA** funds the account you are signed in with, not the agent's.
 
 ### 3. Apply for the ECS Organization credential
 
@@ -48,7 +48,7 @@ In the frontend, with your corporation acting, find the ECS ecosystem in **Disco
 
 Without a VS operator the agent gets no authorization to act for this accreditation, for example to ask the indexer to re-resolve it: see [Let the agent pay with corporation funds](./81-pay-with-corporation-funds.mdx#how-it-is-declared).
 
-Your agent sees the event through the indexer, connects to the validator's agent, and sends the onboarding request with the organisation claims from your `.env`. The validator reviews the evidence it asks for, on testnet usually a light check, and validates. The agent receives the credential and publishes it in its DID Document. Follow the flow:
+Your agent sees the event through the indexer, connects to the validator's agent, and sends the onboarding request with the organisation claims from your `.env`. The validator reviews the evidence it asks for and validates. The agent receives the credential and publishes it in its DID Document. Follow the flow:
 
 ```bash
 curl -s http://127.0.0.1:3000/v2/vt/flows | jq '.items[] | {participantSessionId, role, variant, flowState, connectionState}'
@@ -68,21 +68,21 @@ Run it with your DID. The first resolution can take a few seconds.
 
 ## Verify
 
-The script prints `trusted: true`, two ECS credentials (Organization and Service) with your names, and two active accreditations (Holder on the Organization schema, Issuer on the Service schema). Open your DID in the frontend's **Agents** page, or paste it into the [playground](https://playground.testnet.verana.network/personal-wallets) resolver, and read the Proof-of-Trust: your service, operated by your organisation.
+The script prints `trusted: true`, two ECS credentials (Organization and Service) with your names, and two active accreditations (Holder on the Organization schema, Issuer on the Service schema). The frontend's **Agents** page lists your agent with its trust verdict: your service, operated by your organisation.
 
 ## Troubleshooting
 
 | Symptom | Cause | Fix |
 |---|---|---|
 | Readiness stays `503` | The agent has not caught up with the indexer, or cannot reach it | Check `VERANA_INDEXER_BASE_URL` and the container logs |
-| `info` returns a DID with a different host | `PUBLIC_API_BASE_URL` changed after first start | The DID is bound to the first value; restore it, or start over with a fresh volume |
-| The flow stays in `AWAITING_OP` | The accreditation was not started for this DID, or not with the agent as VS operator | Check the participant entry in the frontend |
+| The agent exits at start: `Persisted public DID '...' was created for location '...' ... Refusing to start` | `PUBLIC_API_BASE_URL` changed after first start | The DID is bound to the first value; restore it, or start over with fresh volumes |
+| The flow stays in `AWAITING_OP` | The accreditation was not started for this DID | Check the participant entry in the frontend |
 | The flow stays in `OR_SENT` | The validator's agent is not answering | Pick another validator, or wait |
-| `trusted: false` with a failed credential | A claim URI (logo, terms, privacy) could not be fetched or its digest changed | Serve stable resources, then ask the agent to republish |
+| The log says `cannot compute the digest of ECS_CLAIMS_..._URI` | The agent cannot fetch a logo, terms or privacy URI | Serve the resource at a stable public URL, then restart the agent |
 
 ## Next
 
 - [What VS Agent needs to run](./10-requirements.mdx) and the [production checklist](./18-production-checklist.mdx) before you point real users at it.
 - [Verify a peer before you connect](./30-verify-peers.mdx), then [join an ecosystem](./40-find-ecosystems.mdx) to issue and verify credentials.
 - Specification: VS Agent v4, ECS standalone mode (`VSA-VTI-ECS-STANDALONE`) and bootstrap sequence (`VSA-VTI-BOOT`).
-- Try it live: the [Vesta story](https://playground.testnet.verana.network/usecases/vesta), chapter 3, shows this same journey for a fictional company.
+- Try it live: the [Vesta story](https://playground.testnet.verana.network/usecases/vesta) shows a similar journey for a fictional company.

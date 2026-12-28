@@ -4,7 +4,7 @@ description: "Add consumable endpoints to your DID Document, and understand why 
 sidebar_position: 32
 persona: vs-builder
 surface: admin-api
-verified_on: pending (testnet v4, VS Agent 2.0)
+verified_on: pending (testnet v4, VS Agent 2.1)
 ---
 
 # Expose MCP, A2A and web endpoints
@@ -21,7 +21,7 @@ curl -s -X POST http://127.0.0.1:3000/v2/vt/service-endpoints -H 'content-type: 
 curl -s http://127.0.0.1:3000/v2/vt/service-endpoints | jq '.items'
 ```
 
-The agent republishes the DID Document after each change and triggers re-resolution. The agent-managed entries (DIDComm, linked presentations, admin API, AnonCreds registry) cannot be edited this way; the agent refuses.
+The agent republishes the DID Document after each change and, when it is authorized to, asks the indexer to resolve it again. The agent-managed entries (DIDComm, linked presentations, admin API, AnonCreds registry) cannot be edited this way; the agent refuses.
 
 ## What a peer does with them
 

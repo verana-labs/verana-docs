@@ -1,15 +1,15 @@
 ---
 title: What VS Agent needs to run
-description: "Ports, a stable public origin, PostgreSQL, Redis, storage, outbound access, and the consequences of the DID method."
+description: "Ports, a stable public origin, PostgreSQL, storage, outbound access, and the consequences of the DID method."
 sidebar_position: 10
 persona: vs-builder
 surface: deployment
-verified_on: pending (testnet v4, VS Agent 2.0)
+verified_on: pending (testnet v4, VS Agent 2.1)
 ---
 
 # What VS Agent needs to run
 
-One agent is one container with two listeners, a database and a cache. The decisions below are taken once; most cannot be changed without creating a new DID.
+One agent is one container with two listeners and a database. The decisions below are taken once; most cannot be changed without creating a new DID.
 
 ## The public origin
 
@@ -22,19 +22,19 @@ TLS is terminated in front of the agent: a reverse proxy on a VM, an ingress on 
 | Listener | Default port | Exposure |
 |---|---|---|
 | Public | 3001 | The internet. DID Document, DIDComm, linked presentations, AnonCreds registry, OpenID4VC endpoints, short invitation URLs. |
-| Admin | 3000 | Your backend only. Either unreachable from outside (internal mode), or reachable at `ADMIN_API_PUBLIC_URL` with corporation authentication (corporation mode), which is what the MCP server and the frontend's agent links need. |
+| Admin | 3000 | Your backend only. Either unreachable from outside (internal mode), or reachable at `ADMIN_API_PUBLIC_URL` with corporation authentication (corporation mode), for callers outside your trusted networks. |
 
 Never publish the admin port through the same ingress as the public one without switching to corporation mode: the agent sees the ingress address, not the caller's, and in internal mode refuses every such request.
 
 ## DID method
 
-`did:webvh` (default) gives a self-certifying identifier and a verifiable history of the DID Document; the DID contains an identifier you only know after first start. `did:web` is the plain host-based DID, simpler to predict, weaker in guarantees. Pick once. The reference deployments use `did:webvh`.
+`did:webvh` (default) gives a self-certifying identifier and a verifiable history of the DID Document; the DID contains an identifier you only know after first start. `did:web` is the plain host-based DID, simpler to predict, weaker in guarantees. Pick once.
 
 ## Storage
 
-- PostgreSQL 15 or later: the agent's wallet (keys, credentials), records and flows. This is the state you back up.
-- Redis 7: queues and caches. Loss is tolerable.
-- A persistent volume for the agent's data directory (DID log, tails files).
+- PostgreSQL: the agent's wallet (keys, credentials), records and flows. This is the state you back up. The Helm chart runs PostgreSQL 15, the Compose files PostgreSQL 16. Without `POSTGRES_HOST`, the agent keeps a SQLite wallet in its data directory.
+- A persistent volume for the agent's data directory, `/root/.afj` in the image: the tails files, and the SQLite wallet if you use it.
+- A wallet key of your own in `AGENT_WALLET_KEY`: the default is public.
 
 ## Network
 
@@ -42,7 +42,7 @@ Outbound: the registry RPC (to broadcast transactions), the indexer (REST and We
 
 ## Sizing
 
-A single agent serving a small service runs comfortably in a quarter of a CPU and 512 MB of memory, plus the database. Scale the database with the number of credentials and connections, not with traffic.
+The Helm chart requests 100m of CPU and 256Mi of memory for the agent, with limits of 500m and 512Mi, and the same again for the database. Start there and raise the limits when you see the container restart.
 
 ## What is decided where
 
