@@ -27,6 +27,9 @@ Follow [Join testnet](./50-join-testnet.md) with these differences.
 | Chain id | `vna-devnet-1` |
 | Public RPC, to compare heights | `https://rpc.devnet.verana.network` |
 | Height of the `v0.10.7` upgrade | 213499 |
+| Height for the switch to `v0.10.8` | 600000. Any height from 590935 to 635631 works |
+
+Use 600000 instead of 709500 in step 8 and in [Recover from a late switch](./50-join-testnet.md#recover-from-a-late-switch).
 
 In step 3, set these two variables:
 

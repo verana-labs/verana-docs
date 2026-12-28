@@ -47,7 +47,7 @@ From outside the trusted networks, a call without a token is refused, and the sa
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| `403` `external requests are not served in internal mode` | The caller is outside the trusted networks | Add its network, or switch to corporation mode |
+| `403` `external requests are not served in internal mode` | The caller is outside the trusted networks | Add its network to `ADMIN_API_TRUSTED_NETWORKS`, or switch to corporation mode. In the Docker Compose examples the variable is in `docker-compose.yml`, which overrides `.env` |
 | `403` `authentication methods are served only in corporation mode` | The agent runs in internal mode | Set `ADMIN_API_AUTH_MODE=corporation` |
 | `401` `challenge verification failed` | Wrong signature or signed text, or the nonce expired or was used | Ask for a new nonce and sign it again |
 | `403` `account is not in the allowed accounts list` | The account is not listed | Add it to `ADMIN_API_CORPORATION_ALLOWED_ACCOUNTS` and restart |

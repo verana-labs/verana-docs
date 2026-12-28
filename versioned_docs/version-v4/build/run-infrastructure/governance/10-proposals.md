@@ -219,7 +219,7 @@ Cosmovisor makes the switch only on a node that is in step with the network. A n
 
 Some releases are installed as a plain binary replacement, with no proposal and no plan height. Testnet and devnet moved from v0.10.7 to v0.10.8 this way.
 
-Cosmovisor does not help here, because there is nothing to trigger it. Follow the release announcement. When a release changes how blocks are executed, the validators must switch together:
+No proposal triggers the switch. Follow the release announcement. On a running node that is in step with the network, you can give cosmovisor the height yourself with `cosmovisor add-upgrade <name> <binary> --upgrade-height <height> --force`, as in [step 8 of joining testnet](../run-a-node/50-join-testnet.md#8-switch-to-v0108). When a release changes how blocks are executed, the validators must switch together. To do it by hand:
 
 1. Agree on the time with the other validators.
 2. Stop the node.
@@ -234,7 +234,7 @@ A node that executes blocks differently from the rest of the network computes a 
 veranad query upgrade applied v0.10.7 --node $NODE
 ```
 
-It returns the height at which the plan ran, `219020` on testnet. Check also that your node is catching up:
+It returns the height at which the plan ran, `219020` on testnet. Check also that your node has caught up (`catching_up` is `false`):
 
 ```bash
 veranad status | jq '.sync_info | {latest_block_height, catching_up}'

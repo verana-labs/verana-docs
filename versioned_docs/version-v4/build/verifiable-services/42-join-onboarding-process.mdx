@@ -45,7 +45,7 @@ Before the effective end, renew from the participant card in the frontend: a new
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| `AWAITING_OP` | The agent has not seen the pending entry | Check the DID on the entry; check the indexer subscription |
+| No flow is listed | The agent has not seen the pending entry | Check the DID on the entry; check the indexer subscription |
 | The validator refused the connection | Your agent is not trusted and the schema is not an ECS schema | Become trusted first |
 | `OOB_PENDING` with an expired link | You missed the validator's deadline | Ask the validator to resend, or cancel and re-apply |
 | The flow is `TERMINATED_BY_VALIDATOR` | The validator refused; the reason is in the flow's `errorMessage` | Address the reason, cancel the pending entry and apply again |

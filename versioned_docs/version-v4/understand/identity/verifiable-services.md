@@ -36,6 +36,10 @@ A Verifiable Service declares at least one DIDComm endpoint. DIDComm is the boot
 
 It verifies the trust of every peer before serving it. A connecting service must itself be a Verifiable Service, except when it connects to obtain the Organization, Persona or Service credential that will make it one. A connecting user agent must present a user agent credential.
 
+:::warning Not yet enforced: plain connections
+VS Agent 2.1.0 checks a peer in its onboarding, issuance and verification flows. It accepts any other DIDComm connection without a check. Your backend [checks the peer](../../build/ai-agents-mcp/20-agent-to-agent-trust.md) before serving it.
+:::
+
 :::warning Not yet enforced: the user agent credential
 The specification requires a wallet to present its ECS User Agent credential before a service serves it, and two wallets to exchange theirs before they talk. Neither is enforced today: VS Agent does not request the credential from connecting wallets, and wallet-to-wallet connections do not check it either, because the issuance of User Agent credentials by wallet vendors is not yet generally available. Services currently rely on the trust decisions around credentials (who may issue, who may verify); the user agent check is added when the issuance infrastructure ships.
 :::

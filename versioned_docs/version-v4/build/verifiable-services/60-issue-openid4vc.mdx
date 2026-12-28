@@ -34,11 +34,13 @@ One credential configuration per schema you are accredited for, with the `vct` t
 curl -s -X POST http://127.0.0.1:3000/v2/openid4vc/credential-offer -H 'content-type: application/json' -d '{
   "jsonSchemaCredentialId": "https://ecosystem.example/vt/schemas-membership-jsc.json",
   "claims": { "memberName": "Jane Doe", "memberId": "M-1234", "since": "2026-01-15" },
-  "ttlSeconds": 900
+  "ttlSeconds": 7776000
 }' | jq
 ```
 
 The response has `credentialExchangeId` and `url`, the credential offer URL. Show it as a QR code or a link; the wallet opens it.
+
+`ttlSeconds` is the lifetime of the credential, not of the offer: from 60 to 7776000 seconds (90 days), or up to 31536000 (one year) for a credential on a status list. The offer has its own lifetime, `OID4VC_CREDENTIAL_OFFER_EXPIRATION_SECONDS`, 15 minutes by default.
 
 The token endpoint requires DPoP. Since VS Agent 2.1 you can serve wallets without DPoP: set `issuer.dpopRequired` to `false` in the configuration file. Their access token is then a plain bearer token, which anyone who obtains it can use until it expires.
 

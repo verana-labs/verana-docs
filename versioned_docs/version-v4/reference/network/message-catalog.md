@@ -63,8 +63,8 @@ Polymorphic: with `ecosystem_id` the message edits an ecosystem governance frame
 | MOD-PP-MSG-11 | `MsgUpdateParams` | governance | Gov |
 | MOD-PP-MSG-12 | `MsgSlashParticipantTrustDeposit` | operator of an ancestor validator or the ecosystem controller | FE, MCP |
 | MOD-PP-MSG-13 | `MsgRepayParticipantSlashedTrustDeposit` | operator of the owner | FE, MCP |
-| MOD-PP-MSG-14 | `MsgSelfCreateParticipant` (OPEN mode) | operator | FE, MCP |
-| MOD-PP-MSG-15 | `MsgTriggerResolver` | VS operator of the entry, or operator of an ancestor validator corporation | Agent, FE, MCP |
+| MOD-PP-MSG-14 | `MsgSelfCreateParticipant` (OPEN mode) | operator | FE, Agent, MCP |
+| MOD-PP-MSG-15 | `MsgTriggerResolver` | VS operator of the entry, or operator of an ancestor validator corporation | Agent, MCP |
 
 ## Trust deposit (`td`)
 

@@ -41,6 +41,8 @@ The image is built once and configured at start: every `NEXT_PUBLIC_*` variable 
 
 ### Optional
 
+The defaults below apply to the Helm chart. The image itself carries the devnet values of `NEXT_PUBLIC_VERANA_REST_ENDPOINT`, `_GRAPH_URL`, `_VISUALIZER_URL` and `_FAUCET_URL`. With Docker, set all four for your network, or set one to an empty value to turn it off.
+
 | Variable | Default | Effect |
 |---|---|---|
 | `NEXT_PUBLIC_VERANA_REST_ENDPOINT` | empty | The chain's REST API, for example `https://api.testnet.verana.network`. The frontend reads no data from it; it only passes it to the wallet when the wallet adds the chain. Set it: without it the wallet library fills in an address that does not serve Verana. |
@@ -66,6 +68,8 @@ docker run -d --name verana-frontend -p 3000:3000 \
   -e NEXT_PUBLIC_VERANA_INDEXER_BASE_URL=https://idx.testnet.verana.network \
   -e 'NEXT_PUBLIC_VERANA_EXPLORER_URL=https://explorer.testnet.verana.network/Verana%20Testnet' \
   -e NEXT_PUBLIC_VERANA_FAUCET_URL=https://faucet.testnet.verana.network \
+  -e NEXT_PUBLIC_VERANA_VISUALIZER_URL=https://vis.testnet.verana.network \
+  -e NEXT_PUBLIC_VERANA_GRAPH_URL=https://graph.testnet.verana.network \
   -e NEXT_PUBLIC_VERANA_SIGN_DIRECT_MODE=false \
   veranalabs/verana-front:v0.25.0
 ```

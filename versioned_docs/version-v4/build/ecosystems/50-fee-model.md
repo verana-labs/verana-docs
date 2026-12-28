@@ -17,7 +17,7 @@ Fees are set on accreditations, not on the ecosystem: the root sets what the eco
 |---|---|---|---|
 | Validation | the validator's accreditation | the applicant | escrowed at application, paid to the validator on validation |
 | Issuance | every accreditation above the issuer | the issuer | per credential issued |
-| Verification | every accreditation above the verifier, plus the issuer of the credential | the verifier | per credential verified |
+| Verification | every accreditation above the verifier, the issuer of the credential and every accreditation above that issuer, each paid once | the verifier | per credential verified |
 
 A validator can grant a discount on issuance and verification fees when it first validates an applicant. The discount of the paying issuer or verifier applies to every fee in the payment.
 
@@ -31,6 +31,8 @@ On each issuance or verification payment, with the testnet values:
 - when it names a wallet agent, the payer adds another 10 percent.
 
 So a fee of 15 costs the payer about 15.75, or about 18.75 when both a user agent and a wallet agent take part. The network sets these rates.
+
+A validation fee works the same way: the applicant pays 5 percent on top, which goes to its own trust deposit, and 5 percent of the fee goes to the validator's trust deposit.
 
 ## Preview the distribution
 
@@ -48,7 +50,7 @@ The schema fixes it at creation. The native coin is what the frontend supports f
 
 The fees of an accreditation are set once: by the validator at the first validation, or by the owner at creation for a root or a self-created entry. A renewal cannot change them.
 
-To change them, you need a new accreditation. For a root, set an end date on the current one and create a new root from that date. See [one accreditation at a time](./31-root-participants-grantors.md#one-accreditation-at-a-time).
+To change them, you need a new accreditation. For a root, set an end date on the current one and create a new root from that date. Entries under the old root keep its fees until they join again under the new one. See [one accreditation at a time](./31-root-participants-grantors.md#one-accreditation-at-a-time).
 
 ## Next
 

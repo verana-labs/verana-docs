@@ -26,7 +26,7 @@ flowchart LR
 
 - **Identity.** Creates the DID (did:webvh by default, did:web on request) from the public URL, holds the keys, publishes and maintains the DID Document.
 - **Credentials.** Obtains the ECS credentials through onboarding flows or issues its own Service credential, publishes them as linked presentations, keeps them consistent with its store, removes them on revocation.
-- **Trust decisions.** Resolves every peer before accepting a connection, and runs the full trust decision on every credential it receives, failing closed.
+- **Trust decisions.** Resolves the peer before it takes part in an onboarding or issuance flow, and runs the full trust decision on every credential it receives, failing closed. A plain DIDComm connection is accepted without that check, so your service [resolves the peer](../../build/verifiable-services/30-verify-peers.mdx) before it relies on one.
 - **Protocols.** DIDComm v1 and v2 with the standard protocols (connections, messages, present proof, issue credential, and optional ones), OpenID4VCI and OpenID4VP with SD-JWT VC and status lists, AnonCreds with revocation.
 - **Flows.** The applicant and the validator side of vt-flow: onboarding processes, direct issuance, issuance after validation, revocation updates.
 - **Ecosystem anchor.** When its DID is an ecosystem's DID, it publishes the schema credentials, the SD-JWT type metadata and the AnonCreds schema for every credential schema the ecosystem creates, automatically.

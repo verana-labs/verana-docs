@@ -50,7 +50,7 @@ A slash of the corporation's own trust deposit by network governance is differen
 See the [participant states](./31-root-participants-grantors.md#participant-states).
 
 ```bash
-curl -s https://idx.testnet.verana.network/v4/participant/get/<id> | jq '{participant_state, revoked, slashed_deposit, repaid_deposit}'
+curl -s https://idx.testnet.verana.network/v4/participant/get/<id> | jq '.participant | {participant_state, revoked, slashed_deposit, repaid_deposit}'
 ```
 
 Specification: VPR v4, `MOD-PP-MSG-9`, `MOD-PP-MSG-12`, `MOD-PP-MSG-13`.

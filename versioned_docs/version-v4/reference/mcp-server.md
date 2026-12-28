@@ -17,7 +17,7 @@ The server exposes the registry, the indexer, the graph and VS Agents to Model C
 | `VERANA_INDEXER` | yes | | Indexer origin (WebSocket at `/v4/indexer/subscribe`) |
 | `VERANA_GRAPH` | no | | Graph origin; graph tools are advertised only when set |
 | `VERANA_CHAIN_ID` | no | from RPC | Boot aborts on mismatch |
-| `VERANA_DENOM`, `VERANA_GAS_PRICE` | no | `0.025uvna` | Fee denom and gas price |
+| `VERANA_DENOM`, `VERANA_GAS_PRICE` | no | the chain's denom and minimum gas price | Fee denom and gas price |
 | `VERANA_TX_TIMEOUT_MS` | no | 30000 | Chain confirmation wait |
 | `VERANA_INDEXER_TIMEOUT_MS` | no | 15000 | Read-after-write barrier cap |
 | `VERANA_CACHE_REFRESH_MS` | no | 60000 | Periodic re-discovery of authorizations, fee grant, corporation, agents |

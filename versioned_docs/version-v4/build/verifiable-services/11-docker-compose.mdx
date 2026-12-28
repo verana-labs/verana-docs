@@ -80,7 +80,7 @@ The DID Document must be reachable over HTTPS from outside the VM, otherwise nob
 | Caddy cannot obtain a certificate | DNS does not point at the VM yet, or port 80 is closed | Fix DNS or the firewall, restart Caddy |
 | The agent exits with `Invalid configuration:` | A required variable is missing or invalid | Fix each line it lists; compare with `.env.example` |
 | The agent exits with `Persisted public DID '...' was created for location '...'` | `PUBLIC_API_BASE_URL` changed after first start | Restore the original value |
-| Admin API answers `403` from your backend | The backend's address is outside `ADMIN_API_TRUSTED_NETWORKS` | Add its network, or switch to corporation mode |
+| Admin API answers `403` from your backend | The backend's address is outside `ADMIN_API_TRUSTED_NETWORKS` | Add its network in `docker-compose.yml`, which overrides `.env`, or switch to corporation mode |
 
 ## Next
 

@@ -40,9 +40,11 @@ With Docker, put the variables above in a `.env` file:
 docker run -d --name verana-indexer --env-file .env -p 3001:3001 veranalabs/verana-indexer:v3.2.0
 ```
 
-With Helm, start from the values file in [verana-deploy-examples](https://github.com/verana-labs/verana-deploy-examples/tree/main/indexer/helm):
+With Helm, start from the values file in [verana-deploy-examples](https://github.com/verana-labs/verana-deploy-examples/tree/main/indexer/helm). In it, set `ECS_ECOSYSTEM_DIDS` to the ECS ecosystem DID of your network, from [Environments and endpoints](./environments/10-environments.md). The value in the file is not a DID of the current networks, and with it the indexer accepts no essential credential:
 
 ```bash
+kubectl create namespace verana
+kubectl -n verana create secret generic indexer-db --from-literal=password="$(openssl rand -base64 24)"
 helm upgrade --install idx oci://registry-1.docker.io/veranalabs/verana-indexer-chart \
   --version v3.2.0 --namespace verana -f values.yaml
 ```
