@@ -9,7 +9,7 @@ description: The indexer's real-time stream of registry events, and the catch-up
 
 ## Connection sequence
 
-1. Open the WebSocket. The server sends `ready` with the next block height, its time, and `blockIntervalMs`.
+1. Open the WebSocket. The server sends `ready` with the next block height, the time of the last processed block, and `blockIntervalMs`.
 2. Send a `subscribe` control message. The server answers `subscribed` with the first block height it guarantees to deliver.
 3. Receive one `block` message per processed block, in strictly increasing order, even when no event matches: the block stream is the heartbeat.
 
@@ -44,21 +44,32 @@ A new `subscribe` replaces the active one. `{ "action": "unsubscribe" }` stops d
       "payload": {
         "module": "pp", "action": "start_participant_op", "message_type": "MsgStartParticipantOP",
         "tx_index": 3, "message_index": 0, "sender": "verana1…",
-        "related_dids": [], "entity_type": "Participant", "entity_id": "…"
+        "related_dids": [], "entity_type": "Participant", "entity_id": "…", "corporation_id": 42
       }
     }
   ]
 }
 ```
 
-Events are ordered by transaction index then message index, and have the same shape as the REST `GET /v4/indexer/events` endpoint returns.
+Events are ordered by transaction index then message index, and have the same shape as the REST `GET /v4/indexer/events` endpoint returns. Some `payload` fields appear only for some events.
 
 ## Liveness, gaps and catch-up
 
 - Treat twice `blockIntervalMs` as the liveness timeout, both for the `subscribed` acknowledgement and for the block heartbeat.
 - A gap (`block > previous + 1`) means the connection lost messages.
-- The stream never replays history. To start from a known point without a gap: connect, send `subscribe`, wait for `subscribed` while buffering incoming blocks; then call `GET /v4/indexer/events?after_block_height=<last seen>` to exhaustion; then apply the buffered and live blocks, discarding events already applied (same `tx_hash` and `message_index`). Repeat the same pattern after a disconnection.
-- A client that does not drain its buffer may be closed with code `1011`; reconnect and catch up.
+- The stream never replays history. To start from a known point without a gap: connect, send `subscribe`, wait for `subscribed` while buffering incoming blocks; then call `GET /v4/indexer/events?after_block_height=<last seen>` with the same `dids` and `corporation_id` until you have every event (a response holds 100 events by default, 500 at most); then apply the buffered and live blocks, discarding events already applied (same `tx_hash` and `message_index`). Repeat the same pattern after a disconnection. The cursor is a block height, so a full response can end in the middle of a block: ask again from the block before its last event.
+- A client that does not drain its buffer is closed with code `1011`; reconnect and catch up.
+- An invalid control message closes the connection with code `1008`.
+
+## Trust evaluation changes
+
+A second socket, `WS /v4/verifiable-trust/subscribe`, reports which DIDs changed in each block. The `subscribe` message takes the same `dids` and `corporationId` filters and needs at least one channel in `channels`: `trust`, `corporation`, `participations`, `ecosystems`, `ecsCredentials`, `presentations` or `services`.
+
+```json
+{ "action": "subscribe", "dids": ["did:webvh:…"], "channels": { "trust": true } }
+```
+
+Its `block` message carries `changes[]` (one entry per DID) instead of `events[]`. To catch up, call `GET /v4/verifiable-trust/changes?fromBlock=<block>`.
 
 ## Where it is used
 

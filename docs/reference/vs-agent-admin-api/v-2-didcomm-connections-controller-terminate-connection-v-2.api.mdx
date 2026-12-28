@@ -1,0 +1,70 @@
+---
+id: v-2-didcomm-connections-controller-terminate-connection-v-2
+title: "Terminate a connection"
+description: "Ends the DIDComm relationship and keeps the record: tells the peer that the connection ends (a hangup) and marks the record `abandoned`, so that its history stays readable and no further message is sent on it. Delete the connection to drop the record as well."
+sidebar_label: "Terminate a connection"
+hide_title: true
+hide_table_of_contents: true
+api: eJztV9ty2zYQ/RUMnpoZSrblW8o8uZaTqE1ax5c4sccTr4iliJgEaACkomr4750FKZO6uHGmeeyTTRHYPXt29+xyzgXayMjcSa14yE+UsMwlyIaj4bHOMmYwBXpnE5kzUILdI+b1EYORNiJkDtO0/iVHNMwl4PxTpJXCiC4zJLO/AEtATYr8hTeUgbnvGmJ3MAYltEJxFzCra0PSWZZI67SZMetgZplBEDBO0RtRmsWFcQkalqG1MEEmLbOoHNOKSddnQ0zR4Sogp5kwOu+6B8ummKZ9HnCdo/FRjwQP+cfBUIpIZ9nx4317rJUzOk3RfHFoMqnAYfv6SzngAc/BQIYOjeXhzZwryJCHvAUxEjzgBh8KaVDw0JkCAy4pCzm4hAcrqbm8HA2ZjjdE8oiAB9xGCWbAwznHb5DlKbncjeHlfnyw19s/3Dns7e0fDHrj3TjqDaJfD3bjgwOI4YAH3M1yOm2dkWrCq+qW0NlcK4uWDA62t+nPMqqLBFv/ogusppUHFLFD5egu5HkqI0/t1ldLBuYdxA0APf6KkSMCDSXCydq9FJ0zDcg1jpR8KJbokQKVk7FEw4MfpaQKuHVE6wa/qIqMhzd0wBBWqUrpfGA9qr7lXwxGKEtc5ButWxxaPC6dqDlvjzTPnTOPneLppZgcCn67SsdxYQy1go9iUTvD0ZDht4haEfvdpmOQWt20JSyV2KKjfX8nhZqwIn9VF6I3Qz1nMNeGSkArdifqhum3Rmzfg+gVuaBCuWOpvKcWnjFN3dsnso1O/5XrhiyfypoVgWY96jOdIpNqLVhyIZ5TRe9n/l6sScyk7VCxVENCinCK4zIJP2Rw/fn69R7A28uLq7/hj2Kwe6Gnk9J+Ovz9Kj4+m3y4/rT38uXJkbWnH0KYoHL9xlA/0hkhcwlKM3wOvGGrA5SQJzGNY/s5+vr6fDBWuph++u1cX18f7H89OzmZXL85PxURuGj6+VDuvHkYhGRpI6R3MMb0+6DeFhlQoTfanNKtJ1EepTLy6YBUgv2+8Xc6gpT5w9/NypU29+w4AVdHQIhGzyPVz7v6xlOyUb/twTjq7Qx2yYPMYIKX5hkMHZXgwLDLs3cMREm6ZlGw8aylqOqKxmbQqkhTIngxLpZdjB5vL4aab93caFFEKFZ5C5g2jCx6UrFE03Rjl9vKDzJU7rg7uH4YWnubBGKayCjxgfteqAc2Pbbx/xzorb0fba0lJEu+mdd8FCw2dZ80avcRjZX1THtKwcodHvBysK5Zi/IraxtM4UQ76UfqhoLvs3OkBSed+bcdlWVoHYxTaRPPmdHFpOa5HDBduJ6Oe6T3LE719BWDcb0pEXFTadGrcIZCgtPmOV3zvjlbJ8vowqFdLGKbW5XKyWApdWGHUtj1heLUSG1YCWmBlnJBs+SOQezQMKPrjNh2WwFjYEbT1mG2QUmqjr+LRmGf43Shxv/Nc2SQUnjkNjEZa5OBI82muehkhmv0XiWoVve9KVjW2CUym3n6012kYB1rjPtY2kX1hlaxxWrUTO0V5dqoGV0+usBvA+6k8/ranj/z+jV0mlcVud/b3ltP2596CbZ0da1PZIm0+XncDibWt95gq+lTcpihSzQt97m2ftWkjTvkW+2prU5Xbc27W3u1tbRwoynrFf+WSIi1T0QTz9HpiA11VGSoam7Wp8KGE+VCSPhOf7tZoCGiDPty1tZl4GWm+aS4WMBZWttWXc3bRfz/zzz/mde0i8NvbitPQXp1KupZXhcElQ1/FPg6FYui4AEPVz7m2rq4DXhClRXe8Pl8DJZWhKqinx8KNLO6Wkowsp6YN3MupKX/BQ9jSO3q/Owm75ezphVfsOd9E26Mc6FiijTMKx8POQ/4Pc5Wv1Kr2yrgCQJt2wS1PnIURZi7zuW1j7uq22inf51f8Kr6B1LMwYs=
+sidebar_class_name: "post api-method"
+info_path: docs/reference/vs-agent-admin-api/api-documentation
+custom_edit_url: null
+hide_send_button: true
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Terminate a connection"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"post"}
+  path={"/v2/didcomm/connections/{connectionId}/terminate"}
+  context={"endpoint"}
+>
+  
+</MethodEndpoint>
+
+
+
+Ends the DIDComm relationship and keeps the record: tells the peer that the connection ends (a hangup) and marks the record `abandoned`, so that its history stays readable and no further message is sent on it. Delete the connection to drop the record as well.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails
+  {...require("./v-2-didcomm-connections-controller-terminate-connection-v-2.ParamsDetails.json")}
+>
+  
+</ParamsDetails>
+
+<RequestSchema
+  {...require("./v-2-didcomm-connections-controller-terminate-connection-v-2.RequestSchema.json")}
+>
+  
+</RequestSchema>
+
+<StatusCodes
+  {...require("./v-2-didcomm-connections-controller-terminate-connection-v-2.StatusCodes.json")}
+>
+  
+</StatusCodes>
+
+
+      
