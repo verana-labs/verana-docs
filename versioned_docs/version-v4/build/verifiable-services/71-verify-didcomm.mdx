@@ -1,0 +1,56 @@
+---
+title: Request presentations over DIDComm
+description: "Present Proof 2.0 for AnonCreds credentials: selective disclosure, non-revocation, issuer checks."
+sidebar_position: 71
+persona: vs-builder
+surface: admin-api
+verified_on: pending (testnet v4, VS Agent 2.1)
+---
+
+# Request presentations over DIDComm
+
+For wallets on the DIDComm rail, presentations run over Present Proof 2.0 with AnonCreds credentials. You ask for specific attributes; the holder reveals only those.
+
+## Prerequisites
+
+- An active **Verifier** accreditation for the schema, with the agent as VS operator.
+
+## Steps
+
+### 1. Create a request
+
+```bash
+curl -s -X POST http://127.0.0.1:3000/v2/didcomm/presentation-request -H 'content-type: application/json' -d '{
+  "requestedCredentials": [ { "credentialDefinitionId": "<credDefId>", "attributes": ["memberName","memberId"] } ],
+  "requireNonRevocation": true,
+  "autoAccept": true,
+  "didcommVersion": "v2"
+}' | jq '{proofExchangeId, shortUrl}'
+```
+
+Without a connection the agent returns an invitation and a short URL for a QR code; with `connectionId` it requests on the existing connection. To accept any issuer's credential of a schema, give `jsonSchemaCredentialId` instead of `credentialDefinitionId`.
+
+### 2. Read the result
+
+```bash
+curl -s http://127.0.0.1:3000/v2/didcomm/presentations/<proofExchangeId> | jq '{state, verified, claims, rejectedCredentials}'
+```
+
+The agent verifies the proof, then checks each credential: it must answer the schema you asked for, and its issuer must hold an active Issuer accreditation for that schema. If a check fails, the exchange ends in `abandoned` and `rejectedCredentials` names the reason. With `autoAccept` off, accept the presentation with `POST /v2/didcomm/presentations/<proofExchangeId>/accept-presentation` while its state is `presentation-received`.
+
+## Verify
+
+Request a credential from an accredited issuer, for example with a Hologram Messaging install on testnet: `verified` is `true` and `rejectedCredentials` is empty.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| Creating the request answers `409` | No active Verifier accreditation for the schema | [Join](./41-join-open-schema.mdx) the schema, then retry |
+| The exchange is `abandoned` with `e.p.issuer-not-authorized` | The issuer is not accredited, or the credential is of another schema | Ask for a credential from an accredited issuer |
+| The exchange is `abandoned` with `e.p.trust-resolution-unavailable` | The agent could not read the registry | Send a new request |
+
+## Next
+
+- [The trust decision on what you receive](./72-trust-decision.mdx).
+- Specification: VS Agent v4, `VSA-ADM-DC-PR`, `VSA-VTI-FLOW-VERIFY-AC`.

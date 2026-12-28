@@ -1,0 +1,57 @@
+---
+title: Admin API authentication
+description: "Internal mode versus corporation mode, the account challenge, allowlists, and publishing the admin origin in the DID Document."
+sidebar_position: 101
+persona: vs-builder
+surface: admin-api
+verified_on: pending (testnet v4, VS Agent 2.1)
+---
+
+# Admin API authentication
+
+## Internal mode
+
+The default. Requests are served without authentication when they come from a trusted network (loopback by default, your cluster or host network if you add it in `ADMIN_API_TRUSTED_NETWORKS`); every other request is refused with `403`. Right when your backend runs next to the agent.
+
+## Corporation mode
+
+Set `ADMIN_API_AUTH_MODE=corporation`, `ADMIN_API_PUBLIC_URL` (the public origin of the admin API), and `ADMIN_API_CORPORATION_ALLOWED_ACCOUNTS` (the accounts allowed to call). Trusted networks keep working without authentication; external callers authenticate with their account key:
+
+```bash
+# 1. a nonce for the caller's account
+curl -s -X POST https://admin.agent.example.com/v2/auth/challenge -H 'content-type: application/json' \
+  -d '{"account":"verana1…"}'            # -> nonce, expiresAt, audience
+# 2. sign "vs-agent-admin-auth:<audience>:<nonce>" with the account key (ADR-036), then
+curl -s -X POST https://admin.agent.example.com/v2/auth/token -H 'content-type: application/json' \
+  -d '{"account":"verana1…","pubKey":"<base64>","signature":"<base64>","nonce":"<nonce>"}'   # -> token, expiresAt
+# 3. call with Authorization: Bearer <token>
+```
+
+A nonce is valid for two minutes and for one use. A token is valid for 15 minutes. Tokens live in memory and die with a restart. The agent publishes a `VsAgentAdminAPI` entry in its DID Document so callers discover the origin from the DID.
+
+Keep the allowlist to the operator accounts that need it.
+
+## Browser applications
+
+A web page on another origin can call the admin API only if its origin is in `ADMIN_API_CORS_ORIGINS`, for example `https://console.example.com`. With an empty list no cross-origin call is allowed. `USE_CORS` does not affect the admin API. A listed origin still needs a bearer token from outside. From a browser inside a trusted network it needs none, so list only origins you trust. In Helm, set `adminApiCorsOrigins`.
+
+## Health endpoints
+
+Liveness and readiness are served without authentication in both modes and never answer `401` or `403`.
+
+## Verify
+
+From outside the trusted networks, a call without a token is refused, and the same call with `Authorization: Bearer <token>` answers. `GET /v2/agent/health/live` answers in both cases.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| `403` `external requests are not served in internal mode` | The caller is outside the trusted networks | Add its network, or switch to corporation mode |
+| `403` `authentication methods are served only in corporation mode` | The agent runs in internal mode | Set `ADMIN_API_AUTH_MODE=corporation` |
+| `401` `challenge verification failed` | Wrong signature or signed text, or the nonce expired or was used | Ask for a new nonce and sign it again |
+| `403` `account is not in the allowed accounts list` | The account is not listed | Add it to `ADMIN_API_CORPORATION_ALLOWED_ACCOUNTS` and restart |
+
+## Next
+
+- Specification: VS Agent v4, `VSA-ADM-AUTH`, `VSA-ADM-ACCESS`.

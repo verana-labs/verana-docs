@@ -1,0 +1,69 @@
+---
+id: get-vs-operator-authorization
+title: "Get VS Operator Authorization"
+description: "Retrieve a specific VSOperatorAuthorization entry by its id, including its nested records[]. Aligned with VPR MOD-DE-QRY-4."
+sidebar_label: "Get VS Operator Authorization"
+hide_title: true
+hide_table_of_contents: true
+api: eJztWNtu20YQ/ZXBvsQGKNkJlKBQn9zYTQw0jWu7aQvXEFbcETkJucvsDuWoAv+9mCVlUbfWBQoULfpki9y5nbnsGS4V6yyo8Z06xwIzzeSsuk+UwZB6quLPsbpG9oRzBA2hwpRmlMKHm/cVes3On9WcO0+/RWFAy34B0wUQByCTANm0qA3ZLD6xGBgNeEydN+HufghnBWUWDTwQ5/Dh6hrevT8fnF8Mfrj+ZTAaqkS5aIecvTRqrDLkA6ZVoirtdYmMXkJaKqtLVGNFRiWKJJBKc64S5fFzTR6NGrOvMVEhzbHUarxUvKiihGXM0KtEzZwvNauxqsnyq5FqtrG5zfEgFpfnqkke3TjjwTeFSz8N3iJlOa98ylGbaGrt1UwXAbcNvY3ngB18rtEvIKfAzlOqCwisGUFzPz9TMQV5NDWEn3K0UHk3J4MmAY9cexuAc1wJByCGBx3gQY7GF60qNJ2uGVkKORrRk2IIZLNOsSuJeVtvoRkDA1mDX9C0Zobwrg4MU6mkygVimiN0YIN1DPglRYzFIirS2nu0ax0bMak/zFtJlsq6VOPnTXMv2IbK2YBBDr84PZU/m/B+uAHXJRH0RhZnrrZSQamzjJZFVFdVQWl8ffIxiPxy1xk3/YippLnyopmptb6hfN/xTb/OIHW+cm0HPAvw4WZwwE/xT5NFn0DuigiiswhX2jOlVGnLG9V5HVsQKvRR0ruiQNM/DUeX5z+vOvHF8XCjRO/arur5NokP5mGyci+ej20uE2UTBDJP7bYtC0+U6ruxFgnsyWbyfuXY+p32Xi+kJxnL8JS0VOgHfbQOJ6abeWQDGan8A+NiG+BqrbzFtgzZRLwKKlEyLSczxMxry7v4bsk+EbW1gT/HZYVlk6hQoTWTgkrivwJoP1aD1pUqUbp09b542vf7MtlJ7HWMiQt5dC7SZ+3BJma/1GTJZpPo+r/A6e3yu/IYZDLGYd3DHyhAQB6KxAxx8u9KzaEoaTaDjYKXMOXqHgPnFDo28Sy0g4ymtcgncbT1BoFITyr05Ewi16jcMDrLvNAe7B+EbxHfRDNHAREKCrx6Eo6H8L2Ti3aqC21TBDeLvMY92Aj6Zl+uQ586V6C2cgS/VOS3p38HTa8tjWYcMJW4M3surBGz/RvykSMNprXJkCFdpAV+DVUPwTb0rkJAW9NqkIOQ6yA3tGc0qwDnuiBDvIAHssY9AFoTI2zV7HN908vv0Gacrxzd7yDMnO+XbyI8RIOp27NwhMNsCL+qr16NTk/Dr0rQxzl6iBcwBknjDDEMN2rqj2881fTPHuKSTaIi25i0bGPvBN0mycEV8zjnW7bSSsIRprnDAFv0r2vdOgZijru5tG47vUVtN7y5b2IQo9PRLpGR7H0rlAUGIORUlK5Id3C1TxGM+NPSLQr891Eb9H7ffbtTv3IMSgxBZ9je8QafgPDb29uryCNr6XSDG0mPStv20mVVYM+fmJoYuMS8pnNidHQ6arF8uY8UXlpGb3UBN+il7Foj/3m8HsMObdjxObg0Tps1di9PT5sWvBI5d912FtcwztVYncxHJ+ZxrTyZh0eCNNio7pMlmUbofLTWrm61L0TDTkyvu4GXu8BKmD3ZmYtYrBoavbYaLmMTeji7utzt1IubW3kRp48Mp06mbVw/BkxdWAS5HOHo4vVxAqlHg5ZJIIm5DXD0+uY4gR7PColcSYHBYFxtAhzdnh8nUMrynIYkTtzOhDzUwvck3tap58MXw+dxvrrApY511C2Ob1DYJawGFWxvvRvRLdfF+Q/v7V11Mn7hk6rQFIdqzOuyq5A7NR9F/x8/PQhzP1AlKlFjMsI/Yu7Hd2q5nOqAP/qiaeRxXIvV+O4+UXPtSU+lHu6WylCQ/w/s1X28jq67AXwMf7LWH4huxa+ssKu5Lmr5pRL1CRftd4jmvklWG/9f8+3/9X9n/d+bghbq3W8tj9mQLzLdoTTFqv9uZ5bLgHmcbW8ublXT/A44e7tM
+sidebar_class_name: "get api-method"
+info_path: docs/reference/indexer-api/verana-indexer-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Get VS Operator Authorization"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"get"}
+  path={"/v4/delegation/vs-operator-authorization/{id}"}
+  context={"endpoint"}
+>
+  
+</MethodEndpoint>
+
+
+
+Retrieve a specific VSOperatorAuthorization entry by its id, including its nested records[]. Aligned with VPR MOD-DE-QRY-4.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails
+  {...require("./get-vs-operator-authorization.ParamsDetails.json")}
+>
+  
+</ParamsDetails>
+
+<RequestSchema
+  {...require("./get-vs-operator-authorization.RequestSchema.json")}
+>
+  
+</RequestSchema>
+
+<StatusCodes
+  {...require("./get-vs-operator-authorization.StatusCodes.json")}
+>
+  
+</StatusCodes>
+
+
+      

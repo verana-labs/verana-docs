@@ -1,0 +1,70 @@
+---
+id: v-2-didcomm-connections-controller-delete-connection-v-2
+title: "Delete a connection"
+description: "Deletes the connection record. Unless `notify` is false, the agent first tells the peer that the connection ends (a hangup)."
+sidebar_label: "Delete a connection"
+hide_title: true
+hide_table_of_contents: true
+api: eJzVVE1r20AQ/SvLnBJY24njOK1uJU7BUEopcXsoJhlLI2vpalfZHbkxQv+9rCTHsuNCcyq97s7Hm/feTAUJ+dipgpU1EMGMNDF5wRmJ2BpDcfgQjmLrkqFYGE3ei0djWaXbR6G8SFF7kk0CrsmwSJXzLJi0bssURE5whnxclEzixRmKDM26LM6HIMEW5DB8zhOI4Nt4ppLY5vntS5K/tYad1ZrcQ9Jg3f89bMYgoUCHOTE5D9GPCgzmBBHs284TkODoqVSOEojYlSRBhdkL5AzkESGLxXwmbHqMna1o24MEH2eUI0QV0DPmhQ79rlJ8d51OJ4Prm8ubweR6Oh6srtJ4MI7fT6/S6RRTnIIE3hYh2rNTZg11LV8AtwwfQG2ZbrE+leS2r8B+z4izwLZt+H8T/WJFqXXURLVyB3XbIZOh+Biai8TZwgvcBXilybDeSpFaJ7rpBQrPqA96/cqs76AoL9bW0PCAuIRSLDXv5OhoWVmrCQ3U9TLw4AtrPPkQP76YtGn96e9PebY3BNQSJqcSP9sDrIqzhoW12pARKgm6AOM6GAo241HSmhKWEnLizAarvpihMVEEo33caF/bj6q+EevAAblN69VlkDa1AR4rblz04ctczGxc5mS4WYtXip+KCPXa38vhBcjgfcaYIarCIIX1nKMJbTqrtTsvsEfCcZ+qKUKG//2J6LzB9MyjQqMyQdbS6QCyJT+IFAboZJK95fcgITq4BUsJmfUcsqpqhZ4WTtd1eG5XLNyQRHlc6d4K/pGb/2wBT3L5k7b9+7NBXYYgCEu4QacCFW+k5exrd8TOxV/c05Ooukc0B5h2aA8krZd1bzNnd5/u7u+grn8Dvq5lwQ==
+sidebar_class_name: "delete api-method"
+info_path: docs/reference/vs-agent-admin-api/api-documentation
+custom_edit_url: null
+hide_send_button: true
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Delete a connection"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"delete"}
+  path={"/v2/didcomm/connections/{connectionId}"}
+  context={"endpoint"}
+>
+  
+</MethodEndpoint>
+
+
+
+Deletes the connection record. Unless `notify` is false, the agent first tells the peer that the connection ends (a hangup).
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails
+  {...require("./v-2-didcomm-connections-controller-delete-connection-v-2.ParamsDetails.json")}
+>
+  
+</ParamsDetails>
+
+<RequestSchema
+  {...require("./v-2-didcomm-connections-controller-delete-connection-v-2.RequestSchema.json")}
+>
+  
+</RequestSchema>
+
+<StatusCodes
+  {...require("./v-2-didcomm-connections-controller-delete-connection-v-2.StatusCodes.json")}
+>
+  
+</StatusCodes>
+
+
+      

@@ -5,19 +5,23 @@ The Verana documentation: understand the open trust layer, build on it, look thi
 ## Structure
 
 ```
-docs/                     v4, the current version, served at the root
+docs/                     v5, the next version, served under /docs/next
   understand/             concepts, organised by the three pillars (ecosystems, identity, discovery)
-  build/                  guides by job: Verifiable Services with VS Agent, ecosystems with the Frontend,
-                          personal wallets, AI agents and MCP, running the infrastructure
+  build/                  guides by job: Verifiable Services with VS Agent, ecosystems, hosting providers,
+                          personal wallets, AI agents and MCP, running the infrastructure, moving from v4
   reference/              API references, network parameters, command line, credential schemas, glossary
-versioned_docs/version-v3 v3, old, served under /v3
-openapi/                  OpenAPI documents of the v4 releases (scripts/fetch-openapi.sh)
-examples/                 every code sample shown in a guide, and the nightly checks that run them on testnet
+versioned_docs/version-v4 v4, the released version, served at /docs
+versioned_docs/version-v3 v3, old, served under /docs/v3
+versioned_sidebars/       the sidebars of v4 and v3 (sidebars.ts is v5)
+openapi/                  OpenAPI documents of the v4 releases, and of the v5 drafts in openapi/v5
+                          (scripts/fetch-openapi.sh)
+examples/                 the code samples of the v4 guides, and the nightly checks that run them on testnet;
+                          the v5 samples are in examples/v5
 templates/                page templates
 redirects.ts              old URLs to their v4 page
 ```
 
-Versions: v4 is `current`. When v5 work starts, run `npm run docusaurus docs:version v4`; `docs/` then becomes v5 under `/next` and v4 fixes go to `versioned_docs/version-v4`.
+Versions: v4 is the released version. Fix a v4 page in `versioned_docs/version-v4`, and a v5 page in `docs/`. v5 describes software that is not released: it follows the draft specifications and the open v5 branches, and its pages say so. When v5 is released, run `npm run docusaurus docs:version v5` and set `lastVersion: 'v5'` in `docusaurus.config.ts`.
 
 ## Writing
 
@@ -29,12 +33,13 @@ Versions: v4 is `current`. When v5 work starts, run `npm run docusaurus docs:ver
 ## Reference generation
 
 ```bash
-npm run fetch-openapi     # pull the OpenAPI documents of the pinned component releases
-npm run regen-api-docs    # regenerate docs/reference/*-api from openapi/
-scripts/gen-cli-reference.sh <path to veranad>   # regenerate docs/reference/cli/veranad
+npm run fetch-openapi     # pull the pinned OpenAPI documents
+npm run regen-api-docs    # regenerate the API pages of v4 and v5 from openapi/
+scripts/gen-cli-reference-v4.sh <path to a v4 veranad>   # v4 command line pages
+scripts/gen-cli-reference.sh <path to a v5 veranad>      # v5 command line pages
 ```
 
-`scripts/fetch-openapi.sh` pins one release tag per component. Raise a tag when a new v4 release is documented.
+`scripts/fetch-openapi.sh` pins one release tag per v4 component and one commit per v5 draft specification. Raise a pin when a new release or draft is documented. The v5 indexer pages in `docs/reference/indexer` are written by hand from the draft specification. When a new v4 release adds an API endpoint, also add its page to `versioned_sidebars/version-v4-sidebars.json`.
 
 Generated pages are committed. A weekly workflow runs the first two commands and opens a pull request when something changed.
 

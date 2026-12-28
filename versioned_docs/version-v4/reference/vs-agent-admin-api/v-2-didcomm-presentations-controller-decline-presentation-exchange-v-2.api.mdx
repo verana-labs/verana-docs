@@ -1,0 +1,70 @@
+---
+id: v-2-didcomm-presentations-controller-decline-presentation-exchange-v-2
+title: "Decline a presentation exchange"
+description: "Refuses the pending step of a presentation exchange, in either role. The agent sends a problem report to the peer and ends the exchange in state `declined`. The verifier cannot decline a received presentation before the trust decision completes: the event of `presentation-received` reports the result of that decision."
+sidebar_label: "Decline a presentation exchange"
+hide_title: true
+hide_table_of_contents: true
+api: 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
+sidebar_class_name: "post api-method"
+info_path: docs/reference/vs-agent-admin-api/api-documentation
+custom_edit_url: null
+hide_send_button: true
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Decline a presentation exchange"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"post"}
+  path={"/v2/didcomm/presentations/{proofExchangeId}/decline"}
+  context={"endpoint"}
+>
+  
+</MethodEndpoint>
+
+
+
+Refuses the pending step of a presentation exchange, in either role. The agent sends a problem report to the peer and ends the exchange in state `declined`. The verifier cannot decline a received presentation before the trust decision completes: the event of `presentation-received` reports the result of that decision.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails
+  {...require("./v-2-didcomm-presentations-controller-decline-presentation-exchange-v-2.ParamsDetails.json")}
+>
+  
+</ParamsDetails>
+
+<RequestSchema
+  {...require("./v-2-didcomm-presentations-controller-decline-presentation-exchange-v-2.RequestSchema.json")}
+>
+  
+</RequestSchema>
+
+<StatusCodes
+  {...require("./v-2-didcomm-presentations-controller-decline-presentation-exchange-v-2.StatusCodes.json")}
+>
+  
+</StatusCodes>
+
+
+      

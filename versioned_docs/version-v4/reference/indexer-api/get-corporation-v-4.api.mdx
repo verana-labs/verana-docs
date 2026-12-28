@@ -1,0 +1,69 @@
+---
+id: get-corporation-v-4
+title: "Get Corporation (v4)"
+description: "Retrieve a Corporation by id with indexer-computed aggregates (controlled_ecosystems, participant role counts, trust-deposit snapshot) and CGF versions. Aligned with VPR MOD-CO-QRY-1. When the At-Block-Height header is supplied, the whole Corporation is reconstructed as of that block (404 if it did not exist yet)."
+sidebar_label: "Get Corporation (v4)"
+hide_title: true
+hide_table_of_contents: true
+api: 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
+sidebar_class_name: "get api-method"
+info_path: docs/reference/indexer-api/verana-indexer-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Get Corporation (v4)"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"get"}
+  path={"/v4/corporation/get/{id}"}
+  context={"endpoint"}
+>
+  
+</MethodEndpoint>
+
+
+
+Retrieve a Corporation by id with indexer-computed aggregates (controlled_ecosystems, participant role counts, trust-deposit snapshot) and CGF versions. Aligned with VPR MOD-CO-QRY-1. When the At-Block-Height header is supplied, the whole Corporation is reconstructed as of that block (404 if it did not exist yet).
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails
+  {...require("./get-corporation-v-4.ParamsDetails.json")}
+>
+  
+</ParamsDetails>
+
+<RequestSchema
+  {...require("./get-corporation-v-4.RequestSchema.json")}
+>
+  
+</RequestSchema>
+
+<StatusCodes
+  {...require("./get-corporation-v-4.StatusCodes.json")}
+>
+  
+</StatusCodes>
+
+
+      

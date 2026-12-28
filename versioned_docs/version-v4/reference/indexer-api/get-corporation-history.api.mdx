@@ -1,0 +1,69 @@
+---
+id: get-corporation-history
+title: "Get Corporation History (v4)"
+description: "Activity timeline for a Corporation (IDX-CO-QRY-4), ordered by ActivityItem.id descending (newest-first) by default. Each entry carries only the diff (changed fields). msg is one of CreateCorporation, UpdateCorporation, AddCGFDocument, IncreaseCGFActiveVersion."
+sidebar_label: "Get Corporation History (v4)"
+hide_title: true
+hide_table_of_contents: true
+api: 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
+sidebar_class_name: "get api-method"
+info_path: docs/reference/indexer-api/verana-indexer-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Get Corporation History (v4)"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"get"}
+  path={"/v4/corporation/history/{id}"}
+  context={"endpoint"}
+>
+  
+</MethodEndpoint>
+
+
+
+Activity timeline for a Corporation (IDX-CO-QRY-4), ordered by ActivityItem.id descending (newest-first) by default. Each entry carries only the diff (changed fields). msg is one of CreateCorporation, UpdateCorporation, AddCGFDocument, IncreaseCGFActiveVersion.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails
+  {...require("./get-corporation-history.ParamsDetails.json")}
+>
+  
+</ParamsDetails>
+
+<RequestSchema
+  {...require("./get-corporation-history.RequestSchema.json")}
+>
+  
+</RequestSchema>
+
+<StatusCodes
+  {...require("./get-corporation-history.StatusCodes.json")}
+>
+  
+</StatusCodes>
+
+
+      

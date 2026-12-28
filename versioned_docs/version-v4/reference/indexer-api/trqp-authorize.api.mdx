@@ -1,0 +1,67 @@
+---
+id: trqp-authorize
+title: "TRQP Authorize (IDX-TRQP-QRY-1)"
+description: "Trust Registry Query Protocol v2 authorization predicate (ecosystem -> corporation). Answers whether entity_id (a corporation DID) is authorized by authority_id (an ecosystem DID) for action on resource (a VPR schema URI) at a given time. Derived from ACTIVE Participant entries. Request/response use the upstream ToIP TSWG TRQP schemas verbatim; the response additionally carries an optional top-level `verana` breadcrumb object as described by the Verana TRQP profile descriptor (GET /v4/trqp/v2/profile)."
+sidebar_label: "TRQP Authorize (IDX-TRQP-QRY-1)"
+hide_title: true
+hide_table_of_contents: true
+api: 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
+sidebar_class_name: "post api-method"
+info_path: docs/reference/indexer-api/verana-indexer-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"TRQP Authorize (IDX-TRQP-QRY-1)"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"post"}
+  path={"/v4/trqp/v2/authorization"}
+  context={"endpoint"}
+>
+  
+</MethodEndpoint>
+
+
+
+Trust Registry Query Protocol v2 authorization predicate (ecosystem -&gt; corporation). Answers whether entity_id (a corporation DID) is authorized by authority_id (an ecosystem DID) for action on resource (a VPR schema URI) at a given time. Derived from ACTIVE Participant entries. Request/response use the upstream ToIP TSWG TRQP schemas verbatim; the response additionally carries an optional top-level `verana` breadcrumb object as described by the Verana TRQP profile descriptor (GET /v4/trqp/v2/profile).
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails>
+  
+</ParamsDetails>
+
+<RequestSchema
+  {...require("./trqp-authorize.RequestSchema.json")}
+>
+  
+</RequestSchema>
+
+<StatusCodes
+  {...require("./trqp-authorize.StatusCodes.json")}
+>
+  
+</StatusCodes>
+
+
+      

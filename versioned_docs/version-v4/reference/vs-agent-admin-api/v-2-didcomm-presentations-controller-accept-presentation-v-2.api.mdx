@@ -1,0 +1,70 @@
+---
+id: v-2-didcomm-presentations-controller-accept-presentation-v-2
+title: "Accept a presentation"
+description: "Acknowledges a received presentation as verifier, and completes the exchange. This method does not change the verification result: the agent verified the presentation when it received it, and stored the result in `verified`."
+sidebar_label: "Accept a presentation"
+hide_title: true
+hide_table_of_contents: true
+api: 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
+sidebar_class_name: "post api-method"
+info_path: docs/reference/vs-agent-admin-api/api-documentation
+custom_edit_url: null
+hide_send_button: true
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Accept a presentation"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"post"}
+  path={"/v2/didcomm/presentations/{proofExchangeId}/accept-presentation"}
+  context={"endpoint"}
+>
+  
+</MethodEndpoint>
+
+
+
+Acknowledges a received presentation as verifier, and completes the exchange. This method does not change the verification result: the agent verified the presentation when it received it, and stored the result in `verified`.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails
+  {...require("./v-2-didcomm-presentations-controller-accept-presentation-v-2.ParamsDetails.json")}
+>
+  
+</ParamsDetails>
+
+<RequestSchema
+  {...require("./v-2-didcomm-presentations-controller-accept-presentation-v-2.RequestSchema.json")}
+>
+  
+</RequestSchema>
+
+<StatusCodes
+  {...require("./v-2-didcomm-presentations-controller-accept-presentation-v-2.StatusCodes.json")}
+>
+  
+</StatusCodes>
+
+
+      

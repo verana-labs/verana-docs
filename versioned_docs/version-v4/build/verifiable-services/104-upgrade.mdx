@@ -1,0 +1,57 @@
+---
+title: Upgrade VS Agent
+description: "Image tags, migrations, the three version axes, and how to roll back."
+sidebar_position: 104
+persona: operator
+surface: deployment
+verified_on: pending
+---
+
+# Upgrade VS Agent
+
+Three version numbers move independently: the Verana release (v4), the Admin API version (`/v2`), and the agent's own version (2.0.0, 2.1.0 and following). An agent 2.x implements Verana v4 and Admin API v2; a breaking change to the API would bump its prefix.
+
+## Releases and tags
+
+The current release is VS Agent 2.1.0. The image `veranalabs/vs-agent` and the chart `vs-agent-chart` carry the same tag on Docker Hub:
+
+- `vX.Y.Z`, for example `v2.1.0`, is a release. Pin a release tag in production.
+- `vX.Y.Z-dev.N` is a pre-release built from `main`, for tests only.
+
+An agent that runs 1.x follows the [migration notes from 1.x to 2.0](https://github.com/verana-labs/vs-agent/blob/main/docs/migration-1.x-to-2.0.md) first, because the Admin API and several environment variables changed.
+
+## From 2.0.0 to 2.1.0
+
+| Change | What you do |
+|---|---|
+| `USE_CORS` applies to the public API only. The admin API answers cross-origin calls only for the origins in `ADMIN_API_CORS_ORIGINS` | If a browser application calls your admin API, list its origin there before you upgrade |
+| New `issuer.dpopRequired` in the OpenID4VC configuration, `true` by default | Set it to `false` only to serve wallets without DPoP |
+| External plugin packages through `VS_AGENT_PLUGIN_PACKAGES` | Optional |
+
+2.1.0 also fixes this: the linked presentation of a replacement credential is kept when the old credential is revoked; a validated applicant can reconnect to collect an essential credential it did not receive; and archived schemas and ecosystems are skipped at startup.
+
+## Procedure
+
+1. Read the release notes of the new version in the [vs-agent repository](https://github.com/verana-labs/vs-agent/blob/main/CHANGELOG.md).
+2. Back up (database, volume).
+3. Change the image tag (`VS_AGENT_VERSION` in Compose, `image.tag` and chart `--version` with Helm) and roll. The agent migrates its storage at start when the release requires it.
+4. Readiness `200`, `info` shows the new version and the same DID, resolve returns trusted.
+
+## Verify
+
+`GET /v2/agent/info` shows the new version and the DID you had before.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| A browser application gets a CORS error from the admin API | Its origin is not listed | Set `ADMIN_API_CORS_ORIGINS` and restart |
+| The agent exits with `VS_AGENT_PLUGIN_PACKAGES names <name>, which cannot be loaded` | The package is not installed in the plugin directory | Install it there, or remove it from the list |
+
+## Roll back
+
+Restore the backup from before the upgrade and roll the previous tag. A storage migration may not be reversible, so keep the backup until you are sure.
+
+## Next
+
+- Reference: [Admin API v2](../../reference/vs-agent-admin-api/index.md).

@@ -1,19 +1,30 @@
 #!/usr/bin/env bash
 # Pull the OpenAPI documents the Reference section is generated from.
-# Each source is the v4 release tag of its component repository.
+# v4: the release tag of each component repository.
+# v5: the commit of each draft specification in verana-spec.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-# Raise a pin when a new v4 release is documented.
+# Raise a pin when a new release or draft is documented.
 INDEXER_TAG=v3.2.0
 NODE_TAG=v0.10.8
 GRAPH_TAG=v1.0.0
 VS_AGENT_TAG=v2.1.0
+VS_AGENT_V5_COMMIT=ae85f02c2f11b40fd5b70173d647fba1ef89ff2f
+HOSTING_PROVIDER_V5_COMMIT=64ee6f32b91f1b064efb5c6b0325985cfaac1232
 
 base=https://raw.githubusercontent.com/verana-labs
-mkdir -p openapi
+mkdir -p openapi/v5/vs-agent/schemas openapi/v5/hosting-provider/schemas
+
 curl -sfL -o openapi/indexer.json        "$base/verana-indexer/$INDEXER_TAG/docs/api/openapi.json"
 curl -sfL -o openapi/node.yml            "$base/verana-node/$NODE_TAG/docs/static/openapi.yml"
 curl -sfL -o openapi/graph.json          "$base/verana-graph/$GRAPH_TAG/docs/api/openapi.json"
 curl -sfL -o openapi/vs-agent-admin.json "$base/vs-agent/$VS_AGENT_TAG/docs/api/openapi.json"
-echo "fetched:"; ls -la openapi
+
+for f in openapi.json schemas/admin.schema.json schemas/application.schema.json schemas/tenancy.schema.json; do
+  curl -sfL -o "openapi/v5/vs-agent/$f" "$base/verana-spec/$VS_AGENT_V5_COMMIT/v5/vs-agent/$f"
+done
+for f in openapi.json schemas/api.schema.json; do
+  curl -sfL -o "openapi/v5/hosting-provider/$f" "$base/verana-spec/$HOSTING_PROVIDER_V5_COMMIT/v5/hosting-provider/$f"
+done
+echo "fetched:"; find openapi -type f | sort

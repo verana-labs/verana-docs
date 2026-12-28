@@ -16,7 +16,7 @@
     "fetch-openapi": "scripts/fetch-openapi.sh",
     "gen-api-docs": "docusaurus gen-api-docs all",
     "clean-api-docs": "docusaurus clean-api-docs all",
-    "regen-api-docs": "npm run clean-api-docs && npm run gen-api-docs"
+    "regen-api-docs": "npm run clean-api-docs && npm run gen-api-docs && scripts/fix-api-info-path.sh"
   },
   "dependencies": {
     "@docusaurus/core": "^3.10.2",

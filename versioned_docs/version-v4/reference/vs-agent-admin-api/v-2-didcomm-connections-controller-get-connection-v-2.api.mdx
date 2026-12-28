@@ -1,0 +1,70 @@
+---
+id: v-2-didcomm-connections-controller-get-connection-v-2
+title: "Get a connection"
+description: "Retrieves one connection record by identifier."
+sidebar_label: "Get a connection"
+hide_title: true
+hide_table_of_contents: true
+api: eJytV21T20YQ/is396mdkQ2Yt1T5RDEhbkmHGAgJDBPW0ko6kO7E3UmO69F/7+xJRvILDWnzCWTt7T773O6zqzkP0QRa5FYoyX0+RqsFlmiYksgCJSUG9IppDJQO2WTGRIjSikig7nOPqxw1kMUo5D7/NBiKMFBZdvx80hwrabVKU9RfY7Tti6/lgHs8Bw0ZWtSG+7dzLiFD7vM28CjkHtf4VAiNIfetLtDjgqDmYBPureC/uhoNmYqYTbroucdNkGAG3J9z/AZZnlKU3Qje7EcHe739w53D3t7+waA32Y2C3iD47WA3OjiACA64x+0sJ2tjtZAxr6o7AmRyJQ0acjjY3qY/y0Aukw30cY8ysygtHYA8T0XgyNt6MHRq3oHZRFWTBwwsEaWJaivqmCLs2DTI1riQ4qlYQtFeHfd+lIfK48aCxU1xURYZ92/JQBNWIUthXWI9Q8ku/aIxQFHi4l7R2IXR4nHJoia6NWmeOzYwARkqiTW9lJPFkN+t0nFcaI3SMpfFokaGoyHDb0ECMsY+u392dc8gNYploB8Ngy6HNgHrjuaImiWFjFmRv60LzrlhwjCNudIWQ6Ykuw/rlui3TkzfgegVeQiWgqXiERnIGVM2ob6qPK5V+q9cN2S5q6xZCVGvZz1WKTIh15KlEOFrqujDzJ2LlGY2EWa5q9oaCkXoT3FSJv7HDG6+3LzbA3h/dXn9N/xZDHYv1TQuzefDP66j43H88ebz3ps3J0fGnH/0IUZp+42jfqAyQmYTFHr4GnjDtt/pQl7ENInMl+Dh3cVgIlUx/fz7hbq5Odh/GJ+cxDenF+dhADaYfjkUO6dPA588bYR0BhNMvw/qfZEBFTqEMEmRpXTqRZRHqQjcdUAqwHzf+ZkKIGXO+Lu3cq30IztOwNYZEKLR60g9VlnG6hMvyUb9tgeToLcz2KUIIoMYr/QrGDoqwYJmV+MzBmFJumbQTZdniqquaGwGLYs0JYIXY2E5xOj59GJ4udbNtQqLAMNV3jymNCOPjlQsUTfd2OW2cgMLZWeM/Rdo7WkSiGkigsQl7nqBkdS5xzb/nwO99fejrbWEZCk2c5qPIYt03SeN2n1CbUQ9015SsHKHe7wcrGvWovzK2geTGCsrwEVZL/g+u0DLlExn7m1HZRkaC5NUmMRxplUR1zyXA6YK21NRj/SeRamavmUwccQ74qbCoFPhDEMBVunXdM2Hxra+LK0Ki4ZlaAzEuLlVqZw0lkIVZihCs75FnGuhNCshLWgji9wsuWcQWdRMq/pGTLuigNYwo2lrMdugJFUn3mWjsK8JulDj/xc50EhXeGQ3MRkpnYElzaa5aEWGa/ReJyhX9jo2BcMav0RmM09/eogUjGWNc5dLu5De0iq2WI2aqb2iXBs1o8tHF/idx62wTl9b+7HTr6FVvKoo/N723vq1/aWWYAtb13osSqTNz+G2EBvXeoOtpk8pYIY2UbS+x+g2TVqsfb7VGm11mmpr3l3OK8oddVnv73eUeaQc+00SR+cjNlRBkaGsCVkfBRssyoV68J3+drM1Q0DX6mpYGZuB05bme+EU7dKWthpk3u7dP/6J0xSSxW92K09BuL4t6ilXc0WE8mfpq/Eu+OIe95c+Z+48nihj6dR8PgFDA7Oq6OenAvWsprEELer5cTvnoTD0f8j9CFKzOk26uf0ybgrzV/bil9DGdBZtLKmJXetzn3OPP+Js9XOsuqs8niDQuknoapOjIMDcdg6vfd1U3Uo7PbnkVfUPHnwNkw==
+sidebar_class_name: "get api-method"
+info_path: docs/reference/vs-agent-admin-api/api-documentation
+custom_edit_url: null
+hide_send_button: true
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Get a connection"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"get"}
+  path={"/v2/didcomm/connections/{connectionId}"}
+  context={"endpoint"}
+>
+  
+</MethodEndpoint>
+
+
+
+Retrieves one connection record by identifier.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails
+  {...require("./v-2-didcomm-connections-controller-get-connection-v-2.ParamsDetails.json")}
+>
+  
+</ParamsDetails>
+
+<RequestSchema
+  {...require("./v-2-didcomm-connections-controller-get-connection-v-2.RequestSchema.json")}
+>
+  
+</RequestSchema>
+
+<StatusCodes
+  {...require("./v-2-didcomm-connections-controller-get-connection-v-2.StatusCodes.json")}
+>
+  
+</StatusCodes>
+
+
+      

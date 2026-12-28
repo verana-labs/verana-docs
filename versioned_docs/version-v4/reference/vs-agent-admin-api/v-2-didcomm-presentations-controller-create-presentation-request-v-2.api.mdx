@@ -1,0 +1,70 @@
+---
+id: v-2-didcomm-presentations-controller-create-presentation-request-v-2
+title: "Create a presentation request"
+description: "Creates a Presentation Request. The body names the credentials, and the attributes of them, that the holder is asked to present. An entry that omits `attributes` asks for every attribute the schema defines. With a `connectionId` the agent sends the request on that connection and answers with neither `invitation` nor `shortUrl`; without one it mints an Out-of-Band invitation."
+sidebar_label: "Create a presentation request"
+hide_title: true
+hide_table_of_contents: true
+api: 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
+sidebar_class_name: "post api-method"
+info_path: docs/reference/vs-agent-admin-api/api-documentation
+custom_edit_url: null
+hide_send_button: true
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Create a presentation request"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"post"}
+  path={"/v2/didcomm/presentation-request"}
+  context={"endpoint"}
+>
+  
+</MethodEndpoint>
+
+
+
+Creates a Presentation Request. The body names the credentials, and the attributes of them, that the holder is asked to present. An entry that omits `attributes` asks for every attribute the schema defines. With a `connectionId` the agent sends the request on that connection and answers with neither `invitation` nor `shortUrl`; without one it mints an Out-of-Band invitation.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails
+  {...require("./v-2-didcomm-presentations-controller-create-presentation-request-v-2.ParamsDetails.json")}
+>
+  
+</ParamsDetails>
+
+<RequestSchema
+  {...require("./v-2-didcomm-presentations-controller-create-presentation-request-v-2.RequestSchema.json")}
+>
+  
+</RequestSchema>
+
+<StatusCodes
+  {...require("./v-2-didcomm-presentations-controller-create-presentation-request-v-2.StatusCodes.json")}
+>
+  
+</StatusCodes>
+
+
+      
