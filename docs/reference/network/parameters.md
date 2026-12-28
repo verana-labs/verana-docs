@@ -1,178 +1,149 @@
 ---
 title: Network parameters
-description: Every parameter of the Verana v4 network, with its testnet value, unit, meaning and who can change it.
-sidebar_position: 2
+description: Every parameter of the v5 registry, its unit, default, who changes it and when the change applies.
 ---
 
 # Network parameters
 
-A parameter is a network-wide setting stored on chain. This page lists the parameters of node v0.10.8 with the testnet values of 28 December 2026. Devnet has the same values. They change by proposal, so read the live value before you rely on it.
+Every parameter of the v5 modules, with its default and its rule for changes.
 
-Unless a table says otherwise, only [governance](../../build/run-infrastructure/governance/10-proposals.md) changes a parameter, with the `MsgUpdateParams` of its module.
-
-```bash
-export API=https://api.testnet.verana.network
-export NODE=https://rpc.testnet.verana.network
-```
-
-## Registry parameters
-
-Four registry modules have parameters: trust deposit, credential schema, delegation and exchange rate. Corporation, ecosystem, governance framework, participant and digest have none.
-
-### Trust deposit (`td`)
+## Read the values
 
 ```bash
-curl -s $API/td/v1/params
+veranad q td params --node "$NODE"
+veranad q gf params --node "$NODE"
 ```
 
-| Parameter | Testnet value | Unit | Meaning |
-|---|---|---|---|
-| `trust_deposit_rate` | 0.05 | fraction | Extra share of a trust fee that the payer adds to its trust deposit. The same share of what the beneficiary earns goes into the beneficiary's deposit. |
-| `user_agent_reward_rate` | 0.10 | fraction of the fee | Paid in a credential session that names a user agent |
-| `wallet_user_agent_reward_rate` | 0.10 | fraction of the fee | Paid in a credential session that names a wallet user agent |
-| `trust_deposit_share_value` | 1.0 | VNA per share | Value of one share of the deposit pool. The chain raises it when it pays yield. A proposal cannot change it. |
-| `trust_deposit_max_yield_rate` | 0.20 | fraction per year | Upper limit of the yield on the deposit pool |
-| `trust_deposit_block_reward_share` | 0.20 | fraction | Stored on chain. The node does not use it to split rewards, see [block rewards](./block-rewards.md). |
+Replace `td` with `ac`, `co`, `cs`, `de`, `di`, `ec`, `vs` or `xr`. The `ds` module has no query, so read its parameters from an indexer. The genesis state holds only the initial values. The `poa` module has no parameters. See [node API](./node-api.md) for the REST routes.
 
-In practice, with `trust_deposit_rate` at 5%: an applicant who starts an onboarding process with a 100 VNA fee pays 100 VNA and adds 5 VNA to its trust deposit.
+## Who changes a parameter
 
-`veranad query td params` prints these rates as whole numbers multiplied by 10^18. The REST query above prints decimals.
+The council changes parameters with the `MsgUpdateParams` message of the module that owns them, in a council proposal. The message lists the keys that it changes, and the node writes only those keys. A change applies when the proposal executes, unless the table says otherwise.
 
-### Credential schema (`cs`)
+Some parameters are immutable. No message changes them.
 
-```bash
-curl -s $API/cs/v1/params
-```
+## How to read the tables
 
-| Parameter | Testnet value | Unit | Meaning |
-|---|---|---|---|
-| `credential_schema_schema_max_size` | 8192 | bytes | Largest JSON schema that can be stored |
-| `credential_schema_issuer_grantor_validation_validity_period_max_days` | 3650 | days | Longest validity period a schema can set for issuer grantors |
-| `credential_schema_verifier_grantor_validation_validity_period_max_days` | 3650 | days | Same, for verifier grantors |
-| `credential_schema_issuer_validation_validity_period_max_days` | 3650 | days | Same, for issuers |
-| `credential_schema_verifier_validation_validity_period_max_days` | 3650 | days | Same, for verifiers |
-| `credential_schema_holder_validation_validity_period_max_days` | 3650 | days | Same, for holders |
+- **Spec value** is the value in the global variables of the specification. "Set at genesis" means that the specification gives no value, or only an example. The governance framework defines it.
+- **Node default** is the value in the default genesis of the node. A network can start with other values.
+- Fiat amounts are in minor units of the main fiat currency, for example cents for `USD`.
 
-The chain refuses to create a schema over a limit, and to update its validity periods beyond one.
+## Creation fees
 
-### Delegation (`de`)
+A creation fee is paid once and not refunded. See [fees](./fees.md#creation-fees).
 
-```bash
-curl -s $API/de/v1/params
-```
+| Parameter | Module | Meaning | Unit | Spec value | Node default |
+| --- | --- | --- | --- | --- | --- |
+| `corporation_creation_fee` | co | Fee to create a corporation | Fiat minor units | Set at genesis | 0 |
+| `ecosystem_creation_fee` | ec | Fee to create an ecosystem | Fiat minor units | Set at genesis | 0 |
+| `credential_schema_creation_fee` | cs | Fee to create a credential schema | Fiat minor units | Set at genesis | 0 |
+| `gf_document_creation_fee` | gf | Fee for each governance framework document that is created | Fiat minor units | Set at genesis | 0 |
+| `digest_creation_fee` | di | Fee to anchor a digest directly. A digest stored by an issuance does not pay it | Fiat minor units | Set at genesis | 0 |
+| `vs_creation_fee` | vs | Fee to register a verifiable service entry, or to reserve an identifier | Fiat minor units | Set at genesis | 0 |
 
-| Parameter | Testnet value | Unit | Meaning |
-|---|---|---|---|
-| `vs_operator_fee_period` | 86400s (1 day) | duration | Length of the cycle of the fee budget of a VS operator. The fee spend limit of each authorization is an amount per cycle. |
+The council can change all of them.
 
-### Exchange rate (`xr`)
+## Credential schemas (`cs`)
 
-```bash
-curl -s $API/xr/v1/params
-```
+| Parameter | Meaning | Unit | Spec value | Node default |
+| --- | --- | --- | --- | --- |
+| `credential_schema_schema_max_size` | Largest JSON schema | Bytes | 8192 | 8192 |
+| `credential_schema_issuer_grantor_accreditation_validity_period_max_days` | Longest validity of an issuer grantor accreditation | Days | 3650 | 3650 |
+| `credential_schema_verifier_grantor_accreditation_validity_period_max_days` | Longest validity of a verifier grantor accreditation | Days | 3650 | 3650 |
+| `credential_schema_issuer_accreditation_validity_period_max_days` | Longest validity of an issuer accreditation | Days | 3650 | 3650 |
+| `credential_schema_verifier_accreditation_validity_period_max_days` | Longest validity of a verifier accreditation | Days | 3650 | 3650 |
+| `credential_schema_holder_accreditation_validity_period_max_days` | Longest validity of a holder accreditation | Days | 3650 | 3650 |
+| `credential_schema_presentation_validity_period_max_days` | Longest presentation validity period that a schema can set | Days | 3650 | 3650 |
 
-| Parameter | Testnet value | Unit | Meaning |
-|---|---|---|---|
-| `max_validity_duration` | 31536000s (365 days) | duration | Longest validity that a new exchange rate can have |
+The council can change all of them. A change of the presentation maximum applies to the schemas created or updated afterwards.
 
-## Chain parameters
+## Accreditations (`ac`)
 
-### Governance
+| Parameter | Meaning | Unit | Spec value | Node default |
+| --- | --- | --- | --- | --- |
+| `accreditation_max_entries_per_participation` | Largest number of current entries (pending, future or active) of one participation | Entries, 2 to 64 | 8 | 8 |
 
-```bash
-veranad query gov params --node $NODE
-```
+The council can change it. A lower value applies to the entries created afterwards and removes none.
 
-| Parameter | Testnet value | Meaning |
-|---|---|---|
-| `min_deposit` | 10 VNA | Deposit that opens the vote |
-| `min_deposit_ratio` | 0.01 | Smallest single deposit, as a share of the minimum |
-| `max_deposit_period` | 48 hours | Time to reach the deposit |
-| `voting_period` | 10 minutes | Length of the vote |
-| `quorum` | 0.334 | Share of the staked VNA that must vote |
-| `threshold` | 0.5 | Share of yes among the votes that are not abstain |
-| `veto_threshold` | 0.334 | Share of `no_with_veto` that rejects the proposal and burns the deposit |
-| `expedited_voting_period` | 5 minutes | Length of an expedited vote |
-| `expedited_threshold` | 0.667 | Threshold of an expedited vote |
-| `expedited_min_deposit` | 50 VNA | Deposit of an expedited proposal |
+## Trust deposit, epochs and network fees (`td`)
 
-### Staking
+| Parameter | Meaning | Unit | Spec value | Node default | Change |
+| --- | --- | --- | --- | --- | --- |
+| `trust_deposit_rate` | Rate that sets the trust deposit part of a trust fee | 0 to 1 | 0.05 | 0.05 | Council |
+| `vua_reward_rate` | Default and highest rate of the reward for the user agent of the peer | 0 to 1 | 0.05 | 0.05 | Council |
+| `tu_decay_rate` | Decline of the trust unit value in each epoch | 0 to 0.01 | 0.001 | 0.001 | Council, from the next epoch boundary |
+| `network_gas_price` | Price of one unit of gas | Fiat minor units, above 0 | Set at genesis | 0.00000025 | Council, from the next epoch boundary |
+| `max_gas_per_msg_type` | Largest gas that a fee-granted transaction can declare, per message type | Gas | Set at genesis from measured gas use | One entry per message type | Council |
+| `main_fiat_currency` | Currency of fees, budgets and slash debts | ISO 4217 code | Set at genesis | `USD` | Immutable |
+| `tu_peg_value_genesis` | Value of one trust unit at genesis, so that one unit equals one unit of the currency | Fiat minor units | 100 for a currency with two decimals | 100 | Immutable |
+| `epoch_length` | Period of the trust unit update and of the payouts | Duration | 1 day | 1 day | Immutable |
+| `vna_total_supply` | Total supply at genesis | uvna | 10^15 (1,000,000,000 VNA) | 10^15 | Immutable |
 
-```bash
-curl -s $API/cosmos/staking/v1beta1/params
-```
+A new `tu_decay_rate` is first stored as pending. `/td/v1/params` returns it as `pending_tu_decay_rate`. The next epoch boundary writes it, and it first changes the decline of the boundary after that. A change that names the rate in force clears the pending value. Past values are never recomputed.
 
-| Parameter | Testnet value | Meaning |
-|---|---|---|
-| `unbonding_time` | 21 days | Time before undelegated VNA is free to spend |
-| `max_validators` | 100 | Size of the active validator set |
-| `max_entries` | 7 | Unbonding or redelegation entries that can run at once between the same accounts |
-| `historical_entries` | 10000 | Past headers that the chain keeps |
-| `min_commission_rate` | 0 | Lowest commission a validator can set |
-| `bond_denom` | `uvna` | Staked coin. 1 VNA is 1,000,000 uvna. |
+For `max_gas_per_msg_type`, see [fees](./fees.md#gas-cap-for-fee-granted-transactions).
 
-### Slashing
+## Distribution (`ds`)
 
-```bash
-curl -s $API/cosmos/slashing/v1beta1/params
-```
+The values in force in the boundary block apply to the payout of that epoch.
 
-| Parameter | Testnet value | Meaning |
-|---|---|---|
-| `signed_blocks_window` | 100 blocks | Window in which missed blocks are counted, about 10 minutes |
-| `min_signed_per_window` | 0.5 | A validator that signs less than this share of the window is jailed |
-| `downtime_jail_duration` | 10 minutes | Time before a jailed validator can unjail |
-| `slash_fraction_downtime` | 0.01 | Share of stake removed for downtime |
-| `slash_fraction_double_sign` | 0.05 | Share of stake removed for signing two blocks at one height |
+| Parameter | Meaning | Unit | Spec value | Node default |
+| --- | --- | --- | --- | --- |
+| `validator_node_budget` | Target payment for each active validator node in an epoch | Fiat minor units | Set at genesis | 0 |
+| `validator_target_uptime` | Signed block ratio for a full payment | 0 to 1 | Set at genesis | 0.99 |
+| `validator_min_uptime` | Signed block ratio below which the payment is zero | 0 to 1, not above the target | Set at genesis | 0.90 |
+| `council_budget` | Council treasury budget for an epoch | Fiat minor units | Set at genesis | 0 |
+| `foundation_budget` | Foundation treasury budget for an epoch | Fiat minor units | Set at genesis | 0 |
+| `foundation_account` | Account that receives the foundation budget. Not the pool, and not a module account that cannot spend | Account | Set at genesis | A placeholder module address |
+| `vna_holder_max_yield_rate` | Yearly cap of the yield to bonded tokens | Fraction of the bonded amount | Set at genesis | 0 |
+| `unbonding_period` | Exit delay for bonded tokens | Duration | 28 days | 28 days |
+| `bonding_enabled` | Pays yield to bonded tokens | Boolean | false | false |
 
-### Mint
+The council can change all of them. The council must not set `bonding_enabled` to true before the bonding mechanism is specified and a legal review is complete.
 
-```bash
-curl -s $API/cosmos/mint/v1beta1/params
-curl -s $API/cosmos/mint/v1beta1/inflation
-```
+## Exchange rates (`xr`)
 
-| Parameter | Testnet value | Meaning |
-|---|---|---|
-| `inflation_min` | 7% per year | Lowest inflation |
-| `inflation_max` | 20% per year | Highest inflation |
-| `inflation_rate_change` | 0.13 | Fastest change of inflation in a year |
-| `goal_bonded` | 67% | Share of the supply that the inflation aims to have staked |
-| `blocks_per_year` | 6,311,520 | Used to turn the yearly inflation and yield into per-block amounts. Testnet blocks take about 6 seconds, so a real year has fewer blocks. |
-| `mint_denom` | `uvna` | Minted coin |
+| Parameter | Meaning | Unit | Spec value | Node default |
+| --- | --- | --- | --- | --- |
+| `twap_window` | Averaging window of the price feed that exchange rate updates use | Duration, whole seconds | Set at genesis | 1 hour |
 
-### Distribution and community pool
+The council can change it.
 
-```bash
-curl -s $API/cosmos/distribution/v1beta1/params
-curl -s $API/cosmos/protocolpool/v1/params
-curl -s $API/cosmos/protocolpool/v1/continuous_funds
-```
+## Delegation (`de`)
 
-| Parameter | Testnet value | Meaning |
-|---|---|---|
-| `community_tax` | 2% | Share of rewards and fees that goes to the community pool |
-| `withdraw_addr_enabled` | true | A delegator can send rewards to another address |
-| `enabled_distribution_denoms` | `uvna` | Coins that continuous funds can receive |
-| `distribution_frequency` | 1 block | How often the continuous funds are paid |
+| Parameter | Meaning | Unit | Spec value | Node default |
+| --- | --- | --- | --- | --- |
+| `vs_account_fee_period` | Cycle of the fee allowance of a VS account | Duration, whole seconds | 1 day | 1 day |
 
-The continuous fund list is empty on testnet and devnet.
+The council can change it. A change applies to the allowances granted or adjusted afterwards.
 
-### Block limits
+## Verifiable services (`vs`)
 
-```bash
-curl -s $API/cosmos/consensus/v1/params
-```
+| Parameter | Meaning | Unit | Spec value | Node default |
+| --- | --- | --- | --- | --- |
+| `vid_rotation_max_transition` | Longest and default transition window of an identifier rotation, and of the move of an ecosystem to another service entry | Duration, whole seconds | 180 days | 180 days |
+| `vs_max_published_credentials` | Largest number of further credentials that trust resolution reads in a DID Document | Number | 16 | Not in the node |
+| `vs_max_document_size` | Largest response body that trust resolution accepts | Bytes | 1,048,576 | Not in the node |
 
-| Parameter | Testnet value | Unit | Meaning |
-|---|---|---|---|
-| `block.max_gas` | 100,000,000 | gas | Most gas in one block. Set by the v0.10.7 upgrade. |
-| `block.max_bytes` | 22,020,096 | bytes | Largest block |
+The council can change them. A resolver applies the last two, and the registry enforces nothing with them. The v5 node does not have these two parameters yet.
 
-### Minimum gas price
+## Governance framework (`gf`)
 
-This is not a network parameter. Each node operator sets `minimum-gas-prices` in `app.toml`, and the node refuses a transaction that offers less. The public testnet node uses 0.0025uvna:
+| Parameter | Meaning | Unit | Spec value | Node default |
+| --- | --- | --- | --- | --- |
+| `gf_acceptance_grace_min` | Shortest grace period that an activation of a governance framework version gives to the parties it binds | Duration, whole seconds | 30 days, to be confirmed by the governance framework | 30 days |
 
-```bash
-curl -s $API/cosmos/base/node/v1beta1/config
-```
+The council can change it. The creation fee of documents is in [creation fees](#creation-fees).
+
+## Network governance values
+
+These values are set at genesis. No parameter message changes them. `veranad q gf params` returns them.
+
+| Value | Meaning | Change |
+| --- | --- | --- |
+| `vpr_id` | Identifier of this registry, used in schema identifiers. The first chain id without its trailing `-<number>` | Immutable |
+| `council_account` | Group policy account of the council | Immutable |
+| `network_governance_framework_versions` | Ids of the versions of the network governance framework | Governance framework messages |
+| `ngf_acceptance_deadline` | End of the grace period of the last activated version. Empty at genesis | Set by the activation of a version |
+
+The answer also contains `ngf_version`, the number of the network governance framework version in force.

@@ -1,0 +1,1 @@
+{"parameters":[{"name":"tenantId","in":"path","required":true,"schema":{"type":"string"}},{"name":"channelId","in":"path","required":true,"schema":{"type":"string"}}]}

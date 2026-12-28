@@ -1,0 +1,1 @@
+{"title":"Body","body":{"required":true,"content":{"application/json":{"schema":{"type":"object","description":"The body of **createInvitation** ([VSA-APP-INV-2]).","additionalProperties":false,"required":[],"properties":{"reusable":{"type":"boolean"},"goal":{"type":"string"},"goalCode":{"type":"string"}},"title":"CreateInvitationRequest"}}}}}
