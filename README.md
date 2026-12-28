@@ -9,9 +9,9 @@ docs/                     v4, the current version, served at the root
   understand/             concepts, organised by the three pillars (ecosystems, identity, discovery)
   build/                  guides by job: Verifiable Services with VS Agent, ecosystems with the Frontend,
                           personal wallets, AI agents and MCP, running the infrastructure
-  reference/              generated API references, parameters, schemas; legacy command-line pages
+  reference/              API references, network parameters, command line, credential schemas, glossary
 versioned_docs/version-v3 v3, old, served under /v3
-openapi/                  OpenAPI documents fetched from the component repositories (scripts/fetch-openapi.sh)
+openapi/                  OpenAPI documents of the v4 releases (scripts/fetch-openapi.sh)
 examples/                 every code sample shown in a guide, and the nightly checks that run them on testnet
 templates/                page templates
 redirects.ts              old URLs to their v4 page
@@ -29,11 +29,14 @@ Versions: v4 is `current`. When v5 work starts, run `npm run docusaurus docs:ver
 ## Reference generation
 
 ```bash
-npm run fetch-openapi     # pull the OpenAPI documents from the component repositories
+npm run fetch-openapi     # pull the OpenAPI documents of the pinned component releases
 npm run regen-api-docs    # regenerate docs/reference/*-api from openapi/
+scripts/gen-cli-reference.sh <path to veranad>   # regenerate docs/reference/cli/veranad
 ```
 
-Generated pages are committed. A weekly workflow fetches, regenerates and opens a pull request when something changed.
+`scripts/fetch-openapi.sh` pins one release tag per component. Raise a tag when a new v4 release is documented.
+
+Generated pages are committed. A weekly workflow runs the first two commands and opens a pull request when something changed.
 
 ## Develop
 
@@ -44,7 +47,7 @@ npm run build
 npm run typecheck
 ```
 
-Legacy pages still carry PlantUML diagrams rendered through kroki.io at build time; they go away as the pages are rewritten in Mermaid.
+The v3 pages carry PlantUML diagrams rendered through kroki.io at build time. New pages use Mermaid.
 
 ## Deploy
 
