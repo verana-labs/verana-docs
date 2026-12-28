@@ -9,7 +9,7 @@ verified_on: 2026-10-14 (testnet v0.10.6, frontend 0.18)
 
 # Root participants and grantors
 
-A schema's participant tree starts with a root: the ecosystem's own accreditation, which carries the fees the ecosystem charges and validates the first level below it. Without a root nobody can join a schema that requires validation.
+A schema's participant tree starts with a root: the ecosystem's own accreditation, which carries the fees the ecosystem charges and validates the first level below it. Without a root nobody can join the schema, open mode included.
 
 ## Create the root
 
@@ -56,7 +56,7 @@ The chain refuses two accreditations of the same corporation, DID, role and vali
 - A new application is refused while another one is pending.
 - A new application is refused while a validated entry has no end date. Set its end date first.
 - A validator cannot validate a new application while an older entry is still active.
-- To replace a root, for example to change its fees, set an end date on the current one and start the new one at or after that date.
+- To replace a root, for example to change its fees, set an end date on the current one and start the new one at or after that date. Existing entries stay under the old root. Their issuances and verifications keep paying the old root's fees, even after it ends, and entries directly under it can no longer be renewed. To move to the new fees, each one joins again under the new root.
 - To extend an entry that went through an onboarding process, [renew it](./35-join-an-ecosystem.md#after-you-submit) instead of applying again.
 
 ## Participant states

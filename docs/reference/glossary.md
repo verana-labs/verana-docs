@@ -93,7 +93,7 @@ description: The v4 vocabulary of Verana, in plain words.
 
 **Proof-of-Trust.** What a wallet or service shows about a DID after trust resolution: trust status, the service, who operates it, the other credentials it presents, and the chain behind each.
 
-**Repayment.** The payment of a slashed amount with new coin from the corporation, which restores its trust deposit.
+**Repayment.** The payment of a slashed amount, which restores the corporation's trust deposit. After a slash by network governance it is new coin. After a slash by an ecosystem, free credit in the trust deposit is used first.
 
 **SD-JWT VC.** A credential format with selective disclosure, used with OpenID4VC.
 

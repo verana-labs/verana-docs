@@ -928,7 +928,12 @@ export const redirects: RedirectItem[] = [
       "/docs/run/other-component-deployment/verana-visualizer"
     ],
     "to": "/docs/build/run-infrastructure/visualizer"
-  }
+  },
+  // API pages of operations that the current releases no longer have.
+  {"from": ["/docs/reference/indexer-api/get-global-metrics", "/docs/reference/indexer-api/metrics", "/docs/reference/indexer-api/schemas/globalmetricsresponse"], "to": "/docs/reference/indexer-api/statistics"},
+  {"from": ["/docs/reference/vs-agent-admin-api/v-2-didcomm-invitations-controller-send-invitation-v-2"], "to": "/docs/reference/vs-agent-admin-api/v-2-didcomm-invitations-controller-create-invitation-v-2"},
+  {"from": ["/docs/reference/vs-agent-admin-api/schemas/sendinvitationbodydto"], "to": "/docs/reference/vs-agent-admin-api/schemas/createinvitationbodydto"},
+  {"from": ["/docs/reference/vs-agent-admin-api/schemas/sendinvitationresponsedto"], "to": "/docs/reference/vs-agent-admin-api/schemas/createinvitationresponsedto"}
 ];
 
 const explicitFrom = new Set(redirects.flatMap((r) => (Array.isArray(r.from) ? r.from : [r.from])));

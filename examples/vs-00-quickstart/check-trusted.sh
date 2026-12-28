@@ -4,7 +4,7 @@
 set -euo pipefail
 DID="${1:?did}"
 IDX="${2:-https://idx.testnet.verana.network}"
-curl -sS -X POST "$IDX/v4/verifiable-trust/resolve" \
+curl -sS --fail-with-body -X POST "$IDX/v4/verifiable-trust/resolve" \
   -H 'content-type: application/json' \
   -d "{\"did\":\"$DID\",\"ecsCredentials\":true,\"participations\":{\"states\":[\"ACTIVE\"]}}" \
   | jq '{did, trusted, evaluatedAtTime, expiresAtTime,

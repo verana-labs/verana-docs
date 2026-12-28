@@ -51,7 +51,9 @@ agentMode: standalone
 trustedEcsEcosystemDids: "<the testnet ECS ecosystem DID>"   # see Environments and endpoints
 publicDidMethod: webvh
 
-adminApiAuthMode: internal     # switch to corporation and set adminApiPublicUrl to expose it
+# To expose the admin API: corporation mode, with adminApiPublicUrl, adminApiCorporationAllowedAccounts
+# and ingress.private.host. The agent does not start in corporation mode without an allowed account.
+adminApiAuthMode: internal
 
 database:
   enabled: true

@@ -31,6 +31,7 @@ docker run -d --name verana-graph --env-file .env -p 3100:3100 veranalabs/verana
 The service runs its database migrations when it starts. With Helm, create the database password secret, then install the chart:
 
 ```bash
+kubectl create namespace verana
 kubectl -n verana create secret generic graph-db --from-literal=password="$(openssl rand -base64 24)"
 helm upgrade --install graph oci://registry-1.docker.io/veranalabs/verana-graph-chart \
   --version v1.0.0 --namespace verana -f values-graph.yaml

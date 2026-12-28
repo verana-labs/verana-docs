@@ -25,6 +25,7 @@ Child agents that resolve as trusted through their parent, each with its own DID
 ## Prerequisites
 
 - The organisation agent trusted, as in the [quickstart](./00-quickstart.mdx), with an active Issuer accreditation on the Service schema.
+- To validate through the agent, that accreditation names the agent's account for two messages: the session message and the validation message. With the session message only, the flow waits in `AWAITING_VALIDATION_TX` until you sign the validation in the frontend.
 - A public origin per child.
 
 ## Steps

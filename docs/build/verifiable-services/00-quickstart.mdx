@@ -58,7 +58,7 @@ The flow ends in `COMPLETED`.
 
 ### 4. Issue the ECS Service credential to yourself
 
-The ECS Service schema is open to issuers: your corporation self-creates the issuer accreditation for your agent's DID, with the agent's account as VS operator. In the frontend, **join** the **Issuers** folder of the schema's participant tree and set the VS operator under **Advanced: VS operator delegation**; the command line works too, see [Let the agent pay with corporation funds](./81-pay-with-corporation-funds.mdx#how-it-is-declared). As soon as the accreditation is active, the agent issues the Service credential to itself from the service claims in your `.env`, anchors its digest on the registry, and publishes it. No validator is involved.
+The ECS Service schema is open to issuers: your corporation self-creates the issuer accreditation for your agent's DID, with the agent's account as VS operator. In the frontend, **join** the **Issuers** folder of the schema's participant tree and under **Advanced: VS operator delegation** name the agent's account with the session message; the command line works too, see [Let the agent pay with corporation funds](./81-pay-with-corporation-funds.mdx#how-it-is-declared). As soon as the accreditation is active, the agent issues the Service credential to itself from the service claims in your `.env`, anchors its digest on the registry, and publishes it. No validator is involved.
 
 ### 5. Check that you are trusted
 
@@ -76,7 +76,7 @@ The script prints `trusted: true`, two ECS credentials (Organization and Service
 |---|---|---|
 | Readiness stays `503` | The agent has not caught up with the indexer, or cannot reach it | Check `VERANA_INDEXER_BASE_URL` and the container logs |
 | The agent exits at start: `Persisted public DID '...' was created for location '...' ... Refusing to start` | `PUBLIC_API_BASE_URL` changed after first start | The DID is bound to the first value; restore it, or start over with fresh volumes |
-| The flow stays in `AWAITING_OP` | The accreditation was not started for this DID | Check the participant entry in the frontend |
+| `/v2/vt/flows` stays empty | The accreditation was not started for this DID, or the agent has not seen it yet | Check the DID of the participant entry in the frontend |
 | The flow stays in `OR_SENT` | The validator's agent is not answering | Pick another validator, or wait |
 | The log says `cannot compute the digest of ECS_CLAIMS_..._URI` | The agent cannot fetch a logo, terms or privacy URI | Serve the resource at a stable public URL, then restart the agent |
 

@@ -42,7 +42,7 @@ Beyond the verdict, resolution yields the claims of the identity credentials, th
 Resolution is deterministic and anyone can run it from public data. In practice three places do:
 
 - **The indexer** resolves every DID it finds and keeps the verdicts current, re-evaluating when a transaction touches the DID or when the service asks it to. Wallets, the frontend and the graph read its answers.
-- **The VS Agent** resolves peers before accepting connections and credentials, caching positive answers briefly and never negative ones.
+- **The VS Agent** resolves peers in its onboarding, issuance and verification flows, caching positive answers briefly and never negative ones. It accepts other DIDComm connections without this check, so your backend checks them.
 - **A wallet** resolves through an indexer, public or self-hosted, and shows the result.
 
 The registry itself never resolves anything. It stores the facts resolution relies on.

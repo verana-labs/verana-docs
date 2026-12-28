@@ -62,7 +62,7 @@ Journeys write their results to `testharness/journey_results/`. Later journeys r
 | 501 | Digest |
 | 601 to 605 | Exchange rate |
 
-`run_all.sh` runs journeys 1 to 312. Run 313 and later one by one. Journeys 601 to 605 do not pass on this local node: the setup script already creates the exchange rate that 601 tries to create, and 602 to 605 need the results of 601. The list of journeys is in [`testharness/cmd/main.go`](https://github.com/verana-labs/verana-node/blob/v0.10.8/testharness/cmd/main.go).
+`run_all.sh` runs journeys 1 to 312. Then run 501, 313 and 314 one by one, in that order: 313 and 314 spend the coins that 501 needs for its fees. Journey 401 does not pass on `v0.10.8`, because it still queries the trust deposit by address. Journeys 601 to 605 do not pass on this local node: the setup script already creates the exchange rate that 601 tries to create, and 602 to 605 need the results of 601. The list of journeys is in [`testharness/cmd/main.go`](https://github.com/verana-labs/verana-node/blob/v0.10.8/testharness/cmd/main.go).
 
 ## Troubleshooting
 

@@ -11,7 +11,7 @@ The public listener (`PUBLIC_API_PORT`, reached at `PUBLIC_API_BASE_URL`) is wha
 
 | Entry type | Who creates it | Rule |
 |---|---|---|
-| `DIDCommMessaging` | the agent | Mandatory. One DIDComm v1 and one DIDComm v2 entry per endpoint, so a peer of either envelope reaches the agent. |
+| `did-communication`, `DIDCommMessaging` | the agent | Mandatory. Per endpoint, one entry of the first type for DIDComm v1 and one of the second for DIDComm v2, so a peer of either envelope reaches the agent. |
 | `LinkedVerifiablePresentation` | the agent | One per published credential (fragments `#vpr-schemas-<qualifier>-vtc-vp`) and, for an ecosystem anchor, one per VTJSC (`#vpr-schemas-<qualifier>-vtjsc-vp`). ECS credentials use the reserved qualifiers `service`, `org`, `persona`. |
 | `VsAgentAdminAPI` | the agent, when `ADMIN_API_PUBLIC_URL` is set | A single `https://` origin equal to that variable. Consumers locate it by type, not by fragment. |
 | `AnonCredsRegistry` (`#anoncreds`) | the agent, `did:web` only | `serviceEndpoint` is `{PUBLIC_API_BASE_URL}/anoncreds/v1`. |
@@ -80,7 +80,7 @@ Wallets follow the URLs the Admin API and the metadata return; nobody constructs
 
 ## Invitations
 
-Methods that start a DIDComm exchange without a connection return an Out-of-Band invitation as `invitation`, and a `shortUrl` under `PUBLIC_API_BASE_URL`. The caller decides where a link lands and encodes the invitation as the `oob` query parameter. A `GET` on the short URL returns the invitation as `application/json` for as long as the exchange is not terminal; unknown short URLs answer `404`. Optional parameters: `useLegacyDid` (advertise the `did:web` form of a `did:webvh` agent) and `didcommVersion` (`v1` or `v2`, default `v2`).
+Methods that start a DIDComm exchange without a connection return an Out-of-Band invitation as `invitation`, and a `shortUrl` under `PUBLIC_API_BASE_URL`. The caller decides where a link lands and encodes the invitation as the `oob` query parameter. A `GET` on the short URL returns the invitation as `application/json` for as long as the exchange is not terminal; unknown short URLs answer `404`. The methods that create the invitation take two optional body fields: `useLegacyDid` (advertise the `did:web` form of a `did:webvh` agent) and `didcommVersion` (`v1` or `v2`, default `v2`).
 
 ## Health
 

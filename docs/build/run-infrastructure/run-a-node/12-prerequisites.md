@@ -26,8 +26,9 @@ This binary is for commands against a network or a local chain. To run a node th
 **Option A: download the release** that testnet and devnet run (`v0.10.8`).
 
 ```bash
-OS=linux      # or darwin
-ARCH=amd64    # or arm64
+# OS is linux or darwin, ARCH is amd64 or arm64
+OS=linux
+ARCH=amd64
 BASE=https://github.com/verana-labs/verana-node/releases/download/v0.10.8
 
 curl -fLO $BASE/veranad-$OS-$ARCH
