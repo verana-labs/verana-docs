@@ -10,7 +10,7 @@ verified_on: pending
 # Validate applicants
 
 :::info Draft
-This guide follows the draft [VS Agent v5 specification](https://github.com/verana-labs/verana-spec/pull/161). No v5 release exists yet.
+This guide follows the draft [VS Agent v5 specification](https://github.com/verana-labs/verana-spec/blob/main/v5/vs-agent/spec.md). No v5 release exists yet.
 :::
 
 As a validator, your service receives applications for accreditations below yours. See [validate applicants](../ecosystems/40-validate-applicants.md) for the registry rules.
@@ -64,7 +64,12 @@ GET $AGENT/v5/tasks?vsId=$VS_ID&kind=ONBOARDING_REVIEW
 Authorization: Bearer $TOKEN
 ```
 
-Answer with `request-information`, `validate` or `refuse`.
+Answer with `request-information`, `validate` or `refuse`. After `request-information`, the task opens again when the applicant answers. A request can carry a `url` for a step outside the channel. When the applicant completed that step, report it, and the task opens again:
+
+```http
+POST $AGENT/v5/flows/$FLOW_ID/information-step
+Authorization: Bearer $TOKEN
+```
 
 ```http
 POST $AGENT/v5/tasks/$TASK_ID/actions

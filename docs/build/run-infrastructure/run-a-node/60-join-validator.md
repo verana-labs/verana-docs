@@ -142,7 +142,7 @@ The council can also remove a validator, with `/verana.poa.v1.MsgRemoveValidator
 What happens next:
 
 - The bond goes back to the corporation after the unbonding time. It is not burned, although the help text of `veranad tx poa self-remove-validator` says so.
-- The network keeps the record of the removed validator while evidence against it can still be used. See `veranad query poa holds`. Until the record is deleted, you can be seated again only with the same consensus key.
+- The network keeps the record of the removed validator while evidence against it can still be used. See `veranad query poa holds`. Until the record is deleted, you can be seated again only with the same consensus key. A tombstoned key, one that signed two blocks at the same height, is refused. You then need a new key, which is accepted once the record is deleted.
 - The last bonded validator cannot be removed.
 - A council seat that has a validator leaves the council only together with it: the removal of the validator comes before the removal of the member, in the same proposal or earlier.
 

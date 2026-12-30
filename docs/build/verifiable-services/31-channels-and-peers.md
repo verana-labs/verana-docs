@@ -10,7 +10,7 @@ verified_on: pending
 # Trusted channels and peers
 
 :::info Draft
-This guide follows the draft [VS Agent v5 specification](https://github.com/verana-labs/verana-spec/pull/161). No v5 release exists yet.
+This guide follows the draft [VS Agent v5 specification](https://github.com/verana-labs/verana-spec/blob/main/v5/vs-agent/spec.md). No v5 release exists yet.
 :::
 
 A trusted channel is an encrypted connection between your service and a peer. Before your agent serves a peer, it verifies who the peer is. Think of a reception desk that checks a badge before it starts the conversation.

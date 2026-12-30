@@ -4,7 +4,7 @@ description: "Pay the operations of another corporation, within a budget you set
 sidebar_position: 13
 persona: ecosystem-builder
 surface: cli
-verified_on: local v5 chain 2026-12-28
+verified_on: local v5 chain 2026-12-30
 ---
 
 # Sponsor a corporation
@@ -75,6 +75,8 @@ The sponsor never receives trust units: those of the supplier's own operations b
 In [join an ecosystem](./35-join-an-ecosystem.md) the supplier starts an onboarding process with 105 VNA of escrow. The council pays it: `remaining_spend` goes from 500 VNA to 395 VNA. A refund returns the money to the council and does not raise `remaining_spend` again.
 
 ### 4. Revoke
+
+The next guides use this sponsorship. Run this step only when you want to end it. After it, `get-sponsorship` in [Verify](#verify) answers `not found`, and the supplier pays for itself.
 
 ```bash
 veranad tx de revoke-sponsorship "$SUPPLIER_ID" --corporation "$CORP" \

@@ -6,7 +6,7 @@ description: "Indexer v5 methods for corporation and council groups, proposals a
 # Group methods
 
 :::info Unreleased
-This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5) with its open update, [verana-spec #165](https://github.com/verana-labs/verana-spec/pull/165). No v5 indexer release and no public v5 network exist yet.
+This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5). No v5 indexer release and no public v5 network exist yet.
 :::
 
 Each corporation has a group, and the council is a group of corporations. These methods show only those groups, with their members, proposals and votes. They are read only: you submit, vote and execute with transactions.

@@ -6,7 +6,7 @@ description: "Indexer v5 methods for verifiable service entries, identifier hist
 # Verifiable service methods
 
 :::info Unreleased
-This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5) with its open update, [verana-spec #165](https://github.com/verana-labs/verana-spec/pull/165). No v5 indexer release and no public v5 network exist yet.
+This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5). No v5 indexer release and no public v5 network exist yet.
 :::
 
 A verifiable service entry registers one identifier (`vid`, today a DID) for one corporation. The owner never changes. The chain stores only the current and the reserved identifier. The indexer keeps every former one. See the [conventions](./index.md) for encodings, paging, historical reads and errors.
@@ -27,7 +27,7 @@ One entry by id, or by identifier.
 | `vid` | string | Identifier, compared exactly |
 | `trust_data`, `trust_sections`, `trust_service_types` | | [Trust results](./index.md#trust-results) |
 
-By id you get `verifiable_service`. By `vid` you get `verifiable_service` (the current holder, or `null`) and `former_holders` (entries that held the string and are still in their transition window). A reserved identifier matches nothing.
+By id you get `verifiable_service`. By `vid` you get `verifiable_service` (the current holder, or `null`) and `former_holders` (entries that held the string and are still in their transition window). Holding a string as `reserved_vid` adds no match: that entry is returned only as a former holder whose window is open.
 
 Errors: 400 when you give both or neither of `id` and `vid`, or `id` is `0`. 404 when nothing matches.
 
@@ -98,11 +98,11 @@ The module parameters in force.
 
 `GET /v5/verifiable-service/params`
 
-Result: `params` with `vs_creation_fee` (fiat minor units), `vid_rotation_max_transition` (duration), `vs_max_published_credentials` and `vs_max_document_size` (bytes).
+Result: `params` with `vs_creation_fee` (fiat minor units), `vid_rotation_max_transition` (duration), `vs_max_published_credentials` and `vs_max_document_size` (bytes). The last two are `null` while the node has no such parameter.
 
 ## Get Identifier History
 
-Every entry that held an identifier, or every identifier an entry held, with its windows.
+Every entry that held an identifier as its `vid`, or every identifier that was the `vid` of an entry, with its windows. Reserving an identifier does not count.
 
 `GET /v5/verifiable-service/identifier-history`
 
@@ -136,7 +136,7 @@ Would a message signed by the VS account of an entry pass the chain's checks, an
 | `credential_digest` | string | Issuance: the digest, base64 |
 | `anchored` | boolean | Presentation: the message carries a presentation digest. Default `false` |
 | `id` | uint64 | Validation: the applicant entry. Trigger: the entry to resolve again |
-| `digest` | string | Revoke: the digest, base64 |
+| `digest` | string | Revoke and Store: the digest, base64. Required for Revoke. For Store it tells whether the message creates an entry and pays the creation fee |
 | `accreditation_id` | uint64 | Revoke: the entry in whose context the VS account acts |
 | `gas_limit` | uint64 | Without it, the network fee is not checked |
 | `fee_granted` | boolean | The transaction names the corporation as fee granter. Default `false` |
@@ -148,14 +148,16 @@ Result:
 | `allowed` | `false` when `reasons` is not empty, `null` when something could not be checked, else `true` |
 | `reasons`, `unevaluated` | Failed checks, and checks that could not run |
 | `transaction_required` | Whether the exchange needs a transaction at all |
-| `fees` | `trust_fees` (the smallest `max_trust_fees` that passes), `pricing_asset_type`, `pricing_asset`, `debit` |
+| `fees` | Issuance and presentation: `trust_fees` (the smallest `max_trust_fees` that passes), `pricing_asset_type`, `pricing_asset`, `debit`. Store: `debit` only. `null` for the other messages, and when the beneficiaries cannot be determined |
 | `network_fee` | Required fee in `uvna`, when you give `gas_limit` |
 | `funding_account`, `fee_payer` | Who pays, with balance |
 | `budget`, `fee_allowance` | State of the VS account's limits |
 
 Reason codes: `WRONG_STATE`, `NGF_BLOCKED`, `EGF_REQUIRED`, `BARRED_IN_ECOSYSTEM`, `PARTICIPATION_BARRED`, `CORPORATION_BARRED`, `VALIDATOR_NOT_ACTIVE`, `COUNTERPARTY_BARRED`, `NO_ACCREDITATION`, `VS_ACCOUNT_NOT_AUTHORIZED`, `BUDGET_EXCEEDED`, `FEE_ALLOWANCE_EXHAUSTED`, `GAS_LIMIT_EXCEEDED`, `FEE_PAYER_INSUFFICIENT_FUNDS`, `INSUFFICIENT_FUNDS`, `NO_EXCHANGE_RATE`, `PRESENTATION_DIGEST_REQUIRED`, `REFERENCE_MISMATCH`, `DIGEST_NOT_FOUND`.
 
-The method does not check the message's own values, such as the form of the exchange id or date fields. It does not check the creation fee of a digest stored directly.
+For Store, `debit` is the creation fee of a digest stored directly, in `uvna`. It is `[]` when the fee is 0, or when the `digest` you give already has a live entry. It is `null` when you give no `digest` and the fee is above 0, or when no exchange rate applies. So `BUDGET_EXCEEDED`, `INSUFFICIENT_FUNDS` and `NO_EXCHANGE_RATE` can apply to Store too.
+
+The method does not check the message's own values, such as the form of the exchange id or date fields.
 
 Errors: 400 for a wrong, missing or extra parameter, or a reference to another entry than `vs_id`. 404 when `vs_id`, `schema_id` or a required `id` names no live entry.
 

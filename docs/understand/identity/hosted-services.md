@@ -7,7 +7,7 @@ sidebar_position: 11
 # Hosted services
 
 :::info Draft
-This page follows the draft [hosting provider v5 specification](https://github.com/verana-labs/verana-spec/pull/142). No v5 release exists yet.
+This page follows the draft [hosting provider v5 specification](https://github.com/verana-labs/verana-spec/blob/main/v5/hosting-provider/spec.md). No v5 release exists yet.
 :::
 
 You may not want to operate software and keys yourself. A hosting provider does that for you. It is itself a verifiable service, and it hosts services for its customers. A customer is a corporation.

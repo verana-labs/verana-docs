@@ -10,7 +10,7 @@ verified_on: pending
 # Flows and tasks
 
 :::info Draft
-This page follows the draft [VS Agent v5 specification](https://github.com/verana-labs/verana-spec/pull/161). No v5 release exists yet.
+This page follows the draft [VS Agent v5 specification](https://github.com/verana-labs/verana-spec/blob/main/v5/vs-agent/spec.md). No v5 release exists yet.
 :::
 
 A flow is one exchange of the Verifiable Trust Protocol as one party sees it. A task is what a flow waits for from a person.
@@ -39,6 +39,8 @@ A flow is one exchange of the Verifiable Trust Protocol as one party sees it. A 
 | Presentation, verifier | `pres.requested`, `pres.answer`, `pres.recording`, `pres.received` |
 
 Each step is `DONE`, `CURRENT`, `UPCOMING`, `SKIPPED` or `FAILED`.
+
+The review and information steps of a validator or issuer can repeat. The review task opens again at each answer of the peer. When the request carried a `url` and the peer completed that step outside the channel, report it with `POST {base}/v5/flows/{flowId}/information-step`.
 
 ## Task kinds
 

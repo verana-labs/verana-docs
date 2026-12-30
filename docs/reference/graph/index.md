@@ -6,7 +6,7 @@ description: "The draft v5 graph API: what the graph holds, walks, search, statu
 # Verana Graph API
 
 :::info Draft
-This page follows the draft [Verana Graph v5 specification](https://github.com/verana-labs/verana-spec/pull/154). No v5 graph release exists yet.
+This page follows the draft [Verana Graph v5 specification](https://github.com/verana-labs/verana-spec/pull/154), an open pull request. No v5 graph release exists yet.
 :::
 
 The indexer answers questions about one registry entry at a time. The graph answers the others. It searches the claims of published credentials and walks from a service to the services behind it. For example: find the services of Swiss organizations that hold an authorized repairer credential.
@@ -26,7 +26,7 @@ The graph is read-only and public. It follows one Verana Indexer and reads nothi
 
 The graph keeps services, corporations, ecosystems, credential schemas, accreditations, participations, credentials and service endpoints, with the edges between them. Trust is derived when a query is served, so when an issuer stops being a Verifiable Service, every service that depends on it shows it at once.
 
-It holds every credential a service publishes, passing or not, with the reason when it fails. The presence of a credential proves nothing about it. Services, corporations, ecosystems and schemas are never removed. Accreditations are never removed, including ended ones.
+It holds every credential a service publishes, passing or not, with the reason when it fails. A credential whose Linked VPs all have ended keys stays in the graph, but no answer returns it. The presence of a credential proves nothing about it. Services, corporations, ecosystems and schemas are never removed. Accreditations are never removed, including ended ones.
 
 ## Walks
 
@@ -38,11 +38,13 @@ It holds every credential a service publishes, passing or not, with the reason w
 | `A5` | Presented credentials | `service`, optional `ecsKind`, `schemaId`, `claims` | Each credential the service presents, with issuer, schema and ecosystem. Claims only with `claims: true` | Yes |
 | `A6` | Issued credentials | `service`, optional `ecsKind`, `schemaId` | Published credentials issued by the service | Yes |
 | `A8` | Trust chain | `service` | The credentials the service's trust relies on, then those of each issuer, as `links`, with `complete` | No |
-| `B1` | Issuer chain | `service`, `credentialId` | The credential, its issuer and the issuer's trust chain | No |
+| `B1` | Issuer chain | `service`, `digestSri` (a credential the service presents) | The credential, its issuer and the issuer's trust chain | No |
 | `G1` | Validator chain | `accreditationId` | The accreditations from the root of the tree to this one | No |
-| `F1` | Shortest path (optional) | `from`, `to`, each with `type` and `id` | The nodes and edges between them, or `null` | No |
+| `F1` | Shortest path (optional) | `from`, `to`, each with `type` and `id` (for a credential, `vsId` and `digestSri`) | The nodes and edges between them, or `null` | No |
 
 A graph may stop a trust chain after 32 links and set `complete` to `false`.
+
+Credential results carry `digestSri`, which identifies a credential. Two credentials can have the same `id`.
 
 ## Search
 

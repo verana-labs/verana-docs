@@ -61,4 +61,4 @@ See [verifiable user agents](../../understand/identity/verifiable-user-agents.md
 
 The application methods of v4 change too. Of the 64 methods of the v4 Administration API, 20 are kept, 11 are changed and 33 are removed. A kept method moves under `/v5/tenants/{tenantId}` and names a peer by `channelId`, not by `connectionId`. The method by method list is in the guide of the draft specification.
 
-Sources: the [VS Agent v5 draft](https://github.com/verana-labs/verana-spec/pull/161). Reference pages: [VS Agent](../../reference/vs-agent/index.md).
+Sources: the [VS Agent v5 draft](https://github.com/verana-labs/verana-spec/blob/main/v5/vs-agent/spec.md). Reference pages: [VS Agent](../../reference/vs-agent/index.md).

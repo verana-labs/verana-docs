@@ -6,7 +6,7 @@ description: "Indexer v5 methods for distribution parameters and epoch and valid
 # Distribution methods
 
 :::info Unreleased
-This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5) with its open update, [verana-spec #165](https://github.com/verana-labs/verana-spec/pull/165). No v5 indexer release and no public v5 network exist yet.
+This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5). No v5 indexer release and no public v5 network exist yet.
 :::
 
 At each epoch boundary the distribution pool pays the validators, the council and the foundation, and burns the rest. The chain has no query for this module, so the indexer is the only reader of its parameters and payouts.

@@ -73,7 +73,7 @@ The council can change it. A lower value applies to the entries created afterwar
 | `vua_reward_rate` | Default and highest rate of the reward for the user agent of the peer | 0 to 1 | 0.05 | 0.05 | Council |
 | `tu_decay_rate` | Decline of the trust unit value in each epoch | 0 to 0.01 | 0.001 | 0.001 | Council, from the next epoch boundary |
 | `network_gas_price` | Price of one unit of gas | Fiat minor units, above 0 | Set at genesis | 0.00000025 | Council, from the next epoch boundary |
-| `max_gas_per_msg_type` | Largest gas that a fee-granted transaction can declare, per message type | Gas | Set at genesis from measured gas use | One entry per VPR message type, and for five group messages: submit, vote, execute, withdraw and update members | Council |
+| `max_gas_per_msg_type` | Largest gas that a fee-granted transaction can declare, per message type | Gas | Set at genesis from measured gas use | One entry per VPR message type, and for six group messages: submit, vote, execute, withdraw, leave and update members | Council |
 | `main_fiat_currency` | Currency of fees, budgets and slash debts | ISO 4217 code | Set at genesis | `USD` | Immutable |
 | `tu_peg_value_genesis` | Value of one trust unit at genesis, so that one unit equals one unit of the currency | Fiat minor units | 100 for a currency with two decimals | 100 | Immutable |
 | `epoch_length` | Period of the trust unit update and of the payouts | Duration | 1 day | 1 day | Immutable |
@@ -122,10 +122,10 @@ The council can change it. A change applies to the allowances granted or adjuste
 | Parameter | Meaning | Unit | Spec value | Node default |
 | --- | --- | --- | --- | --- |
 | `vid_rotation_max_transition` | Longest and default transition window of an identifier rotation, and of the move of an ecosystem to another service entry | Duration, whole seconds | 180 days | 180 days |
-| `vs_max_published_credentials` | Largest number of further credentials that trust resolution reads in a DID Document | Number | 16 | Not in the node |
-| `vs_max_document_size` | Largest response body that trust resolution accepts | Bytes | 1,048,576 | Not in the node |
+| `vs_max_published_credentials` | Largest number of further credentials that trust resolution reads in a DID Document | Number | 16 | 16 |
+| `vs_max_document_size` | Largest response body that trust resolution accepts | Bytes | 1,048,576 | 1,048,576 |
 
-The council can change them. A resolver applies the last two, and the registry enforces nothing with them. The v5 node does not have these two parameters yet.
+The council can change them. A resolver applies the last two, and the registry enforces nothing with them. `vs_max_document_size` must be above 0.
 
 ## Governance framework (`gf`)
 

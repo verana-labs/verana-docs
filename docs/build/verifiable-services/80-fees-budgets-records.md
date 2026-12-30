@@ -10,7 +10,7 @@ verified_on: pending
 # Fees, budgets and records
 
 :::info Draft
-This guide follows the draft [VS Agent v5 specification](https://github.com/verana-labs/verana-spec/pull/161). No v5 release exists yet.
+This guide follows the draft [VS Agent v5 specification](https://github.com/verana-labs/verana-spec/blob/main/v5/vs-agent/spec.md). No v5 release exists yet.
 :::
 
 Your VS account signs, and your corporation pays the trust fees and deposits. The VS account pays its own network fees unless your corporation contributes to them. You cap what it may spend, like a company card with a limit.

@@ -10,7 +10,7 @@ verified_on: pending
 # Requirements
 
 :::info Draft
-This guide follows the draft [VS Agent v5 specification](https://github.com/verana-labs/verana-spec/pull/161). No v5 release exists yet.
+This guide follows the draft [VS Agent v5 specification](https://github.com/verana-labs/verana-spec/blob/main/v5/vs-agent/spec.md). No v5 release exists yet.
 :::
 
 ## Goal
@@ -47,8 +47,8 @@ No public v5 network exists yet. Take these values from the operator of the netw
 
 The agent creates every key it uses. It never takes a private key or a mnemonic from you. Decide how it protects them:
 
-- a key vault (`KEY_VAULT_URL`), or
-- a key encryption key that you supply (`KEY_ENCRYPTION_KEY`).
+- With multi tenant, a key vault (`KEY_VAULT_URL`). It is required.
+- With single tenant, a key vault, or a key encryption key that you supply (`KEY_ENCRYPTION_KEY`).
 
 ### 5. Prepare the funds
 

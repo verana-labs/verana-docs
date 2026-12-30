@@ -3,7 +3,7 @@ title: Council proposals and upgrades
 description: "Submit, vote and execute a council proposal with veranad, and upgrade your node."
 persona: operator
 surface: cli
-verified_on: local v5 chain 2026-12-28
+verified_on: local v5 chain 2026-12-30
 ---
 
 # Council proposals and upgrades
@@ -66,7 +66,7 @@ export MEMBER=$(veranad keys show $KEY -a --keyring-backend test)
 SEATS=$(veranad query poa council --node $NODE -o json | jq -c .members)
 
 export SEAT=$(veranad query group groups-by-member $MEMBER --node $NODE -o json \
-  | jq -r --argjson s "$SEATS" '.groups[] | .admin as $a | select($s | index($a)) | $a')
+  | jq -r --argjson s "$SEATS" '.groups[]? | .admin as $a | select($s | index($a)) | $a')
 echo $SEAT
 ```
 
@@ -218,7 +218,7 @@ To cancel before that height, the council executes `/cosmos.upgrade.v1beta1.MsgC
 
 ### Install the binary
 
-Every node operator does this, validators and full nodes alike, before the height:
+Every node operator does this, validators and full nodes alike, before the height. The node must already [run under cosmovisor](../run-a-node/50-join-a-network.md#4-run-it-under-cosmovisor): `add-upgrade` fails before `cosmovisor init`.
 
 ```bash
 veranad query upgrade plan --node $NODE
@@ -228,7 +228,7 @@ export DAEMON_HOME=$HOME/.verana
 cosmovisor add-upgrade <upgrade-name> <path-to-new-binary>
 ```
 
-At the height, the node stops and [cosmovisor](../run-a-node/50-join-a-network.md) starts the new binary. A node that is still catching up needs a [switch by hand](../run-a-node/50-join-a-network.md#5-pass-an-old-upgrade-while-catching-up).
+At the height, the node stops and cosmovisor starts the new binary. A node that is still catching up needs a [switch by hand](../run-a-node/50-join-a-network.md#5-pass-an-old-upgrade-while-catching-up).
 
 v5 is a fresh chain. No upgrade leads from v4 to v5.
 
@@ -236,11 +236,11 @@ v5 is a fresh chain. No upgrade leads from v4 to v5.
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| `must be executed through a proposal of ...` | A seat tried to vote or propose with a plain transaction | Wrap the action in a proposal of the corporation |
+| `key with address ... not found`, or `must be executed through a proposal of ...` | You tried to vote or propose for the seat with a plain transaction | Wrap the action in a proposal of the corporation, as in steps 3 and 4 |
 | `$SEAT` is empty | Your key is in no council corporation | Use a member key of a seat |
-| The vote is refused because the voting period ended | The votes came too late | Submit a new proposal |
+| The vote transaction has `code: 0`, but its execution logs say `proposal not open for voting` | The votes came too late | Submit a new proposal |
 | The executor result is a failure | A message failed, or you executed too early | Read the logs of the execution transaction. If they say that you must wait, execute again later. Otherwise fix the message and submit a new proposal |
-| The node stops with `UPGRADE "..." NEEDED` | No binary under that upgrade name | Add it with `cosmovisor add-upgrade`, then start the node |
+| The node stops with `UPGRADE "..." NEEDED` | No binary under that upgrade name | Add it with `cosmovisor add-upgrade`, then [switch by hand](../run-a-node/50-join-a-network.md#5-pass-an-old-upgrade-while-catching-up): a new start does not switch the binary |
 
 Do not use `--unsafe-skip-upgrades` to get past a halt. It skips the upgrade, so your node no longer matches the network.
 

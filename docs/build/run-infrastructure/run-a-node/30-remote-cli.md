@@ -3,7 +3,7 @@ title: Use the remote CLI
 description: "Query a Verana v5 node and send transactions with veranad, without running a node."
 persona: operator
 surface: cli
-verified_on: local v5 chain 2026-12-28
+verified_on: local v5 chain 2026-12-30
 ---
 
 # Use the remote CLI

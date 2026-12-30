@@ -10,7 +10,7 @@ verified_on: pending
 # Become a hosting provider
 
 :::info Draft
-This page follows the draft [hosting provider v5 specification](https://github.com/verana-labs/verana-spec/pull/142). No hosting provider software exists yet.
+This page follows the draft [hosting provider v5 specification](https://github.com/verana-labs/verana-spec/blob/main/v5/hosting-provider/spec.md). No hosting provider software exists yet.
 :::
 
 ## Goal

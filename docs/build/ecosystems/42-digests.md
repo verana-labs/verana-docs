@@ -4,7 +4,7 @@ description: "Anchor the digest of a document or a credential, check it, and rev
 sidebar_position: 42
 persona: ecosystem-builder
 surface: cli
-verified_on: local v5 chain 2026-12-28
+verified_on: local v5 chain 2026-12-30
 ---
 
 # Store and revoke digests

@@ -4,7 +4,7 @@ description: "Publish new versions of your corporation's framework, activate the
 sidebar_position: 12
 persona: ecosystem-builder
 surface: cli
-verified_on: local v5 chain 2026-12-28
+verified_on: local v5 chain 2026-12-30
 ---
 
 # Governance frameworks and acceptances

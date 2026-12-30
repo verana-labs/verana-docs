@@ -3,7 +3,7 @@ title: Run an isolated local node
 description: "Run your own Verana v5 chain with a council of three corporations on your computer."
 persona: operator
 surface: cli
-verified_on: pending
+verified_on: local v5 chain 2026-12-30
 ---
 
 # Run an isolated local node
@@ -82,7 +82,13 @@ With the first node still running, in the `verana-node` folder:
 
 The script deletes `~/.verana2` and creates a second node in it. It creates a corporation for that node, funds it, and passes a council proposal that admits the corporation and seats its validator. Then it starts the node in the background. Its RPC is `http://localhost:26757` and its log is `/tmp/verana-validator2.log`.
 
-Both validators have the same voting power, so the chain stops if one of them stops. To stop the second node for good, first [remove its validator](./60-join-validator.md#stop-validating). Its key is `validator2`: add `--home ~/.verana2 --keyring-backend test`. Its process id is in `/tmp/verana-validator2.pid`.
+Both validators have the same voting power, so the chain stops if one of them stops. To stop the second node for good, first [remove its validator](./60-join-validator.md#stop-validating):
+
+- Its key is `validator2`: add `--home ~/.verana2 --keyring-backend test` to each command.
+- Set `CORP` to the address in the line `Corporation verana1... operates ...` that the script printed.
+- Set `NODE=http://localhost:26657` and `CHAIN_ID=vna-testnet-1`.
+
+Then stop the process. Its id is in `/tmp/verana-validator2.pid`.
 
 ## Verify
 

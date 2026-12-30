@@ -10,7 +10,7 @@ verified_on: pending
 # Configure the agent
 
 :::info Draft
-This guide follows the draft [VS Agent v5 specification](https://github.com/verana-labs/verana-spec/pull/161). No v5 release exists yet.
+This guide follows the draft [VS Agent v5 specification](https://github.com/verana-labs/verana-spec/blob/main/v5/vs-agent/spec.md). No v5 release exists yet.
 :::
 
 ## Goal
@@ -44,7 +44,7 @@ CORPORATION_ID=42
 KEY_ENCRYPTION_KEY=...
 ```
 
-A multi tenant installation replaces `PUBLIC_URL` and `CORPORATION_ID` with:
+A multi tenant installation needs a key vault and takes no `KEY_ENCRYPTION_KEY`. It replaces `PUBLIC_URL`, `CORPORATION_ID` and `KEY_ENCRYPTION_KEY` with:
 
 ```bash
 TENANCY=multi
@@ -52,6 +52,7 @@ TENANT_DOMAIN=agents.example.com
 TENANT_LIMIT=100
 # internal listener
 TENANCY_LISTEN=...
+KEY_VAULT_URL=...
 ```
 
 The draft does not fix how to write the list values of `VPR_INDEXER_URLS` and `VPR_ECS_WHITELIST`. Follow the documentation of the release you run.
@@ -73,6 +74,7 @@ Everything that belongs to one service is set through the administration interfa
 | Declared service entries | `entries` | [Service endpoints](./32-endpoints.md) |
 | Notifications | `notifications` | [Events and webhook](./100-events.md) |
 | Application keys | `application-keys` | [Sign-in and keys](./101-admin-access.md) |
+| Application access | `application-access` | [Deploy](./11-deploy.md) |
 | OpenID4VC | `openid4vc` | [OpenID4VC](./61-issue-openid4vc-anoncreds.md) |
 
 A `PUT` replaces the whole object. A member that you omit takes its default. Only a member of the group, or a delegate that may register verifiable services, can write settings.

@@ -4,7 +4,7 @@ description: "Create the ecosystem with its identifier service and governance fr
 sidebar_position: 20
 persona: ecosystem-builder
 surface: cli
-verified_on: local v5 chain 2026-12-28
+verified_on: local v5 chain 2026-12-30
 ---
 
 # Create an ecosystem

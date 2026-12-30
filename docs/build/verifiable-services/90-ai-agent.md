@@ -10,7 +10,7 @@ verified_on: pending
 # Run an AI agent as a verifiable service
 
 :::info Draft
-This guide follows the draft [VS Agent v5 specification](https://github.com/verana-labs/verana-spec/pull/161). No v5 release exists yet.
+This guide follows the draft [VS Agent v5 specification](https://github.com/verana-labs/verana-spec/blob/main/v5/vs-agent/spec.md). No v5 release exists yet.
 :::
 
 An AI agent that talks to people or systems can run as a verifiable service. Its users can check who runs it before they share anything. See [verifiable AI agents](../../understand/identity/verifiable-ai-agents.md).

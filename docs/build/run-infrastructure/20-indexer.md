@@ -40,7 +40,6 @@ The indexer is configured by environment variables. `.env.example` lists them al
 | `NODE_REST_URL` | REST of the node, for fields read from the node | none; those fields are left out |
 | `PREVIOUS_CHAIN_RPC` | RPC of the chain before an exported genesis | none |
 | `GENESIS_FILE` | Genesis file read instead of the node's genesis | none |
-| `VPR_ID` | `vpr_id` when the genesis carries none | chain id of the first segment |
 | `ECS_WHITELIST` | The ecosystems trusted for essential credentials (see below) | empty |
 | `BLOCK_INTERVAL_MS` | Expected block interval, announced to clients | `6000` |
 | `PORT` | HTTP and WebSocket port | `3001` |
@@ -90,7 +89,6 @@ The first start runs the database migrations and applies the chain from genesis.
 ```bash
 curl -s http://localhost:3001/v5/indexer/status
 curl -s http://localhost:3001/v5/indexer/block-height
-curl -s http://localhost:3001/v5/indexer/version
 ```
 
 The block height follows the chain.

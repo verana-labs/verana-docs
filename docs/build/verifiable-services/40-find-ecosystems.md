@@ -10,7 +10,7 @@ verified_on: pending
 # Find an ecosystem to join
 
 :::info Draft
-This guide follows the draft [VS Agent v5 specification](https://github.com/verana-labs/verana-spec/pull/161). No v5 release exists yet.
+This guide follows the draft [VS Agent v5 specification](https://github.com/verana-labs/verana-spec/blob/main/v5/vs-agent/spec.md). No v5 release exists yet.
 :::
 
 An ecosystem owns credential schemas and decides who may issue and verify them. To act under a schema, your service needs the right accreditation, or the schema must be open.

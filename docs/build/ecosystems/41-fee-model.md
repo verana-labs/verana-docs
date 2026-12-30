@@ -4,7 +4,7 @@ description: "Where the money goes in onboarding and in each issuance and presen
 sidebar_position: 41
 persona: ecosystem-builder
 surface: cli
-verified_on: local v5 chain 2026-12-28
+verified_on: local v5 chain 2026-12-30
 ---
 
 # Design the fee model
@@ -39,6 +39,8 @@ The percentages are network parameters: `veranad query td params`.
 | Chamber (grantor) | 0.95 VNA | 0.05 VNA |
 | Supplier (payer) | pays 3.15 VNA | 0.15 VNA |
 
+With the sponsorship of [guide 13](./13-sponsor-a-corporation.md), which covers issuances and presentations, the trade council pays these amounts for the supplier. The trust units are still the supplier's.
+
 With a user agent holder, the payer also pays 0.15 VNA: 3.30 VNA in total. That applies only when you name the user agent with `--vua-issuer-accreditation-id` as you record the issuance.
 
 **Presentation.** The specification example adds an issuer verification fee of 5 VNA and a verifier grantor of 0.5 VNA: fees are 3 + 0.5 + 1.5 + 5 = 10 VNA. The verifier pays 11 VNA with a user agent holder.
@@ -49,14 +51,14 @@ With a user agent holder, the payer also pays 0.15 VNA: 3.30 VNA in total. That 
 
 ```bash
 veranad query ac beneficiaries 1 --issuer-accreditation-id "$ENTRY" "${Q[@]}"
-# a presentation
+# a presentation: run it after step 3, which creates the verifier entry
 veranad query ac beneficiaries 1 --verification --issuer-accreditation-id "$ENTRY" \
   --verifier-accreditation-id <verifier-entry> "${Q[@]}"
 ```
 
 ### 2. Record the issuance
 
-The issuer's VS account records it. A delegate or the corporation itself cannot. The exchange id is a UUID that the holder chose. The arguments are the corporation, the exchange id and the schema id. The issuer needs an active `ISSUER` entry: a [slash](./45-sanctions.md) deletes it, and the issuer then onboards again and sets `ENTRY` to the new id.
+The issuer's VS account records it. A delegate or the corporation itself cannot. The exchange id is a UUID that the holder chose, written in lower case (on macOS, `uuidgen | tr A-F a-f`). The arguments are the corporation, the exchange id and the schema id. The issuer needs an active `ISSUER` entry: a [slash](./45-sanctions.md) deletes it, and the issuer then onboards again and sets `ENTRY` to the new id.
 
 ```bash
 CREDENTIAL_DIGEST=$(openssl dgst -sha384 -binary credential.jcs | openssl base64 -A)

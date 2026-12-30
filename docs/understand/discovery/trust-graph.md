@@ -7,7 +7,7 @@ sidebar_position: 2
 # Trust graph
 
 :::info Draft
-This page follows the draft [Verana Graph v5 specification](https://github.com/verana-labs/verana-spec/pull/154). No v5 release exists yet.
+This page follows the draft [Verana Graph v5 specification](https://github.com/verana-labs/verana-spec/pull/154), an open pull request. No v5 release exists yet.
 :::
 
 Sometimes you do not know the identifier you are looking for. You want "a verified travel agency in France that accepts my loyalty card". The trust graph answers that kind of question. It follows one indexer and links what it holds into a graph.

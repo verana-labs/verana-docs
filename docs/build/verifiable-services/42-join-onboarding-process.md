@@ -10,7 +10,7 @@ verified_on: pending
 # Join through an onboarding process, renew and leave
 
 :::info Draft
-This guide follows the draft [VS Agent v5 specification](https://github.com/verana-labs/verana-spec/pull/161). No v5 release exists yet.
+This guide follows the draft [VS Agent v5 specification](https://github.com/verana-labs/verana-spec/blob/main/v5/vs-agent/spec.md). No v5 release exists yet.
 :::
 
 An onboarding process is an application with a validator. You start it on the registry. The agent carries the conversation with the validator and tells you when a person must act.

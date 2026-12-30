@@ -7,7 +7,7 @@ sidebar_position: 10
 # VS Agent
 
 :::info Draft
-This page follows the draft [VS Agent v5 specification](https://github.com/verana-labs/verana-spec/pull/161). No v5 release exists yet.
+This page follows the draft [VS Agent v5 specification](https://github.com/verana-labs/verana-spec/blob/main/v5/vs-agent/spec.md). No v5 release exists yet.
 :::
 
 VS Agent is software that runs a [verifiable service](./verifiable-services.md). It does the identity work, so that your application can focus on your business.

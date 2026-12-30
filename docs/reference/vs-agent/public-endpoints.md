@@ -10,7 +10,7 @@ verified_on: pending
 # Public endpoints
 
 :::info Draft
-This page follows the draft [VS Agent v5 specification](https://github.com/verana-labs/verana-spec/pull/161). No v5 release exists yet.
+This page follows the draft [VS Agent v5 specification](https://github.com/verana-labs/verana-spec/blob/main/v5/vs-agent/spec.md). No v5 release exists yet.
 :::
 
 Every tenant is served on a host of its own. The agent finds the tenant from the request host and answers `404` for a host it does not serve, and for undefined paths and features that are off.
@@ -31,6 +31,7 @@ Every tenant is served on a host of its own. The agent finds the tenant from the
 | URL of an `EcosystemOnboardingService` entry | Onboarding offer (`Cache-Control: max-age=60`) |
 | `DIDCommMessaging` endpoint | `https` `POST` or `wss` messages |
 | `{base}/v5/descriptor` | Descriptor of the address (`max-age=60`, any origin) |
+| `/application/v5/tenants/{tenantId}/…` | Application interface, only while `public` is `true` in `application-access`. Needs an application key |
 
 The installation object lists the open paths (`openPaths`) that must stay reachable if other software shuts a tenant.
 
@@ -52,3 +53,5 @@ The installation object lists the open paths (`openPaths`) that must stay reacha
 Fragments of essential credentials: `#vpr-schemas-service-vtc-vp`, `#vpr-schemas-org-vtc-vp`, `#vpr-schemas-persona-vtc-vp`.
 
 A tenant that is rotated serves former identifiers until the end of their transition window.
+
+A `prepared` tenant serves only its DID Document and DID log. While a service entry of its corporation reserves its identifier, that document carries the credentials of the service as Linked VPs. See [move to another installation](../../build/verifiable-services/105-rotate-identifier.md#move).

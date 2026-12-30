@@ -100,6 +100,12 @@ const sidebar: SidebarsConfig = {
         },
         {
           type: "doc",
+          id: "reference/vs-agent-api/complete-information-step",
+          label: "completeInformationStep",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
           id: "reference/vs-agent-api/list-tasks",
           label: "listTasks",
           className: "api-method get",
@@ -334,6 +340,18 @@ const sidebar: SidebarsConfig = {
         },
         {
           type: "doc",
+          id: "reference/vs-agent-api/get-application-access",
+          label: "getApplicationAccess",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "reference/vs-agent-api/set-application-access",
+          label: "setApplicationAccess",
+          className: "api-method put",
+        },
+        {
+          type: "doc",
           id: "reference/vs-agent-api/get-import",
           label: "getImport",
           className: "api-method get",
@@ -373,6 +391,12 @@ const sidebar: SidebarsConfig = {
           id: "reference/vs-agent-api/prepare-next-vs-account",
           label: "prepareNextVsAccount",
           className: "api-method post",
+        },
+        {
+          type: "doc",
+          id: "reference/vs-agent-api/discard-next-vs-account",
+          label: "discardNextVsAccount",
+          className: "api-method delete",
         },
         {
           type: "doc",

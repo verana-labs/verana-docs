@@ -123,7 +123,7 @@ An `expire_*_skipped` event means that the sweep could not delete the entry. The
 | Type | Emitted when | Attributes |
 | --- | --- | --- |
 | `close_epoch` | The first block after an epoch pays out the pool | `epoch`, `epoch_blocks`, `skipped`, `council_payout`, `council_payout_error`, `foundation_payout`, `foundation_payout_error`, `burned`, `burn_error` |
-| `pay_validator` | A validator is paid for an epoch | `validator`, `epoch`, `signed_blocks`, `member_blocks`, `seat_delay_blocks`, `validator_payout`, `payout_error` |
+| `pay_validator` | A validator is paid for an epoch | `validator`, `epoch`, `signed_blocks`, `member_blocks`, `validator_payout`, `payout_error` |
 | `update_module_parameters` | The council changes parameters of this module | `msg` |
 
 A skipped `close_epoch` carries only `epoch`, `epoch_blocks` and `skipped`.
@@ -199,4 +199,4 @@ The first update of an epoch moves `anchor_rate` and `anchor_epoch`.
 
 `last_time` is carried only when it is set.
 
-A removed validator can be seated again at once with its own consensus key. A new key is accepted only after its record is deleted, that is, after its unbonding completes and its hold is released.
+A removed validator can be seated again at once with its own consensus key, unless that key is tombstoned for signing two blocks at the same height. A validator jailed for downtime must also wait for its jail to end. A new key is accepted only after its record is deleted, that is, after its unbonding completes and its hold is released. A validator with a tombstoned key can only come back that way, with a new key.

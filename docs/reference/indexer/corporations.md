@@ -6,7 +6,7 @@ description: "Indexer v5 methods to get and list corporations and read their his
 # Corporation methods
 
 :::info Unreleased
-This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5) with its open update, [verana-spec #165](https://github.com/verana-labs/verana-spec/pull/165). No v5 indexer release and no public v5 network exist yet.
+This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5). No v5 indexer release and no public v5 network exist yet.
 :::
 
 A corporation acts through the policy account of its group. The chain has no list of corporations and no lookup by that account. The indexer offers both. Corporations are never deleted.

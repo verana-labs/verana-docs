@@ -4,7 +4,7 @@ description: "Create a schema with its declaration, follow the JSON Schema rules
 sidebar_position: 30
 persona: ecosystem-builder
 surface: cli
-verified_on: local v5 chain 2026-12-28
+verified_on: local v5 chain 2026-12-30
 ---
 
 # Define a credential schema
@@ -139,7 +139,7 @@ veranad query cs render-json-schema 1 "${Q[@]}"
 }
 ```
 
-The stored schema has sorted keys and the VPR `$id`. A validity period of 0 is left out of the answer.
+The stored schema has sorted keys and the VPR `$id`. An accreditation validity period of 0 is left out of the answer; a presentation validity period of 0 reads `0s`.
 
 ## Troubleshooting
 

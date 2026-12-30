@@ -120,6 +120,30 @@ const sidebar: SidebarsConfig = {
         },
         {
           type: "doc",
+          id: "reference/hosting-provider-api/prepare-next-identifier",
+          label: "Prepare a next identifier for a service",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
+          id: "reference/hosting-provider-api/discard-next-identifier",
+          label: "Discard the next identifier of a service",
+          className: "api-method delete",
+        },
+        {
+          type: "doc",
+          id: "reference/hosting-provider-api/create-archive",
+          label: "Ask for an archive of the data of a service",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
+          id: "reference/hosting-provider-api/import-archive",
+          label: "Give a service the archive of another host to read",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
           id: "reference/hosting-provider-api/list-events",
           label: "Read the events",
           className: "api-method get",

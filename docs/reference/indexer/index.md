@@ -6,7 +6,7 @@ description: "The v5 indexer API: base path, versioning, encodings, pagination, 
 # Indexer API
 
 :::info Unreleased
-These pages follow the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5) with its open update, [verana-spec #165](https://github.com/verana-labs/verana-spec/pull/165). No v5 indexer release and no public v5 network exist yet.
+These pages follow the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5). No v5 indexer release and no public v5 network exist yet.
 :::
 
 The node keeps current state only. It deletes entries that end, and it does not store exchange records, epoch closings or identifier rotations. The indexer follows every block from genesis and serves that view over REST and WebSocket. In v5, every list of registry data comes from the indexer. Every method is public: none asks for authentication.

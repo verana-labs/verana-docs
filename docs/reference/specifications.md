@@ -16,13 +16,14 @@ The v5 documents are drafts of the next version. No public v5 network exists yet
 | Verifiable Trust v5 | Verifiable services and user agents, credentials, essential credential schemas, trust resolution | published draft | [verifiable-trust-spec](https://verana-labs.github.io/verifiable-trust-spec/) |
 | DIDComm v2 binding | How the Verifiable Trust protocol runs over DIDComm | published draft | [didcomm-v2](https://verana-labs.github.io/verifiable-trust-spec/bindings/v5/didcomm-v2/) |
 | Verifiable Public Registry v5 | The registry data model, methods and queries | published draft | [verifiable-trust-vpr-spec](https://verana-labs.github.io/verifiable-trust-vpr-spec/) |
-| Indexer v5 | Indexing, trust evaluation, queries, streams, TRQP | published draft, with an open update in [#165](https://github.com/verana-labs/verana-spec/pull/165) | [verana-spec, v5/verana-indexer](https://github.com/verana-labs/verana-spec/blob/main/v5/verana-indexer/spec.md) |
-| Frontend v5 | The web application | open pull request | [verana-spec #142](https://github.com/verana-labs/verana-spec/pull/142) |
-| Verifiable Service Hosting Provider v5 | Hosting services for customers | open pull request | [verana-spec #142](https://github.com/verana-labs/verana-spec/pull/142) |
-| VS Agent v5 | Software that runs a verifiable service | open pull request | [verana-spec #161](https://github.com/verana-labs/verana-spec/pull/161) |
+| Indexer v5 | Indexing, trust evaluation, queries, streams, TRQP | published draft | [verana-spec, v5/verana-indexer](https://github.com/verana-labs/verana-spec/blob/main/v5/verana-indexer/spec.md) |
+| Frontend v5 | The web application | published draft | [verana-spec, v5/verana-frontend](https://github.com/verana-labs/verana-spec/blob/main/v5/verana-frontend/spec.md) |
+| Verifiable Service Hosting Provider v5 | Hosting services for customers | published draft | [verana-spec, v5/hosting-provider](https://github.com/verana-labs/verana-spec/blob/main/v5/hosting-provider/spec.md) |
+| VS Agent v5 | Software that runs a verifiable service | published draft | [verana-spec, v5/vs-agent](https://github.com/verana-labs/verana-spec/blob/main/v5/vs-agent/spec.md) |
 | Verana Graph v5 | Search and traversal over indexed data | open pull request | [verana-spec #154](https://github.com/verana-labs/verana-spec/pull/154) |
+| Verana MCP server v5 | The v5 registry as tools for AI agents | open pull request | [verana-spec #166](https://github.com/verana-labs/verana-spec/pull/166) |
 
-An open pull request is a draft that can still change. There is no v5 specification of an MCP server.
+An open pull request is a draft that can still change.
 
 ## External standards
 

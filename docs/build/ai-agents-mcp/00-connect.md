@@ -1,6 +1,6 @@
 ---
 title: MCP in v5
-description: "What exists for AI agents that use Verana v5 through the Model Context Protocol, and what is not defined yet."
+description: "What exists for AI agents that use Verana v5 through the Model Context Protocol, and what is not released yet."
 sidebar_position: 0
 persona: ai-developer
 surface: mcp
@@ -12,7 +12,7 @@ verified_on: pending
 This page tells you what an AI agent can use today on the way to Verana v5, and what does not exist yet.
 
 :::info Draft
-No v5 MCP specification exists, and no v5 MCP server is released. The v5 tool list is not defined yet.
+A v5 MCP server specification is proposed in an open pull request, [verana-spec #166](https://github.com/verana-labs/verana-spec/pull/166). It can still change. No v5 MCP server is released.
 :::
 
 ## Goal
@@ -35,7 +35,7 @@ A registry transaction is signed by an account with its own limits, never by an 
 
 ### 3. Use a hosting provider's tools, if it offers them
 
-The draft hosting provider specification lets a provider offer its API as MCP tools at the address it declares. See [VSP-MCP](https://github.com/verana-labs/verana-spec/pull/142). A provider is not required to offer them.
+The draft hosting provider specification lets a provider offer its API as MCP tools at the address it declares. See [VSP-MCP](https://github.com/verana-labs/verana-spec/blob/main/v5/hosting-provider/spec.md). A provider is not required to offer them.
 
 ## Verify
 
@@ -45,7 +45,7 @@ A resolve call for a DID returns `trusted`.
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| You look for a v5 Verana MCP server | It is not defined | Use the indexer API, or the [v4 MCP server](https://docs.verana.io/docs/reference/mcp-server) on a v4 network |
+| You look for a v5 Verana MCP server | None is released | Use the indexer API, or the [v4 MCP server](https://docs.verana.io/docs/reference/mcp-server) on a v4 network |
 
 ## Next
 

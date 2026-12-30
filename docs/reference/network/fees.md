@@ -94,7 +94,7 @@ Simulate a fee-granted transaction with its fee granter set (`--fee-granter`). D
 A fee granter pays the network fee when the transaction names it and its allowance accepts the draw.
 
 - A corporation pays only for its own messages. When the fee granter is the policy account of a corporation, every message must act for that corporation. Otherwise the transaction is refused with code 1131, before any allowance is used.
-- Messages of the group module count for a corporation when they target its group: proposal submission, vote, execution, withdrawal and leaving the group. The node sets no gas cap for leaving the group, so a fee grant does not cover that message until the council adds one.
+- Messages of the group module count for a corporation when they target its group: proposal submission, vote, execution, withdrawal and leaving the group.
 - With an active sponsor that covers fees, the sponsor pays, after the allowance of the corporation accepts the draw. If the sponsor or its allowance cannot pay, the corporation pays.
 
 See [corporations and delegates](../../understand/ecosystems/corporations-and-delegates.md) and [sponsored corporations](../../understand/ecosystems/sponsored-corporations.md).

@@ -4,7 +4,7 @@ description: "Join as issuer or verifier: self-create under an open schema, or r
 sidebar_position: 35
 persona: ecosystem-builder
 surface: cli
-verified_on: local v5 chain 2026-12-28
+verified_on: local v5 chain 2026-12-30
 ---
 
 # Join an ecosystem

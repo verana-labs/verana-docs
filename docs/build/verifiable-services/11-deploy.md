@@ -10,7 +10,7 @@ verified_on: pending
 # Deploy the agent
 
 :::info Draft
-This guide follows the draft [VS Agent v5 specification](https://github.com/verana-labs/verana-spec/pull/161). No v5 release exists yet.
+This guide follows the draft [VS Agent v5 specification](https://github.com/verana-labs/verana-spec/blob/main/v5/vs-agent/spec.md). No v5 release exists yet.
 :::
 
 No v5 release exists, so this guide names no image and no chart. It describes the layout that the agent draft expects, on any platform.
@@ -35,6 +35,8 @@ An installation that serves its public surface to the internet and keeps every i
 | Metrics | `METRICS_LISTEN` | Your monitoring | Counters, health |
 
 Only the public listener is open to the internet.
+
+A tenant can also serve its application interface at its public address. It is off by default. Turn it on with `public` `true` in the `application-access` setting, for a tenant that holds an application key. The interface is then served at `<tenant origin>/application/v5/tenants/{tenantId}/…`, and every call there needs that key.
 
 :::warning
 The tenant management listener has no authentication. Anything that reaches it manages every tenant. Put it on a network that no tenant application reaches.
@@ -79,7 +81,7 @@ An installation may run several replicas. The behaviour must stay that of one ag
 
 The agent keeps, per tenant, its keys, DID Document and log, credentials, flows with documents, presentations, settings, records, status lists, AnonCreds objects and its transaction queue. Keep the store and the key store together: the agent refuses to start when they do not belong to each other.
 
-The only key you give the agent in its variables is `KEY_ENCRYPTION_KEY`, and only without a vault. Keep it in a secret manager.
+A multi tenant installation needs a key vault (`KEY_VAULT_URL`). The only key you can give the agent in its variables is `KEY_ENCRYPTION_KEY`, with single tenant and without a vault. Keep it in a secret manager.
 
 ## Verify
 

@@ -4,7 +4,7 @@ description: "Register an identifier for a service, give its VS account a narrow
 sidebar_position: 14
 persona: ecosystem-builder
 surface: cli
-verified_on: local v5 chain 2026-12-28
+verified_on: local v5 chain 2026-12-30
 ---
 
 # Register a verifiable service
@@ -17,7 +17,7 @@ The supplier registers its issuer service, with a VS account that can record iss
 
 ## Prerequisites
 
-- A corporation and a delegate with `register-verifiable-service` and `update-verifiable-service`, for which the delegate has accepted the corporation framework.
+- A corporation, such as [the supplier](./12-the-other-parties.md), and a delegate of it that holds `register-verifiable-service` and `update-verifiable-service` and has accepted the corporation framework.
 - A `supplier-vs` key ([created here](./12-the-other-parties.md)). The VS account must not be a delegate or the policy account, and it serves one corporation.
 
 ## Steps
@@ -40,7 +40,7 @@ veranad tx vs register-verifiable-service "$SUPPLIER" did:web:issuer.supplier.ex
 
 The identifier is a DID, not a DID URL, of at most 512 characters, that no other entry holds as identifier or reserved identifier.
 
-A VS account may hold only the six message types above. `--vs-account-spend-limit` is a budget for its operations. `--vs-account-period` needs that budget. `--vs-account-fee-spend-limit` makes the corporation pay the account's network fees, renewed every VS account fee period of the network (one day here).
+A VS account may hold only the six message types above. `--vs-account-spend-limit` is a budget for its operations: without it, nothing limits what the account spends for the corporation. `--vs-account-period` needs that budget. `--vs-account-fee-spend-limit` makes the corporation pay the account's network fees, renewed every VS account fee period of the network (one day here).
 
 The event `register_verifiable_service` carries the `vs_id`:
 
@@ -49,11 +49,11 @@ The event `register_verifiable_service` carries the `vs_id`:
 SUPPLIER_VS=7
 ```
 
-A delegate who can register or update services chooses the VS account and its budget. Grant these types only to people you would trust with that.
+A delegate who can register or update services chooses the VS account and its budget. Grant `register-verifiable-service` and `update-verifiable-service` only to people you would trust with that.
 
 ### 2. Update
 
-Pass the complete VS account configuration on every update. The current node build clears the VS account and its budget when an update leaves them out.
+An update changes only what it names. A message that names neither the VS account nor its configuration leaves both as they are. To change the configuration, pass all of it, with `--vs-account`: a budget or a fee limit that you leave out is removed. `--vs-account` without `--vs-account-msg-types` sets the account and clears its configuration and budget. `--clear-vs-account` clears the account, its configuration and its budget.
 
 ```bash
 veranad tx vs update-verifiable-service "$SUPPLIER" "$SUPPLIER_VS" "${VS_CONFIG[@]}" \
@@ -65,24 +65,32 @@ veranad tx vs update-verifiable-service "$SUPPLIER" "$SUPPLIER_VS" "${VS_CONFIG[
 A rotation needs a reserved identifier first. Reserving pays the service creation fee.
 
 ```bash
-veranad tx vs update-verifiable-service "$SUPPLIER" "$SUPPLIER_VS" "${VS_CONFIG[@]}" \
+veranad tx vs update-verifiable-service "$SUPPLIER" "$SUPPLIER_VS" \
   --reserved-vid did:web:issuer.supplier.example.net \
   --from supplier-ops --fee-granter "$SUPPLIER" "${TX[@]}"
 ```
 
-To drop a reservation, use `--release-reserved-vid` in the same way.
+This leaves the VS account as it is. To drop a reservation, use `--release-reserved-vid` in the same way.
 
 ### 4. Rotate
 
-Rotation is proposal only. Build the message, then run the [proposal flow](./11-delegates-and-proposals.md):
+Rotation is proposal only. Build the message, then submit it as a [proposal of the supplier](./12-the-other-parties.md#3-grant-the-delegate):
 
 ```bash
 veranad tx vs rotate-verifiable-identifier "$SUPPLIER_VS" did:web:issuer.supplier.example.net \
   --transition 720h --from "$SUPPLIER" --generate-only --chain-id "$CHAIN_ID" --node "$NODE" \
   | jq '.body.messages[0]' > rotate.json
+
+jq -n --arg p "$SUPPLIER" --arg a "$(veranad keys show supplier-admin -a)" --slurpfile m rotate.json \
+  '{group_policy_address:$p, messages:$m, metadata:"", title:"Rotate identifier", summary:"Rotate the identifier", proposers:[$a]}' \
+  > rotate-proposal.json
+
+veranad tx group submit-proposal rotate-proposal.json --exec try --from supplier-admin "${TX[@]}"
 ```
 
-The two identifiers swap: the new one becomes the identifier, the former one stays as the reserved identifier. The former one stays valid during the transition, by default the network maximum (180 days here). `--transition 0s` ends it at once.
+Check that the transaction has an `EventExec` with `PROPOSAL_EXECUTOR_RESULT_SUCCESS`.
+
+The two identifiers swap: the new one becomes the identifier, the former one stays as the reserved identifier. Credentials issued under the former one before the rotation stay valid until the transition ends, by default after the network maximum (180 days here). `--transition 0s` ends it at once. Do not release or replace the former one before that end: another entry could register it at once.
 
 The corporation and its identifier entries are never removed.
 

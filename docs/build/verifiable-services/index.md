@@ -11,7 +11,7 @@ verified_on: pending
 # Verifiable services with VS Agent
 
 :::info Draft
-This guide follows the draft [VS Agent v5 specification](https://github.com/verana-labs/verana-spec/pull/161). No v5 release exists yet.
+This guide follows the draft [VS Agent v5 specification](https://github.com/verana-labs/verana-spec/blob/main/v5/vs-agent/spec.md). No v5 release exists yet.
 :::
 
 VS Agent runs a [verifiable service](../../understand/identity/verifiable-services.md). For each service it holds the identifier and its keys, publishes the DID Document, runs the trusted channel, holds the credentials and signs the registry transactions of the service with a [VS account](./19-register-the-service.md).

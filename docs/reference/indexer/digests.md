@@ -6,7 +6,7 @@ description: "Indexer v5 methods for digest entries and credential digest anchor
 # Digest methods
 
 :::info Unreleased
-This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5) with its open update, [verana-spec #165](https://github.com/verana-labs/verana-spec/pull/165). No v5 indexer release and no public v5 network exist yet.
+This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5). No v5 indexer release and no public v5 network exist yet.
 :::
 
 A digest entry exists on chain for a revocable credential digest, or for a notarization. The chain deletes it at `expires`. A credential under a `DIGEST` anchoring schema has no entry: it lives only in the issuance record, which [List Digest Anchorings](#list-digest-anchorings) serves.
@@ -21,7 +21,7 @@ A `digest` parameter is standard base64, percent-encoded, and decodes to 48 or 6
 |---|---|---|
 | `digest` | string | Required |
 
-Result: `digest`: `id`, `digest`, `vs_id`, `vid`, `corporation_id`, `schema_id` (`null` for a notarization), `ecosystem_id`, `created`, `revoked`, `expires`, `source` (`STORE_DIGEST`, `CREDENTIAL_ISSUANCE`, `GENESIS`), `created_height`, `anchoring_record_id`, `revoked_height`, `revoked_tx_hash`, `revoked_by_corporation_id`, `revoked_accreditation_id` and the deleted-entry fields. The live entry is returned, else the latest ended one. Errors: 400 for a bad digest, 404 when there never was an entry.
+Result: `digest`: `id`, `digest`, `vs_id`, `vid`, `corporation_id`, `schema_id` (`null` for a notarization), `ecosystem_id`, `created`, `revoked`, `expires`, `source` (`STORE_DIGEST`, `CREDENTIAL_ISSUANCE`, `GENESIS`), `created_height`, `anchoring_record_id`, `revoked_height`, `revoked_tx_hash`, `revoked_by_corporation_id`, `revoked_accreditation_id`, `creation_fee` (`STORE_DIGEST` only: the coin paid, else `null`) and the deleted-entry fields. The live entry is returned, else the latest ended one. Errors: 400 for a bad digest, 404 when there never was an entry.
 
 ```bash
 curl "$INDEXER/v5/digest/get?digest=RdD6tjSzE%2F0XEsZTn2FWbPpQMw8do7lVxsNE%2FxwKxkOXtOU4cxIWo9qXYGrtmj%2Bs"

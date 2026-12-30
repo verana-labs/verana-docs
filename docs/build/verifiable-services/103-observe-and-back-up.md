@@ -10,7 +10,7 @@ verified_on: pending
 # Observe and back up
 
 :::info Draft
-This guide follows the draft [VS Agent v5 specification](https://github.com/verana-labs/verana-spec/pull/161). No v5 release exists yet.
+This guide follows the draft [VS Agent v5 specification](https://github.com/verana-labs/verana-spec/blob/main/v5/vs-agent/spec.md). No v5 release exists yet.
 :::
 
 ## Goal
@@ -41,7 +41,7 @@ Back up the store and the key store together. A backup restores every tenant wit
 
 ### 5. Know the export
 
-The export of a tenant is a ZIP archive with records and documents, and without keys. It moves a service to another installation. It is not a backup. The export is a call of the tenant management interface, and the draft does not yet say how a single tenant installation gets one.
+The export of a tenant is a ZIP archive with records and documents, and without keys. It moves a service to another installation. It is not a backup. With multi tenant, the export is a call of the [tenant management interface](./106-multi-tenant.md). With single tenant, set `EXPORT_DESTINATION` to an `https` URL and restart. The agent writes the archive there one time, and logs the outcome. When the service [moves](./105-rotate-identifier.md#move), set it after the rotation.
 
 ## Verify
 

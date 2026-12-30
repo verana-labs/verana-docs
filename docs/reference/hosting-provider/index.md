@@ -10,7 +10,7 @@ verified_on: pending
 # Hosting provider interface
 
 :::info Draft
-This page follows the draft [hosting provider v5 specification](https://github.com/verana-labs/verana-spec/pull/142). No hosting provider software exists yet.
+This page follows the draft [hosting provider v5 specification](https://github.com/verana-labs/verana-spec/blob/main/v5/hosting-provider/spec.md). No hosting provider software exists yet.
 :::
 
 The interface of a Verifiable Service Hosting Provider. See [the guides](../../build/hosting-providers/index.md) for how to use it.
@@ -44,7 +44,13 @@ The interface of a Verifiable Service Hosting Provider. See [the guides](../../b
 | `suspendService` | `POST {base}/v5/services/{id}/suspend` |
 | `resumeService` | `POST {base}/v5/services/{id}/resume` |
 | `closeService` | `POST {base}/v5/services/{id}/close` |
+| `prepareNextIdentifier` | `POST {base}/v5/services/{id}/next-identifier` |
+| `discardNextIdentifier` | `DELETE {base}/v5/services/{id}/next-identifier` |
+| `createArchive` | `POST {base}/v5/services/{id}/archive` |
+| `importArchive` | `POST {base}/v5/services/{id}/import` |
 | `listEvents` | `GET {base}/v5/events` |
+
+The last four calls are optional. A provider that does not offer one answers it with `not-found`. The descriptor says what the provider offers: `nextIdentifier` (boolean) and `archiveFormats` (names of archive formats, such as `vs-agent-5`; empty when it offers no archive).
 
 ## Errors
 
@@ -74,8 +80,8 @@ Problem details with `type` `urn:verana:vsp:error:<code>`.
 |---|---|
 | `PREPARING` | Read, Discard |
 | `PREPARED` | Read, Change, Discard |
-| `ACTIVE` | Read, Change, Suspend, Close |
-| `SUSPENDED` | Read, Resume, Close |
+| `ACTIVE` | Read, Change, Suspend, Close, Prepare and Discard a next identifier, Ask for an archive, Read an archive |
+| `SUSPENDED` | Read, Resume, Close, Ask for an archive |
 | `FAILED` | Read, Discard |
 | `CLOSED` | Read |
 
@@ -83,7 +89,7 @@ Suspension causes: `CUSTOMER_REQUEST`, `ENTRY_MISMATCH`, `PAYMENT_REQUIRED`, `TE
 
 ## Events
 
-`GET {base}/v5/events?after=<position>&limit=<n>` returns `items`, `position` and `reset`. Events are kept at least 7 days. Types: `customer.state`, `customer.terms`, `service.state`, `service.expiry`, `service.item`, `service.removed`. A provider may offer the same as Server-Sent Events.
+`GET {base}/v5/events?after=<position>&limit=<n>` returns `items`, `position` and `reset`. Events are kept at least 7 days. Types: `customer.state`, `customer.terms`, `service.state`, `service.expiry`, `service.item`, `service.identifier`, `service.archive`, `service.import`, `service.removed`. A provider may offer the same as Server-Sent Events.
 
 ## Provider credential
 

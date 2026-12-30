@@ -4,7 +4,7 @@ description: "Create the two other corporations of the story, each with one memb
 sidebar_position: 12.5
 persona: ecosystem-builder
 surface: cli
-verified_on: local v5 chain 2026-12-28
+verified_on: local v5 chain 2026-12-30
 ---
 
 # Set up the supplier and the chamber

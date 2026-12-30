@@ -10,7 +10,7 @@ verified_on: pending
 # Get your essential credentials
 
 :::info Draft
-This guide follows the draft [VS Agent v5 specification](https://github.com/verana-labs/verana-spec/pull/161). No v5 release exists yet.
+This guide follows the draft [VS Agent v5 specification](https://github.com/verana-labs/verana-spec/blob/main/v5/vs-agent/spec.md). No v5 release exists yet.
 :::
 
 A trusted service presents exactly one Service credential in its DID Document. When the service issued that credential itself, it also presents exactly one Organization or Persona credential. An everyday picture: the Organization credential says who the company is, the Service credential says what this shop front is.

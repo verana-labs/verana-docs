@@ -12,7 +12,7 @@ verified_on: pending
 This page maps the jobs an agent does to the v5 interface that serves each one.
 
 :::info Draft
-No v5 MCP specification exists. The v5 tool list is not defined yet.
+The v5 MCP server specification is an open pull request, [verana-spec #166](https://github.com/verana-labs/verana-spec/pull/166). Its tool list can still change, and this section does not describe it.
 :::
 
 ## Goal

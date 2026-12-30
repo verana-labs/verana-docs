@@ -12,7 +12,7 @@ verified_on: pending
 The graph is a read-only index that searches published credentials and walks between services. It follows one v5 [indexer](./20-indexer.md) and reads nothing else (except governance framework documents, if you enable their text search).
 
 :::info Draft
-This page follows the draft [Verana Graph v5 specification](https://github.com/verana-labs/verana-spec/pull/154). No v5 graph or search software exists yet, so there is nothing to install.
+This page follows the draft [Verana Graph v5 specification](https://github.com/verana-labs/verana-spec/pull/154), an open pull request. No v5 graph or search software exists yet, so there is nothing to install.
 :::
 
 ## What the draft requires

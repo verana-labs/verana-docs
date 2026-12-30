@@ -6,7 +6,7 @@ sidebar_position: 4
 
 # MCP
 
-The Model Context Protocol (MCP) lets an AI agent use tools. No v5 specification of a Verana MCP server exists. Two things in v5 involve MCP.
+The Model Context Protocol (MCP) lets an AI agent use tools. A v5 specification of a Verana MCP server is proposed in an open pull request, [verana-spec #166](https://github.com/verana-labs/verana-spec/pull/166). Two other things in v5 involve MCP.
 
 ```mermaid
 flowchart TB
@@ -15,7 +15,7 @@ flowchart TB
 ```
 
 - A [verifiable service](../identity/verifiable-services.md) can declare an MCP endpoint in its identity document. A caller resolves the trust of the service before using it, and gets any access token over the trusted channel.
-- The draft [hosting provider specification](https://github.com/verana-labs/verana-spec/pull/142) lets a provider offer its operations as MCP tools. An agent never signs for your corporation through them.
+- The draft [hosting provider specification](https://github.com/verana-labs/verana-spec/blob/main/v5/hosting-provider/spec.md) lets a provider offer its operations as MCP tools. An agent never signs for your corporation through them.
 
 ## Next
 

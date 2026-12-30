@@ -6,7 +6,7 @@ description: "Indexer v5 methods for exchange rates, prices and feeder authoriza
 # Exchange rate methods
 
 :::info Unreleased
-This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5) with its open update, [verana-spec #165](https://github.com/verana-labs/verana-spec/pull/165). No v5 indexer release and no public v5 network exist yet.
+This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5). No v5 indexer release and no public v5 network exist yet.
 :::
 
 The exchange rate module converts between asset pairs. The council creates and enables rates. Authorized feeders update them. Asset types are `COIN` (a denom) and `FIAT` (an ISO 4217 code, amounts in minor units). A rate and an authorization expire by time.

@@ -4,7 +4,7 @@ description: "Open the trust tree of a schema, set its fees, and accredit granto
 sidebar_position: 31
 persona: ecosystem-builder
 surface: cli
-verified_on: local v5 chain 2026-12-28
+verified_on: local v5 chain 2026-12-30
 ---
 
 # Root accreditation and grantors

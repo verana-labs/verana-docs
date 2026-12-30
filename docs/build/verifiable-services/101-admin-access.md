@@ -10,7 +10,7 @@ verified_on: pending
 # Sign-in and application keys
 
 :::info Draft
-This guide follows the draft [VS Agent v5 specification](https://github.com/verana-labs/verana-spec/pull/161). No v5 release exists yet.
+This guide follows the draft [VS Agent v5 specification](https://github.com/verana-labs/verana-spec/blob/main/v5/vs-agent/spec.md). No v5 release exists yet.
 :::
 
 People sign in to the administration interface with a wallet of your corporation, or with your identity provider. Applications use a key.

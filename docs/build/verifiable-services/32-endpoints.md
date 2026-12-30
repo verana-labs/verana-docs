@@ -10,7 +10,7 @@ verified_on: pending
 # Declare service endpoints
 
 :::info Draft
-This guide follows the draft [VS Agent v5 specification](https://github.com/verana-labs/verana-spec/pull/161). No v5 release exists yet.
+This guide follows the draft [VS Agent v5 specification](https://github.com/verana-labs/verana-spec/blob/main/v5/vs-agent/spec.md). No v5 release exists yet.
 :::
 
 The DID Document of your service says where to reach it and what it presents. The agent writes its own entries. You add the others.

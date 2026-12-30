@@ -6,14 +6,16 @@ description: "Indexer v5 methods for governance framework versions and acceptanc
 # Governance framework methods
 
 :::info Unreleased
-This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5) with its open update, [verana-spec #165](https://github.com/verana-labs/verana-spec/pull/165). No v5 indexer release and no public v5 network exist yet.
+This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5). No v5 indexer release and no public v5 network exist yet.
 :::
 
 A governance framework version belongs to an ecosystem (EGF), to a corporation (CGF) or to neither, which makes it a version of the network governance framework (NGF). Versions and documents are never deleted.
 
 ## The version object
 
-`id`, `ecosystem_id` and `corporation_id` (`null` when not the owner), `created`, `version`, `active_since` (`null` for a draft), `documents` (`id`, `gfv_id`, `created`, `modified`, `language`, `url`, `digest_sri`), `subject` (`ECOSYSTEM`, `CORPORATION`, `NETWORK`), `acceptance_deadline`, `in_force` and `in_force_until`.
+`id`, `ecosystem_id` and `corporation_id` (`null` when not the owner), `created`, `version`, `active_since` (`null` for a draft), `documents` (`id`, `gfv_id`, `created`, `modified`, `language`, `url`, `digest_sri`, `creation_fee`), `subject` (`ECOSYSTEM`, `CORPORATION`, `NETWORK`), `acceptance_deadline`, `in_force` and `in_force_until`.
+
+The `creation_fee` of a document is the coin paid to add it. It is `null` for a document from genesis, and for the first document of an ecosystem or a corporation, whose fee is in the `creation_fee` of that object.
 
 ## Get Governance Framework Version
 

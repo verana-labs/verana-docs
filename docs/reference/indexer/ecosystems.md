@@ -6,7 +6,7 @@ description: "Indexer v5 methods for ecosystems, their history and their partici
 # Ecosystem methods
 
 :::info Unreleased
-This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5) with its open update, [verana-spec #165](https://github.com/verana-labs/verana-spec/pull/165). No v5 indexer release and no public v5 network exist yet.
+This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5). No v5 indexer release and no public v5 network exist yet.
 :::
 
 An ecosystem is identified by a verifiable service entry, `vs_id`. Its controller is the owner of that entry and never changes. The chain has no list of ecosystems. Ecosystems are never deleted.

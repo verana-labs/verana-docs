@@ -10,7 +10,7 @@ verified_on: pending
 # Events
 
 :::info Draft
-This page follows the draft [VS Agent v5 specification](https://github.com/verana-labs/verana-spec/pull/161). No v5 release exists yet.
+This page follows the draft [VS Agent v5 specification](https://github.com/verana-labs/verana-spec/blob/main/v5/vs-agent/spec.md). No v5 release exists yet.
 :::
 
 An event says what changed. Read the object it names for its content. The [application events](#application-events) are the exception: they carry their content in `data`.

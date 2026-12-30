@@ -20,9 +20,10 @@ flowchart LR
 | Registry, trust and indexer specifications | Published as drafts of the next version |
 | Node | Implemented in an open pull request |
 | Indexer | Implemented in an open pull request |
-| Frontend and hosting provider | Draft specifications ([verana-spec #142](https://github.com/verana-labs/verana-spec/pull/142)), no v5 software |
-| VS Agent | Draft specification ([verana-spec #161](https://github.com/verana-labs/verana-spec/pull/161)), no v5 software |
-| Graph | Draft specification ([verana-spec #154](https://github.com/verana-labs/verana-spec/pull/154)), no v5 software |
+| Frontend and hosting provider | Draft specifications ([frontend](https://github.com/verana-labs/verana-spec/blob/main/v5/verana-frontend/spec.md), [hosting provider](https://github.com/verana-labs/verana-spec/blob/main/v5/hosting-provider/spec.md)), no v5 software |
+| VS Agent | Draft specification ([verana-spec, v5/vs-agent](https://github.com/verana-labs/verana-spec/blob/main/v5/vs-agent/spec.md)), no v5 software |
+| MCP server | Draft specification in an open pull request ([verana-spec #166](https://github.com/verana-labs/verana-spec/pull/166)), no v5 software |
+| Graph | Draft specification in an open pull request ([verana-spec #154](https://github.com/verana-labs/verana-spec/pull/154)), no v5 software |
 
 ## What v5 brings
 

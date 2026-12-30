@@ -12,7 +12,7 @@ verified_on: pending
 This guide lists what the draft v5 frontend needs when you run its container.
 
 :::info Draft
-This page follows the draft [Verana Frontend v5 specification](https://github.com/verana-labs/verana-spec/pull/142). No v5 frontend release exists yet, so there is no image, chart or command to run.
+This page follows the draft [Verana Frontend v5 specification](https://github.com/verana-labs/verana-spec/blob/main/v5/verana-frontend/spec.md). No v5 frontend release exists yet, so there is no image, chart or command to run.
 :::
 
 The frontend is the web console of a corporation. It signs with the user's wallet, talks to the chain over RPC and reads from the [indexer](./20-indexer.md). One image serves any network, because all configuration is read when the container starts. The container refuses to start, naming the variable, when a required one is missing.

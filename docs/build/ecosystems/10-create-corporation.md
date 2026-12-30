@@ -4,7 +4,7 @@ description: "Create the group account that owns your ecosystem, with its member
 sidebar_position: 10
 persona: ecosystem-builder
 surface: cli
-verified_on: local v5 chain 2026-12-28
+verified_on: local v5 chain 2026-12-30
 ---
 
 # Create a corporation
@@ -119,7 +119,7 @@ To point the corporation at another of its own service entries later, run `veran
 ## In the frontend
 
 :::info Draft
-The v5 frontend exists only as a [draft specification](https://github.com/verana-labs/verana-spec/pull/142). The "In the frontend" sections of these guides describe that draft.
+The v5 frontend exists only as a [draft specification](https://github.com/verana-labs/verana-spec/blob/main/v5/verana-frontend/spec.md). The "In the frontend" sections of these guides describe that draft.
 :::
 
 The draft describes a creation wizard in five steps: identity, acceptance of the network governance framework, members and decision policy, an optional service account, and review. It then guides you to fund the corporation and grant a delegate.

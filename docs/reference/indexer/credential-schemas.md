@@ -6,14 +6,14 @@ description: "Indexer v5 methods for credential schemas and their JSON Schemas."
 # Credential schema methods
 
 :::info Unreleased
-This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5) with its open update, [verana-spec #165](https://github.com/verana-labs/verana-spec/pull/165). No v5 indexer release and no public v5 network exist yet.
+This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5). No v5 indexer release and no public v5 network exist yet.
 :::
 
 A schema belongs to one ecosystem. Its declarations (`subject_kind`, `presentation_mode`, `credential_format`, `credential_anchoring`, `digest_algorithm`) never change. Its validity periods and verifier schema list can change. Schemas are never deleted.
 
 ## The schema object
 
-`id`, `ecosystem_id`, `created`, `modified`, `archived`, `archived_at`, `json_schema`, `json_schema_id` (`vpr:verana:<vpr id>:cs:<id>`), `title`, `description`, `json_schema_digest_sri`, `ecs_kind` (`SERVICE`, `ORGANIZATION`, `PERSONA`, `USER_AGENT`, `BADGE` for an essential schema, else `null`), the five `*_accreditation_validity_period` values in days, `presentation_validity_period`, `issuer_onboarding_mode`, `verifier_onboarding_mode`, `holder_onboarding_mode`, `verifier_credential_schema_ids`, `subject_kind`, `presentation_mode`, `credential_format`, `credential_anchoring`, `digest_algorithm`, `pricing_asset_type`, `pricing_asset`, `root_accreditation_ids`, `active_root_accreditation_id` and the [counters](./index.md#standard-list-filters).
+`id`, `ecosystem_id`, `created`, `modified`, `archived`, `archived_at`, `json_schema`, `json_schema_id` (`vpr:verana:<vpr id>:cs:<id>`), `title`, `description`, `json_schema_digest_sri`, `ecs_kind` (`SERVICE`, `ORGANIZATION`, `PERSONA`, `USER_AGENT`, `BADGE` for an essential schema, else `null`), the five `*_accreditation_validity_period` values in days, `presentation_validity_period`, `issuer_onboarding_mode`, `verifier_onboarding_mode`, `holder_onboarding_mode`, `verifier_credential_schema_ids`, `subject_kind`, `presentation_mode`, `credential_format`, `credential_anchoring`, `digest_algorithm`, `pricing_asset_type`, `pricing_asset`, `root_accreditation_ids`, `active_root_accreditation_id`, `creation_fee` (the coin paid at creation, `null` for a schema from genesis) and the [counters](./index.md#standard-list-filters).
 
 ## Get Credential Schema
 

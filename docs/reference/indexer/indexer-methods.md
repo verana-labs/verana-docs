@@ -6,7 +6,7 @@ description: "Indexer v5 methods about the indexer itself: status, version, snap
 # Indexer methods
 
 :::info Unreleased
-This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5) with its open update, [verana-spec #165](https://github.com/verana-labs/verana-spec/pull/165). No v5 indexer release and no public v5 network exist yet.
+This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5). No v5 indexer release and no public v5 network exist yet.
 :::
 
 These report on the indexer and expose its change feed. The live subscription is described in [Streams](./streams.md).
@@ -70,7 +70,7 @@ Replay events after a point, with the same filters as the subscription.
 | `vs_ids` | string | Comma-separated entry ids |
 | `vids` | string | Comma-separated identifiers |
 | `vs_accounts` | string | Comma-separated VS accounts, up to 10,000 |
-| `corporation_id` | string | Events of its entries and its acts |
+| `corporation_id` | string | Events linked to the corporation itself, even with no entry, events of its entries and its acts |
 | `corporation_ids` | string | Up to 64 |
 | `exchange_ids` | string | Comma-separated exchange ids |
 | `accounts` | string | Comma-separated accounts, up to 64 |

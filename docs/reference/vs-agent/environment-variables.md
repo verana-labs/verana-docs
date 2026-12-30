@@ -10,7 +10,7 @@ verified_on: pending
 # Environment variables
 
 :::info Draft
-This page follows the draft [VS Agent v5 specification](https://github.com/verana-labs/verana-spec/pull/161). No v5 release exists yet.
+This page follows the draft [VS Agent v5 specification](https://github.com/verana-labs/verana-spec/blob/main/v5/vs-agent/spec.md). No v5 release exists yet.
 :::
 
 The agent fails to start, with a log line naming the variable, when a required variable is missing or invalid. Settings of one tenant are not variables: set them through the administration interface.
@@ -30,12 +30,13 @@ The agent fails to start, with a log line naming the variable, when a required v
 | `CORPORATION_ID` | With `single` | Corporation of the one tenant |
 | `IDENTIFIER_ORIGINS` | No | `single` only: other origins holding an identifier, comma separated |
 | `IMPORT_SOURCE` | No | `single` only: `https` URL of an archive to import |
+| `EXPORT_DESTINATION` | No | `single` only: `https` URL for one `PUT`. The agent writes the archive of the tenant there one time, at the first start that names the URL |
 | `ADMIN_BASE_PATH` | No | Path of the administration interface. Default `/` |
 | `ADMIN_INTERFACE` | No | `open` (default) or `closed` (`single` only, needs `APP_LISTEN`) |
 | `TENANCY_LISTEN` | With `multi` | Internal listener of tenant management |
 | `APP_LISTEN` | No | Internal listener of the application interface. Unset: off |
-| `KEY_VAULT_URL` | No | Vault that holds or encrypts the keys |
-| `KEY_ENCRYPTION_KEY` | Without a vault | Key that encrypts the key store. Never logged |
+| `KEY_VAULT_URL` | With `multi` | Vault that holds or encrypts every key |
+| `KEY_ENCRYPTION_KEY` | With `single`, without a vault | Key that encrypts the key store. Never logged |
 | `DOCUMENT_MAX_SIZE` | No | Bytes per flow document. Default 10 MiB |
 | `DOCUMENT_MEDIA_TYPES` | No | Accepted media types. Default PDF, PNG, JPEG |
 | `EVENT_RETENTION` | No | Retention of events, facts and acts. Default `2592000s`, minimum `604800s` |
@@ -44,4 +45,4 @@ The agent fails to start, with a log line naming the variable, when a required v
 | `METRICS_LISTEN` | No | Listener of metrics. Unset: none |
 | `LOG_LEVEL` | No | `error`, `warn`, `info` (default), `debug` |
 
-No key or account phrase is given through a variable or a file, except `KEY_ENCRYPTION_KEY`.
+No key or account phrase is given through a variable or a file, except `KEY_ENCRYPTION_KEY` with `TENANCY=single`.

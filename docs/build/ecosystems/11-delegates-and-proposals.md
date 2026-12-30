@@ -4,7 +4,7 @@ description: "Act for a corporation through a group proposal, or grant a delegat
 sidebar_position: 11
 persona: ecosystem-builder
 surface: cli
-verified_on: local v5 chain 2026-12-28
+verified_on: local v5 chain 2026-12-30
 ---
 
 # Delegates and proposals

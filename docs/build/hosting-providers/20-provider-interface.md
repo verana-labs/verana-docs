@@ -10,7 +10,7 @@ verified_on: pending
 # The provider interface
 
 :::info Draft
-This page follows the draft [hosting provider v5 specification](https://github.com/verana-labs/verana-spec/pull/142). No hosting provider software exists yet.
+This page follows the draft [hosting provider v5 specification](https://github.com/verana-labs/verana-spec/blob/main/v5/hosting-provider/spec.md). No hosting provider software exists yet.
 :::
 
 ## Goal
@@ -123,7 +123,9 @@ POST $PROVIDER/v5/services/svc_8c41f0/close
 Authorization: Bearer $TOKEN
 ```
 
-Closing is final. The identifier stops resolving and the credentials it issued cannot be verified. Clear the VS account on the service entry. To move to another host and keep the service, rotate the identifier, change the VS account, then close it here.
+Closing is final. The identifier stops resolving and the credentials it issued cannot be verified. Clear the VS account on the service entry, with `veranad tx vs update-verifiable-service <corporation> <vs-id> --clear-vs-account`.
+
+To move to another host and keep the service, reserve the identifier of the new host on your entry. Then put the rotation and the VS account update in one proposal. Wait for the transition window to end before you close the service here. A provider may also give you an [archive](../../reference/hosting-provider/index.md) of the data for the new host. Ask for it after the rotation and before you close. It may also offer a next identifier, to change the identifier without leaving.
 
 You can close your customer account when no service is `ACTIVE` or `SUSPENDED` and nothing is owed. The provider then discards the services that never ran:
 

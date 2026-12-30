@@ -6,7 +6,7 @@ description: "Indexer v5 methods for accreditations: get, list, history, benefic
 # Accreditation methods
 
 :::info Unreleased
-This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5) with its open update, [verana-spec #165](https://github.com/verana-labs/verana-spec/pull/165). No v5 indexer release and no public v5 network exist yet.
+This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5). No v5 indexer release and no public v5 network exist yet.
 :::
 
 An accreditation gives a verifiable service entry one role in a credential schema, within a window. The chain deletes an entry when it is revoked, slashed, withdrawn before its first validation or expired. The indexer keeps it.
@@ -135,7 +135,7 @@ curl "$INDEXER/v5/accreditation/beneficiaries?schema_id=3&verification=true&issu
 
 ## Pending Flat
 
-The validation tasks of a corporation: pending entries whose validator entry it owns, grouped by ecosystem and schema.
+The validation tasks of a corporation: pending entries whose validator entry it owns, grouped by ecosystem and schema. A pending renewal whose `effective_until` has passed is not a task: it can no longer be validated, only withdrawn or revoked. List Accreditations still returns it, as `EXPIRED`.
 
 `GET /v5/accreditation/pending/flat`
 

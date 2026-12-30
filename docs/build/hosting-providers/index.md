@@ -11,7 +11,7 @@ verified_on: pending
 # Hosting providers
 
 :::info Draft
-This page follows the draft [hosting provider v5 specification](https://github.com/verana-labs/verana-spec/pull/142). No hosting provider software exists yet.
+This page follows the draft [hosting provider v5 specification](https://github.com/verana-labs/verana-spec/blob/main/v5/hosting-provider/spec.md). No hosting provider software exists yet.
 :::
 
 A hosting provider runs verifiable services for others. It keeps their keys, runs their software and operates their VS accounts. Your corporation still owns each service on the registry. Think of a managed web host, except that the name on the door stays yours.

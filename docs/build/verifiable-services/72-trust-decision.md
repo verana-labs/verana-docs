@@ -10,7 +10,7 @@ verified_on: pending
 # Decide on trust
 
 :::info Draft
-This guide follows the draft [VS Agent v5 specification](https://github.com/verana-labs/verana-spec/pull/161). No v5 release exists yet.
+This guide follows the draft [VS Agent v5 specification](https://github.com/verana-labs/verana-spec/blob/main/v5/vs-agent/spec.md). No v5 release exists yet.
 :::
 
 The agent checks each presentation. Your application decides what to do with it, like a shop that checks an ID card and then decides whether to sell.

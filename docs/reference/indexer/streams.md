@@ -6,7 +6,7 @@ description: "The two v5 indexer WebSocket feeds: indexer events and resolver ch
 # Streams
 
 :::info Unreleased
-This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5) with its open update, [verana-spec #165](https://github.com/verana-labs/verana-spec/pull/165). No v5 indexer release and no public v5 network exist yet.
+This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5). No v5 indexer release and no public v5 network exist yet.
 :::
 
 The indexer has two WebSocket feeds. **Indexer events** tell you what changed in the registry. The **resolver change stream** tells you when a trust result of a DID changes.
@@ -33,7 +33,7 @@ No message, or a jump of more than one block, means you lost the connection or a
 |---|---|---|
 | `vs_ids` | string[] | Events of these verifiable service entries, their linked entities and the accreditations they validate (one hop) |
 | `vids` | string[] | Same, by identifier |
-| `corporation_id` | string | Events of any entry it owns, its group and the acts it signs |
+| `corporation_id` | string | Events linked to the corporation itself, even with no entry, events of any entry it owns, its group and the acts it signs |
 | `corporation_ids` | string[] | At most 64 |
 | `exchange_ids` | string[] | Batches that record these exchanges. A holder without a service entry follows its exchanges this way |
 | `accounts` | string[] | Events that concern these accounts, at most 64 |
@@ -92,7 +92,7 @@ After a disconnection, repeat these steps from the last id you applied.
 
 Each block message has `type` `block`, `block`, `blockTime`, `ecsWhitelistFromHeight` and `changes`, one envelope per DID and entry. An envelope names `did` and `vsId`, sets the channels that changed and lists `triggers` (`EVENT`, `FETCH` or `GENESIS`). For a signal channel, read the new state with [Resolve](./verifiable-trust.md#resolve), the same `did` and `vsId`, and `At-Block-Height` set to the envelope's block.
 
-A date that passes sends nothing. Compare `expiresAtTime`, `transitionUntil`, `effectiveFrom` and `effectiveUntil` with your own clock. A change of another DID sends no envelope for the DIDs that depend on it, except where a channel above says so. Follow those DIDs too, or use `includeIssuers`.
+A date that passes sends nothing. Compare `expiresAtTime`, `transitionUntil`, `effectiveFrom`, `effectiveUntil` and the `expires` and `revoked` of the `verificationMethods` of the presentations with your own clock. A credential is disregarded once every Linked VP that carries it has an ended key. A change of another DID sends no envelope for the DIDs that depend on it, except where a channel above says so. Follow those DIDs too, or use `includeIssuers`.
 
 ### Bootstrap
 

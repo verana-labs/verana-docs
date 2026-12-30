@@ -76,7 +76,7 @@ The node replays the chain from genesis. If the network had upgrades, it stops a
 
 ### 4. Run it under cosmovisor
 
-On a server, use [cosmovisor](https://github.com/cosmos/cosmos-sdk/tree/main/tools/cosmovisor). It switches binaries when a running node reaches an upgrade.
+On a server, use [cosmovisor](https://github.com/cosmos/cosmos-sdk/tree/main/tools/cosmovisor). It switches binaries when a running node reaches an upgrade. The commands use `NODE_HOME` from step 1. In a new shell, set it again.
 
 ```bash
 go install cosmossdk.io/tools/cosmovisor/cmd/cosmovisor@v1.7.3
@@ -125,9 +125,11 @@ journalctl -u veranad -f
 
 With `UNSAFE_SKIP_BACKUP=false`, cosmovisor copies `data/` before each switch that it makes. Keep enough free disk for one copy.
 
+Without `systemd`, such as on your local chain, stop the node and start it from the same shell with `cosmovisor run start --home $NODE_HOME`.
+
 ### 5. Pass an old upgrade while catching up
 
-A node that is catching up exits at an upgrade height before cosmovisor can switch the binary. The log shows `UPGRADE "<upgrade-name>" NEEDED`, and `systemd` restarts the node in a loop. Add the binary with `cosmovisor add-upgrade` as above, then switch by hand:
+A node that is catching up exits at an upgrade height before cosmovisor can switch the binary. The log shows `UPGRADE "<upgrade-name>" NEEDED`, and `systemd` restarts the node in a loop. The same happens to any node that reaches an upgrade height without the new binary. Add the binary with `cosmovisor add-upgrade` as above, then switch by hand:
 
 ```bash
 sudo systemctl stop veranad
@@ -140,7 +142,7 @@ cd ~
 sudo systemctl start veranad
 ```
 
-The `cp` line records the upgrade as done, so that cosmovisor does not repeat it. Do this once for each old upgrade. A node that has caught up needs none of this.
+The `cp` line records the upgrade as done, so that cosmovisor does not repeat it. Do this once for each old upgrade. A node that has caught up, and has the new binary before the height, switches by itself.
 
 ## Verify
 
@@ -156,7 +158,7 @@ For the practice node, use port 27457. The node has caught up when `catching_up`
 |---|---|---|
 | No peers | Wrong peer id or address, or port 26656 is blocked | Check `persistent_peers` and your firewall |
 | `auth failure: conn.ID ... mismatch` | The peer address answers with another node id | Correct the id and the port of the peer |
-| `UPGRADE "..." NEEDED` and the node restarts in a loop | The node is catching up, or the binary is missing | Check `cosmovisor/upgrades/<name>/bin/veranad`, then [switch by hand](#5-pass-an-old-upgrade-while-catching-up) |
+| `UPGRADE "..." NEEDED` and the node restarts in a loop | The node was catching up, or had no binary for the upgrade at its height | Check `cosmovisor/upgrades/<name>/bin/veranad`, then [switch by hand](#5-pass-an-old-upgrade-while-catching-up) |
 
 :::caution
 `veranad comet unsafe-reset-all` deletes the chain data and resets the signing state. Never run it on a validator that has signed blocks.

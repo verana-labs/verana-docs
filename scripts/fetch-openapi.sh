@@ -10,8 +10,8 @@ INDEXER_TAG=v3.2.0
 NODE_TAG=v0.10.8
 GRAPH_TAG=v1.0.0
 VS_AGENT_TAG=v2.1.0
-VS_AGENT_V5_COMMIT=ae85f02c2f11b40fd5b70173d647fba1ef89ff2f
-HOSTING_PROVIDER_V5_COMMIT=64ee6f32b91f1b064efb5c6b0325985cfaac1232
+VS_AGENT_V5_COMMIT=ebb22f46e8c1f162e2a4b46a6c6cd8baf8ab55cb
+HOSTING_PROVIDER_V5_COMMIT=0c907bf5f67b0b6dd153f8a8a8b25a787f8486dc
 
 base=https://raw.githubusercontent.com/verana-labs
 mkdir -p openapi/v5/vs-agent/schemas openapi/v5/hosting-provider/schemas
