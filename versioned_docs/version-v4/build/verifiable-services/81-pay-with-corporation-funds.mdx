@@ -32,11 +32,11 @@ The corporation's fee allowance for an agent is the sum of the limits of its liv
 
 ## What the agent does
 
-It names the corporation's account as fee granter on every transaction a record allows, and pays itself otherwise. When no record covers a message, the agent cannot send it for the corporation, unless its account holds an operator authorization instead. A validation then waits for an operator to sign it.
+When the record that covers a transaction has a fee grant, the agent names the corporation's account as fee granter. Otherwise the agent pays the fee from its own account. When no record covers a message, the agent cannot send it for the corporation, unless its account holds an operator authorization instead. A validation then waits for an operator to sign it.
 
 ## When a limit is hit
 
-The transaction fails; the agent logs it, the flow waits, and the frontend's Agents page shows the record's limits. To raise a limit, recreate the entry. If only the fee allowance ran out, you can also fund the agent's account.
+The transaction fails; the agent logs it, the flow waits, and the frontend's Agents page shows the record's limits. The agent does not pay from its own account instead. To raise a limit, recreate the entry.
 
 ## Read the authorizations
 

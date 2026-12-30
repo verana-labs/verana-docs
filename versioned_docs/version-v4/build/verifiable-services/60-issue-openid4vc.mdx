@@ -68,7 +68,8 @@ Issue the credential to a listed wallet on testnet: the wallet shows your Proof-
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| The offer call answers `409` | The agent holds no active Issuer accreditation for the schema | [Join](./41-join-open-schema.mdx) the schema, then retry |
+| The offer call answers `404` with `no credential type with id` | The id is wrong, the agent holds no active Issuer accreditation for the schema, or the schema or its ecosystem is archived | Check the id and the schema. If the accreditation is missing, get one: join an [open schema](./41-join-open-schema.mdx) or go through the [onboarding process](./42-join-onboarding-process.mdx). If the id, the schema and the accreditation are correct, restart the agent. It then builds its list of credential types again. If the `404` stays, look for `carries no credential configuration` in its log |
+| The offer call answers `409` with `holds no active ISSUER Participant` | The end date of the Issuer accreditation passed while the agent was running | Get a new accreditation, in the same way as the first one |
 | The wallet cannot get a token | The wallet sends no DPoP proof | Use a wallet with DPoP, or set `issuer.dpopRequired` to `false` |
 
 ## Production

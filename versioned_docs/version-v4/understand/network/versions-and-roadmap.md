@@ -22,12 +22,14 @@ flowchart LR
   V5 --> V6[v6<br/>planned]
 ```
 
-## Running today
+## Current releases
+
+The newest release of each component. A public network can run another version. To see what a network runs, look at the **Status** block at the bottom of the frontend sidebar, on [testnet](https://app.testnet.verana.network) or [devnet](https://app.devnet.verana.network). It shows the versions of the node (**Network**), the indexer, the graph and the frontend.
 
 | Component | Release |
 |---|---|
 | Node | v0.10.8 |
-| Indexer | v3.2.0 on devnet, v3.1.0 on testnet |
+| Indexer | v3.2.0 |
 | VS Agent | v2.1.0 |
 | Frontend | v0.25.0 |
 | Trust graph | v1.0.0 |

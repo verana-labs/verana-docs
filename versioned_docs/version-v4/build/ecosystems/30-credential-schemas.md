@@ -96,7 +96,10 @@ Archiving is a label. The chain records the time and lists can hide the schema, 
 
 To stop issuance or verification, [revoke the participants](./41-revoke-slash-repay.md) or set their end date.
 
-One effect goes further than a label. The indexer (v3.2.0) does not load an archived schema when it resolves trust. A service that presents a credential of an archived schema can stop being shown as trusted.
+Some software treats it as more than a label:
+
+- The indexer (v3.2.0) does not load an archived schema when it resolves trust. A service that presents a credential of an archived schema can stop being shown as trusted.
+- VS Agent 2.1.0 stops offering an archived schema over OpenID4VC, and also the schemas of an archived ecosystem. An agent checks this when it builds its list of credential types, for example when it starts. Until then, a running agent can go on offering the schema.
 
 Archiving an ecosystem does not archive its schemas. Each schema keeps its own state, so archive them one by one if you want them hidden.
 
