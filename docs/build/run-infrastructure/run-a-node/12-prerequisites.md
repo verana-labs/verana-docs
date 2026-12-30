@@ -22,12 +22,12 @@ You have the v5 `veranad` command line tool and an account.
 
 ### 1. Build the binary {#1-build-the-binary}
 
-There is no v5 release yet. For now you build from the source of [the v5 node pull request](https://github.com/verana-labs/verana-node/pull/169).
+There is no v5 release yet. For now you build from the source of [the v5 node pull request](https://github.com/verana-labs/verana-node/pull/167).
 
 ```bash
 git clone https://github.com/verana-labs/verana-node.git
 cd verana-node
-git fetch origin pull/169/head:v5
+git fetch origin pull/167/head:v5
 git checkout v5
 make install
 
