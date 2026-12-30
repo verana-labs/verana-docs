@@ -4,7 +4,7 @@ description: "Create a presentation request for a schema you are accredited to v
 sidebar_position: 70
 persona: vs-builder
 surface: admin-api
-verified_on: pending (testnet v4, VS Agent 2.0)
+verified_on: pending (testnet v4, VS Agent 2.1)
 ---
 
 # Request presentations with OpenID4VP
@@ -38,14 +38,21 @@ The wallet resolves your DID, checks you are trusted and accredited to verify th
 ### 3. Read the result
 
 ```bash
-curl -s http://127.0.0.1:3000/v2/openid4vc/presentations/<proofExchangeId> | jq '{state, verdict: .trust.verdict, claims: .disclosedClaims, evidence: .trust.evidence}'
+curl -s http://127.0.0.1:3000/v2/openid4vc/presentations/<proofExchangeId> | jq '{state, verdict: .trust.verdict, claims: .credential.disclosedClaims, evidence: .trust.evidence}'
 ```
 
 Or wait for `openid4vc.presentations.state-updated`. Act only on `TRUSTED_AUTHORIZED`; see [the trust decision](./72-trust-decision.mdx) for the other verdicts.
 
 ## Verify
 
-Request the DemoCredential of the playground ecosystem from a wallet that received it from the accredited demo issuer: the verdict is `TRUSTED_AUTHORIZED` and the claims are disclosed. Request it with an agent that holds no verifier accreditation: the wallet refuses before anything reaches you.
+Present a credential from an accredited issuer, for example the DemoCredential of the [playground](https://playground.testnet.verana.network/personal-wallets): `state` is `ResponseVerified`, the verdict is `TRUSTED_AUTHORIZED` and the claims are there. An agent that holds no active Verifier accreditation cannot create the request: the call answers `409`.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| Creating the request answers `409` | No active Verifier accreditation for the schema | [Join](./41-join-open-schema.mdx) the schema, then retry |
+| The call answers `503` with `RESOLVER_UNAVAILABLE` | The agent could not complete a read, for example of the indexer | Retry |
 
 ## Next
 

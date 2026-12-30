@@ -1,10 +1,10 @@
 ---
 title: Deploy on one VM with Docker Compose
-description: "The reference Compose stack: VS Agent, PostgreSQL, Redis and a TLS proxy on a single host, on any provider."
+description: "The reference Compose stack: VS Agent, PostgreSQL and a TLS proxy on a single host, on any provider."
 sidebar_position: 11
 persona: vs-builder
 surface: deployment
-verified_on: pending (testnet v4, VS Agent 2.0)
+verified_on: pending (testnet v4, VS Agent 2.1)
 ---
 
 import CodeBlock from '@theme/CodeBlock';
@@ -14,7 +14,7 @@ import Env from '!!raw-loader!@site/examples/vs-11-docker-compose/.env.example';
 
 # Deploy on one VM with Docker Compose
 
-The fastest production-shaped deployment: one virtual machine, four containers. It runs the same on an OVHcloud or Hetzner VPS, an EC2 instance, a Compute Engine or Azure VM. For several agents or a team, prefer [Kubernetes with Helm](./12-kubernetes-helm.mdx).
+The fastest production-shaped deployment: one virtual machine, three containers. It runs the same on an OVHcloud or Hetzner VPS, an EC2 instance, a Compute Engine or Azure VM. For several agents or a team, prefer [Kubernetes with Helm](./12-kubernetes-helm.mdx).
 
 ## Goal
 
@@ -22,7 +22,7 @@ A VS Agent reachable at `https://agent.example.com`, with its admin API bound to
 
 ## Prerequisites
 
-- A VM with Docker Engine and the Compose plugin, ports 80 and 443 open, 2 GB of memory.
+- An x86-64 VM (the image is published for amd64 only) with Docker Engine and the Compose plugin, ports 80 and 443 open, 2 GB of memory.
 - A DNS A or AAAA record for your hostname pointing at the VM.
 - The values of [What VS Agent needs to run](./10-requirements.mdx) decided.
 
@@ -45,6 +45,8 @@ The environment, copied to `.env` and filled in:
 ### 2. Generate the agent's mnemonic
 
 Any BIP-39 generator works; `veranad keys add agent --keyring-backend test` prints one and the matching address. Put the mnemonic in `.env`, store it in your secret manager, and never commit the file. Fund the address with a few test coins.
+
+Set `AGENT_WALLET_KEY` to a long random value too, for example from `openssl rand -base64 32`, and store it with the mnemonic.
 
 ### 3. Start
 
@@ -76,9 +78,9 @@ The DID Document must be reachable over HTTPS from outside the VM, otherwise nob
 | Symptom | Cause | Fix |
 |---|---|---|
 | Caddy cannot obtain a certificate | DNS does not point at the VM yet, or port 80 is closed | Fix DNS or the firewall, restart Caddy |
-| Agent exits at start naming a variable | A required variable is missing or invalid | Compare with the `.env.example` |
-| Agent exits saying the DID location differs | `PUBLIC_API_BASE_URL` changed after first start | Restore the original value |
-| Admin API answers `403` from your backend | The backend's address is outside `ADMIN_API_TRUSTED_NETWORKS` | Add its network, or switch to corporation mode |
+| The agent exits with `Invalid configuration:` | A required variable is missing or invalid | Fix each line it lists; compare with `.env.example` |
+| The agent exits with `Persisted public DID '...' was created for location '...'` | `PUBLIC_API_BASE_URL` changed after first start | Restore the original value |
+| Admin API answers `403` from your backend | The backend's address is outside `ADMIN_API_TRUSTED_NETWORKS` | Add its network in `docker-compose.yml`, which overrides `.env`, or switch to corporation mode |
 
 ## Next
 

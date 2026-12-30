@@ -39,13 +39,13 @@ flowchart TB
 
 The Verana network is the Verifiable Public Registry: a Cosmos SDK blockchain whose modules hold corporations, ecosystems and their governance frameworks, credential schemas, participant entries (the accreditations), trust deposits, delegations, content digests and exchange rates. It stores registrations, not verifications: it never resolves a DID or checks a credential. That keeps it neutral about DID methods and credential formats, and keeps verification where it belongs, with the relying party.
 
-Nobody signs transactions as a bare account for long. A corporation is a group of accounts with a decision policy; it authorises operator accounts and agent accounts to act for it, each for a precise list of message types, optionally with a fee grant so the corporation pays.
+Registry actions are taken for a corporation, not for a single person's account. A corporation is a group of accounts with a decision policy. It authorises operator accounts and agent accounts to act for it, each for a precise list of message types, optionally with a fee grant so the corporation pays.
 
 ## The indexer
 
 The indexer replays every block, keeps the history of every entity, and does the work the chain refuses to do: it resolves the DIDs it finds, fetches their linked presentations, verifies the credentials, checks each issuer's accreditation at the right time, and records a trust verdict per DID with the moment it expires. It serves all of this over REST and over a WebSocket stream of events, and answers the ToIP Trust Registry Query Protocol. In v4 the former standalone resolver lives inside it.
 
-Everything else reads the chain through an indexer. Agents, the frontend and the MCP server never query the node for state; they only broadcast transactions to it.
+Agents, the frontend and the MCP server read registry entries through an indexer. They use a node to broadcast transactions and to read plain chain data such as account balances.
 
 ## The trust graph
 
@@ -53,7 +53,7 @@ The graph ingests the indexer and turns it into a queryable network of DIDs, cor
 
 ## VS Agent
 
-VS Agent is the runtime an organisation deploys for each service or AI agent it wants to make verifiable. It owns the service's DID and keys, publishes the DID Document and the linked presentations, speaks DIDComm with peers and wallets, serves OpenID4VC issuance and verification, acts as the AnonCreds registry for the credentials it issues, runs the onboarding and issuance flows with validators, resolves trust before accepting a connection, and signs the registry transactions its corporation has authorised it for. A backend drives it through the Admin API and listens to its events; the business logic stays in the backend.
+VS Agent is the runtime an organisation deploys for each service or AI agent it wants to make verifiable. It owns the service's DID and keys, publishes the DID Document and the linked presentations, speaks DIDComm with peers and wallets, serves OpenID4VC issuance and verification, acts as the AnonCreds registry for the credentials it issues, runs the onboarding and issuance flows, as applicant or validator, resolves trust in its onboarding, issuance and verification flows, and signs the registry transactions its corporation has authorised it for. A backend drives it through the Admin API and listens to its events; the business logic stays in the backend.
 
 Patterns: one agent that is both the organisation and its only service, or an organisation agent that issues Service credentials to several child agents, each with its own DID.
 
@@ -67,7 +67,7 @@ The frontend is the console of a corporation: its members and operators, its eco
 
 ## The MCP server
 
-The Verana MCP server exposes the network to AI agents as tools: read the registry and the graph, drive a VS Agent, and submit transactions as an operator of a corporation. One server instance acts for one principal.
+The Verana MCP server exposes the network to AI agents as tools: read the registry and the graph, drive a VS Agent, and submit transactions as an operator of a corporation. One server instance acts for one corporation.
 
 ## Who runs what
 

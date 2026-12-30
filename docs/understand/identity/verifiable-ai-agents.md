@@ -13,12 +13,12 @@ flowchart LR
   A1[AI agent A<br/>VS Agent and DID] -->|resolves B| R[(Registry and indexer)]
   A2[AI agent B<br/>VS Agent and DID] -->|resolves A| R
   A1 <-->|DIDComm, then MCP or A2A| A2
-  H[Human operator] -->|Badge| A1
+  A1 -->|issues a Badge to| H[Human operator]
 ```
 
 ## Identity before connection
 
-An agent's DID Document says what the agent is and who operates it, through the same ECS credentials as any service. Another agent resolves it before connecting and refuses an untrusted peer. The operator is a verified organisation or persona, not a model name or an API key.
+An agent's DID Document says what the agent is and who operates it, through the same ECS credentials as any service. Another agent can resolve it before connecting and refuse an untrusted peer. The operator is a verified organisation or persona, not a model name or an API key.
 
 ## Accreditation for what it does
 
@@ -26,7 +26,7 @@ What an agent may do is written as accreditations: it is an accredited issuer or
 
 ## The people behind the agent
 
-Badges identify the humans who operate or supervise an agent, issued by the organisation that stands behind them. A service that requires a human in the loop can ask the agent's user agent for a Badge and know whom it represents.
+Badges identify the humans who operate or supervise an agent, issued by the organisation that stands behind them. A service that requires a human in the loop can ask that person's user agent for a Badge and know whom they represent.
 
 ## Endpoints after trust
 
@@ -38,7 +38,7 @@ Agents find counterparts through the trust graph, by what they prove rather than
 
 ## Outlook
 
-Delegation is the next layer: durable, registry-anchored authorization for what an operator's agents may do in an ecosystem, combined with per-action consent from an accountable human at the agent runtime. The registry answers "is this agent's operator authorised here at all"; the consent gate answers "did a human approve this specific action".
+Delegation is the next layer, planned on the roadmap and not available today: durable, registry-anchored authorization for what an operator's agents may do in an ecosystem, combined with per-action consent from an accountable human at the agent runtime. The registry answers "is this agent's operator authorised here at all"; the consent gate answers "did a human approve this specific action".
 
 ## Where next
 

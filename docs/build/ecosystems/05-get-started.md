@@ -17,7 +17,7 @@ Every screenshot on these pages switches with the docs theme (the toggle at the 
 
 ## Connect a wallet
 
-You need a Cosmos browser wallet, [Keplr](https://www.keplr.app) or [Leap](https://www.leapwallet.io). Without a wallet the frontend is read only: you can browse the dashboard, **Discover & Join** and **Settings**.
+You need a Cosmos browser wallet, such as [Keplr](https://www.keplr.app). The **Connect Wallet** dialog lists the wallets you can use. Without a wallet the frontend is read only: you can browse the dashboard, **Discover & Join** and **Settings**.
 
 <Screenshot name="tour/dashboard-guest" alt="The dashboard before a wallet is connected" caption="Before connecting: network figures and the public pages only." />
 

@@ -1,187 +1,141 @@
 ---
-rework: draft
+title: Join testnet
+description: "Run a full node on the Verana testnet: sync from genesis with cosmovisor."
+persona: operator
+surface: cli
+verified_on: pending
 ---
 
 # Join Verana Testnet
 
-This guide provides comprehensive instructions for joining the Verana testnet as a full node or pruned node.
+You run a full node that follows `vna-testnet-1`.
 
-## Overview
+:::warning No snapshot yet
+There is no snapshot or state sync to start from. Your node replays every block since genesis. This takes hours, and longer as the chain grows.
 
-| Parameter | Value |
-|-----------|-------|
-| Chain ID | `vna-testnet-1` |
-| API | `https://api.testnet.verana.network` |
-| RPC | `https://rpc.testnet.verana.network` |
-| Explorer | `https://explorer.testnet.verana.network` |
-| Faucet | `https://faucet-vs.testnet.verana.network/invitation` |
-| Block Time | ~5 seconds |
-| Max Validators | 100 |
+You cannot start with the newest version. You start with `v0.10.6` and change binaries at set points. A new node started with `v0.10.8` stops at block 2 with `wrong Block.Header.AppHash`.
+:::
 
-**Note:** Client apps should use the canonical RPC/API endpoints above. Operators should use sentry hosts for P2P access; see [Sentry Architecture and Connectivity](./70-sentry-architecture.md).
+| From block | Binary |
+|---|---|
+| 1 (genesis) | `v0.10.6` |
+| 219020 (governance upgrade `v0.10.7`) | `v0.10.7`, see [step 7](#7-switch-to-v0107) |
+| 709500 | `v0.10.8`, see [step 8](#8-switch-to-v0108) |
 
-## Hardware Requirements
+## Goal
 
-| Node Type | RAM | Storage | CPU | Network |
-|-----------|-----|---------|-----|---------|
-| Full Node | 16GB | 500GB SSD | 4+ cores | 100+ Mbps |
-| Pruned Node | 8GB | 100GB SSD | 2+ cores | 50+ Mbps |
+Your node has caught up with testnet and runs under `systemd` with [cosmovisor](https://github.com/cosmos/cosmos-sdk/tree/main/tools/cosmovisor), which switches binaries at upgrades.
 
-## Getting Started
+## Prerequisites
 
-### 1. System Requirements
+- A Linux server, `amd64` or `arm64`, with glibc 2.34 or later (Ubuntu 22.04 or later). See the [sizing](../13-node-on-a-cloud-vm.md).
+- Outbound access to port 26656 of the peers.
+- Its own public IP address. A testnet sentry accepts only one connection per IP.
 
-#### For Ubuntu 20.04 LTS or later
+## Steps
+
+### 1. Install the tools
 
 ```bash
-# Update system
-sudo apt update && sudo apt upgrade -y
+sudo apt update
+sudo apt install -y curl jq
 
-# Install required packages
-sudo apt install -y build-essential git curl wget jq
+export ARCH=$(dpkg --print-architecture)   # amd64 or arm64
+
+mkdir -p ~/verana-bin/cosmovisor && cd ~/verana-bin/cosmovisor
+BASE=https://github.com/cosmos/cosmos-sdk/releases/download/cosmovisor%2Fv1.7.3
+curl -fLO $BASE/cosmovisor-v1.7.3-linux-$ARCH.tar.gz
+curl -fsL $BASE/SHA256SUMS-cosmovisor-v1.7.3.txt | grep "linux-$ARCH" | sha256sum -c -
+tar -xzf cosmovisor-v1.7.3-linux-$ARCH.tar.gz cosmovisor
+sudo cp cosmovisor /usr/local/bin/
+cd ~
 ```
 
+The checksum line must print `OK`.
 
-### 2. Install Veranad Binary
+### 2. Download the binaries
 
-> **Prerequisite:** Ensure the `veranad` binary is installed and up-to-date.  
-> See [Install or Update Veranad Binary](./12-prerequisites.md#1-install-or-update-the-veranad-binary).
-
-Verify installation:
 ```bash
+for V in v0.10.6 v0.10.7 v0.10.8; do
+  mkdir -p ~/verana-bin/$V && cd ~/verana-bin/$V
+  BASE=https://github.com/verana-labs/verana-node/releases/download/$V
+  curl -fLO $BASE/veranad-linux-$ARCH
+  curl -fsL $BASE/md5sums.txt | grep "veranad-linux-$ARCH\$" | sed 's|binaries/||' | md5sum -c -
+  chmod +x veranad-linux-$ARCH
+done
+cd ~
+export V6=~/verana-bin/v0.10.6/veranad-linux-$ARCH
+export V7=~/verana-bin/v0.10.7/veranad-linux-$ARCH
+export V8=~/verana-bin/v0.10.8/veranad-linux-$ARCH
+```
+
+All three checksum lines must print `OK`.
+
+### 3. Initialize the node
+
+Replace `my-node` with the public name of your node.
+
+```bash
+export CHAIN_ID=vna-testnet-1
+export PEERS="042007ba90215c51b9c91e8020e700be29f59e6d@sentry1.testnet.verana.network:26656,ee2f079c23f2bacd63e9f6cfe56fe41533452e74@sentry2.testnet.verana.network:26656,a9b9520cf7826f4ddd02c91a8623ae239440eee2@sentry3.testnet.verana.network:26656"
+
+$V6 init my-node --chain-id $CHAIN_ID
+
+curl -fsL -o ~/.verana/config/genesis.json \
+  https://utc-public-bucket.s3.bhs.io.cloud.ovh.net/$CHAIN_ID/config/genesis.json
+$V6 genesis validate
+
+sed -i 's|^minimum-gas-prices = .*|minimum-gas-prices = "0.0025uvna"|' ~/.verana/config/app.toml
+sed -i "s|^persistent_peers = .*|persistent_peers = \"$PEERS\"|" ~/.verana/config/config.toml
+```
+
+`genesis validate` says that the file is a valid genesis file.
+
+### 4. Set up cosmovisor
+
+```bash
+export DAEMON_NAME=veranad
+export DAEMON_HOME=$HOME/.verana
+
+cosmovisor init $V6
+cosmovisor add-upgrade v0.10.7 $V7
+```
+
+You now have this layout. The directory name `v0.10.7` must match the upgrade name on chain exactly.
+
+```text
+~/.verana/cosmovisor/
+├── current -> genesis
+├── genesis/bin/veranad              (v0.10.6)
+└── upgrades/v0.10.7/bin/veranad     (v0.10.7)
+```
+
+Make `veranad` on your `PATH` point at the binary that cosmovisor runs:
+
+```bash
+sudo ln -sfn $HOME/.verana/cosmovisor/current/bin/veranad /usr/local/bin/veranad
 veranad version
 ```
 
-### 3. Initialize Node
+The version is `v0.10.6`.
 
-```bash
-# Initialize the node with a custom moniker
-veranad init <your-moniker> --chain-id vna-testnet-1
-
-# Set minimum gas prices
-# For Linux
-sed -i 's/minimum-gas-prices = ""/minimum-gas-prices = "0.0025uvna"/' ~/.verana/config/app.toml
-
-# For macOS
-sed -i '' 's/minimum-gas-prices = ""/minimum-gas-prices = "0.0025uvna"/' ~/.verana/config/app.toml
-```
-
-### 4. Download Genesis File
-
-```bash
-# Download the genesis file
-curl -o genesis.json https://utc-public-bucket.s3.bhs.io.cloud.ovh.net/vna-testnet-1/config/genesis.json
-mv genesis.json ~/.verana/config/
-
-# Verify genesis file
-veranad validate-genesis
-```
-
-### 5. Configure Seeds and Peers
-
-Create a script to fetch and set persistent peers and seeds:
-
-```bash
-# Create a script to fetch and set persistent peers and seeds
-cat > ~/update-peers.sh << 'EOF'
-#!/bin/bash
-
-# Fetch persistent peers from the manifest
-PEERS=$(curl -s https://utc-public-bucket.s3.bhs.io.cloud.ovh.net/vna-testnet-1/persistent_peers/persistent_peers.json | jq -r '.persistent_peers')
-
-# Update config.toml with the fetched peers
-sed -i.bak "s/persistent_peers = .*/persistent_peers = \"$PEERS\"/" ~/.verana/config/config.toml
-
-# Use the same peers as seeds
-sed -i.bak "s/seeds = .*/seeds = \"$PEERS\"/" ~/.verana/config/config.toml
-
-# Update mempool settings with correct numeric values
-sed -i.bak "s/experimental_max_gossip_connections_to_persistent_peers = .*/experimental_max_gossip_connections_to_persistent_peers = 10/" ~/.verana/config/config.toml
-sed -i.bak "s/experimental_max_gossip_connections_to_non_persistent_peers = .*/experimental_max_gossip_connections_to_non_persistent_peers = 10/" ~/.verana/config/config.toml
-
-echo "Updated persistent peers and seeds to: $PEERS"
-echo "Updated mempool settings with recommended values"
-EOF
-
-# Make the script executable
-chmod +x ~/update-peers.sh
-
-# Run the script
-~/update-peers.sh
-```
-
-Edit `~/.verana/config/config.toml`:
-
-```toml
-# Configure P2P settings
-[p2p]
-max_num_inbound_peers = 40
-max_num_outbound_peers = 20
-```
-
-### 6. Download Snapshot
-
-```bash
-SNAPSHOT_MANIFEST="/tmp/verana-snapshot-manifest.json"
-wget https://utc-public-bucket.s3.bhs.io.cloud.ovh.net/vna-testnet-1/snapshots/manifest.json -O "$SNAPSHOT_MANIFEST" || true
-
-if [ -s $SNAPSHOT_MANIFEST ]; then
-    latest_snapshot=$(jq -r '.latestSnapshot' $SNAPSHOT_MANIFEST)
-    wget -O ~/.verana/data.tar.gz https://utc-public-bucket.s3.bhs.io.cloud.ovh.net/vna-testnet-1/snapshots/$latest_snapshot
-    tar -xzvf ~/.verana/data.tar.gz -C ~/.verana
-else
-    wget -O ~/.verana/data.tar.gz https://utc-public-bucket.s3.bhs.io.cloud.ovh.net/vna-testnet-1/snapshots/data.tar.gz
-    tar -xzvf ~/.verana/data.tar.gz -C ~/.verana
-fi
-```
-
-### 7. Configure State Sync (Optional)
-
-Edit `~/.verana/config/config.toml`:
-
-```toml
-[statesync]
-enable = true
-rpc_servers = "http://sentry1.testnet.verana.network:26657,http://sentry2.testnet.verana.network:26657"
-trust_height = <current_height>
-trust_hash = "<block_hash>"
-trust_period = "168h0m0s"
-```
-
-### 8. Configure Pruning (Optional)
-
-Edit `~/.verana/config/app.toml`:
-
-```toml
-# Pruning options: "default", "everything", "nothing", "custom"
-pruning = "custom"
-pruning-keep-recent = "100"
-pruning-keep-every = "0"
-pruning-interval = "10"
-```
-
-## Running the Node
-
-### 1. Start the Node
-
-```bash
-# Start the node
-veranad start
-```
-
-### 2. Running as a Service
-
-Create a systemd service file:
+### 5. Create the service
 
 ```bash
 sudo tee /etc/systemd/system/veranad.service > /dev/null <<EOF
 [Unit]
-Description=Verana Daemon
+Description=Verana node (cosmovisor)
 After=network-online.target
+Wants=network-online.target
 
 [Service]
 User=$USER
-ExecStart=$(which veranad) start
+Environment=DAEMON_NAME=veranad
+Environment=DAEMON_HOME=$HOME/.verana
+Environment=DAEMON_ALLOW_DOWNLOAD_BINARIES=false
+Environment=DAEMON_RESTART_AFTER_UPGRADE=true
+Environment=UNSAFE_SKIP_BACKUP=false
+ExecStart=/usr/local/bin/cosmovisor run start --home $HOME/.verana
 Restart=always
 RestartSec=3
 LimitNOFILE=65535
@@ -191,112 +145,128 @@ WantedBy=multi-user.target
 EOF
 ```
 
-Enable and start the service:
+| Variable | Effect |
+|---|---|
+| `DAEMON_ALLOW_DOWNLOAD_BINARIES=false` | Cosmovisor runs only binaries that you placed yourself |
+| `DAEMON_RESTART_AFTER_UPGRADE=true` | The node restarts with the new binary |
+| `UNSAFE_SKIP_BACKUP=false` | Cosmovisor copies `data/` before each switch that it makes. Keep enough free disk for one copy. |
+
+### 6. Open the P2P port and start
 
 ```bash
+sudo ufw allow OpenSSH
+sudo ufw allow 26656/tcp
+sudo ufw enable
+
 sudo systemctl daemon-reload
-sudo systemctl enable veranad
-sudo systemctl start veranad
-```
-
-## Monitoring and Maintenance
-
-### 1. Check Node Status
-
-```bash
-# Check node status
-veranad status
-
-# Check sync status
-veranad status 2>&1 | jq .SyncInfo
-
-# Check connected peers
-veranad status 2>&1 | jq .NodeInfo
-```
-
-### 2. Monitor Logs
-
-```bash
-# View logs
+sudo systemctl enable --now veranad
 journalctl -u veranad -f
-
-# Filter logs by level
-journalctl -u veranad -f | grep "ERROR"
 ```
 
-### 3. System Monitoring
+The RPC port 26657 listens on `localhost` only and the REST API is off. Do not open them unless you mean to serve others.
+
+### 7. Switch to `v0.10.7`
+
+At height 219020 the node stops with `UPGRADE "v0.10.7" NEEDED at height: 219020`, and `systemd` restarts it again and again. A node that is catching up exits before cosmovisor can switch the binary, so you switch it yourself:
 
 ```bash
-# Install monitoring tools
-sudo apt install -y htop iotop
+sudo systemctl stop veranad
 
-# Monitor system resources
-htop
-iotop
+cd ~/.verana/cosmovisor
+ln -sfn upgrades/v0.10.7 current
+cp ../data/upgrade-info.json upgrades/v0.10.7/
+cd ~
+
+sudo systemctl start veranad
+veranad version
 ```
+
+The version is `v0.10.7` and the height rises past 219020. The `cp` line records the upgrade as done, so that cosmovisor does not repeat it.
+
+### 8. Switch to `v0.10.8`
+
+Testnet moved to `v0.10.8` without a governance upgrade, so the chain does not tell your node when to switch. You set the height yourself, once `current` points to `upgrades/v0.10.7`:
+
+```bash
+export DAEMON_NAME=veranad
+export DAEMON_HOME=$HOME/.verana
+export V8=~/verana-bin/v0.10.8/veranad-linux-$(dpkg --print-architecture)
+
+cosmovisor add-upgrade v0.10.8 $V8 --upgrade-height 709500 --force
+```
+
+It prints `v0.10.8 upgrade binary will switch at height 709500`. This time the node keeps running, so cosmovisor makes the switch itself: a few blocks after that height it backs up the data, switches and restarts the node.
+
+- **`--force` is required.** Without it the command stops with `file already exists`, because step 7 left an `upgrade-info.json`.
+- **Not earlier than step 7.** The governance upgrade overwrites the height that you set before it.
+- **Any height from 669971 to 741000 works.** Blocks 669971 to 741241 hold no transactions, so both versions compute the same state. The range ends earlier because the switch comes a few blocks late. Outside those blocks the two versions can disagree and your node stops.
+- **Keep the RPC port.** Cosmovisor reads the height with `veranad status`. If you changed the RPC port in `config.toml`, set the same one as `node` in `~/.verana/config/client.toml`, or the switch does not happen.
+
+## Verify
+
+```bash
+veranad status | jq .sync_info
+curl -s https://rpc.testnet.verana.network/status | jq -r '.result.sync_info.latest_block_height'
+```
+
+Your node has caught up when `catching_up` is `false` and `latest_block_height` is close to the height of the public node.
 
 ## Troubleshooting
 
-### Common Issues
+| Symptom | Cause | Fix |
+|---|---|---|
+| `wrong Block.Header.AppHash` at block 2 | The node started with a newer binary than `v0.10.6` | Stop the service, put `v0.10.6` in `cosmovisor/genesis/bin/veranad`, run `veranad comet unsafe-reset-all`, start again |
+| `UPGRADE "v0.10.7" NEEDED` and the node restarts in a loop | Normal at height 219020 while the node catches up | Do [step 7](#7-switch-to-v0107) |
+| The height stops rising at 741242 or later, with `wrong Block.Header.LastResultsHash` or `wrong Block.Header.AppHash`. Peers drop | The node still runs `v0.10.7` | [Recover from a late switch](#recover-from-a-late-switch) |
+| No peers | Another node connects from your IP, or port 26656 is blocked outbound | Use one IP per node and check your firewall |
+| `peer is not sending us data fast enough` | A peer is slow and the node drops it | Nothing, while the height keeps rising |
 
-1. **Node Not Syncing**
-   - Check internet connection
-   - Verify peers are connected
-   - Check system resources
-   - Review logs for errors
+:::caution
+`unsafe-reset-all` deletes the chain data and resets the signing state. Never run it on a validator that has already signed blocks.
+:::
 
-2. **High Resource Usage**
-   - Monitor CPU and memory usage
-   - Check disk I/O
-   - Review network bandwidth
-   - Adjust pruning settings if needed
+The `--unsafe-skip-upgrades` flag skips the data migration of an upgrade. It does not fix a sync problem.
 
-3. **Connection Issues**
-   - Check firewall settings
-   - Verify port forwarding
-   - Test network connectivity
-   - Review peer connections
+### Recover from a late switch
 
-4. **State Sync Failures**
-   - Verify trust height and hash
-   - Check RPC server availability
-   - Ensure sufficient disk space
-   - Review state sync logs
-
-## Security Considerations
-
-### 1. Firewall Configuration
+`veranad rollback` undoes the last block. Select `v0.10.8` before you start again, or the old binary repeats the same block:
 
 ```bash
-# Allow only necessary ports
-sudo ufw allow 26656/tcp  # P2P
-sudo ufw allow 26657/tcp  # RPC
-sudo ufw allow 1317/tcp   # API
+sudo systemctl stop veranad
+veranad rollback
+
+export DAEMON_NAME=veranad
+export DAEMON_HOME=$HOME/.verana
+export V8=~/verana-bin/v0.10.8/veranad-linux-$(dpkg --print-architecture)
+cosmovisor add-upgrade v0.10.8 $V8 --upgrade-height 709500 --force
+
+cd ~/.verana/cosmovisor
+ln -sfn upgrades/v0.10.8 current
+cp ../data/upgrade-info.json upgrades/v0.10.8/
+cd ~
+
+sudo systemctl start veranad
 ```
 
-### 2. System Hardening
+## Optional settings
+
+To keep less history state, edit `~/.verana/config/app.toml` and restart:
+
+```toml
+pruning = "custom"
+pruning-keep-recent = "100"
+pruning-interval = "10"
+```
+
+To serve the REST API on `localhost:1317`:
 
 ```bash
-# Update system regularly
-sudo apt update && sudo apt upgrade -y
-
-# Install security updates
-sudo apt install -y unattended-upgrades
-sudo dpkg-reconfigure -plow unattended-upgrades
+sed -i '/^\[api\]/,/^\[/ s/^enable = false/enable = true/' ~/.verana/config/app.toml
+sudo systemctl restart veranad
 ```
 
-## Backup and Recovery
+## Next
 
-### 1. Backup Configuration
-
-```bash
-# Backup node configuration
-tar -czf verana-backup.tar.gz ~/.verana
-```
-
-### 2. Restore from Backup
-
-```bash
-# Restore from backup
-tar -xzf verana-backup.tar.gz -C ~/
-```
+- [Join as a validator](./60-join-validator.md).
+- [Sentry architecture](./70-sentry-architecture.md).
+- Before the next upgrade, add its binary: `cosmovisor add-upgrade <upgrade-name> <path-to-binary>`, with `DAEMON_NAME` and `DAEMON_HOME` set. See [governance and upgrades](../governance/10-proposals.md).

@@ -4,7 +4,7 @@ description: "One organisation agent, several service agents with their own DIDs
 sidebar_position: 22
 persona: vs-builder
 surface: admin-api, frontend
-verified_on: pending (testnet v4, VS Agent 2.0)
+verified_on: pending (testnet v4, VS Agent 2.1)
 ---
 
 # Organisation with child services
@@ -25,13 +25,14 @@ Child agents that resolve as trusted through their parent, each with its own DID
 ## Prerequisites
 
 - The organisation agent trusted, as in the [quickstart](./00-quickstart.mdx), with an active Issuer accreditation on the Service schema.
+- To validate through the agent, that accreditation names the agent's account for two messages: the session message and the validation message. With the session message only, the flow waits in `AWAITING_VALIDATION_TX` until you sign the validation in the frontend.
 - A public origin per child.
 
 ## Steps
 
 ### 1. Deploy a child in delegated mode
 
-Same deployment as any agent, with `AGENT_MODE=delegated`, `AGENT_DELEGATED_PARENT_VS_DID` set to the organisation's DID, and no claims: the parent decides the child's Service claims. The same corporation id, and an account of its own.
+Same deployment as any agent, with `AGENT_MODE=delegated` and `AGENT_DELEGATED_PARENT_VS_DID` set to the organisation's DID. Use the same corporation id and an account of its own, and set `VERANA_CHAIN_ID`. Set the child's `ECS_CLAIMS_SERVICE_*` variables: the child proposes these claims, and the parent decides what it issues.
 
 ### 2. Start the child's onboarding process
 
@@ -41,15 +42,15 @@ Under **Advanced: VS operator delegation** in the join form, name the child's ac
 
 ### 3. Validate on the parent
 
-The parent agent receives the onboarding request. Review it in the frontend's **Pending tasks** or through the parent's flow routes, set the claims of the child's Service credential (name, type, description, logo, terms, privacy), validate. The parent issues the credential over the connection; the child publishes it.
+The parent agent receives the onboarding request with the proposed claims. Review it in the frontend's **Pending tasks** or through the parent's flow routes, then validate. The parent issues the credential over the connection; the child publishes it.
 
 ```bash
 # on the parent
-curl -s http://parent:3000/v2/vt/flows | jq '.items[] | select(.role=="validator")'
-curl -s -X PUT http://parent:3000/v2/vt/flows/<participantSessionId>/claims -H 'content-type: application/json' \
-  -d '{"claims":{"name":"Service A","type":"WEB_PORTAL","description":"…","logoUri":"https://…","minimumAgeRequired":0,"termsAndConditionsUri":"https://…","privacyPolicyUri":"https://…"}}'
+curl -s http://parent:3000/v2/vt/flows | jq '.items[] | select(.role=="validator") | {participantSessionId, flowState, claims}'
 curl -s -X POST http://parent:3000/v2/vt/flows/<participantSessionId>/validate -H 'content-type: application/json' -d '{}'
 ```
+
+To change the claims before you validate, send the whole set with `PUT /v2/vt/flows/<participantSessionId>/claims`, including the `*DigestSri` value of each URI: the parent does not compute digests for claims you send.
 
 ## Verify
 

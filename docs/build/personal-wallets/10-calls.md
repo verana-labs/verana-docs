@@ -15,10 +15,10 @@ Everything a wallet needs is one indexer, public or self-hosted.
 
 ```bash
 curl -s -X POST https://idx.testnet.verana.network/v4/verifiable-trust/resolve -H 'content-type: application/json' \
-  -d '{"did":"did:webvh:…","ecsCredentials":true,"presentations":{"includeInvalid":true},"participations":{"states":["ACTIVE"]}}'
+  -d '{"did":"did:webvh:…","ecsCredentials":true,"presentations":{"unresolvableCredentialIds":true,"invalidCredentialIds":true},"participations":{"states":["ACTIVE"]}}'
 ```
 
-Read `trusted`, `evaluatedAtTime`, `expiresAtTime`; the Service and Organization or Persona claims from `ecsCredentials[]`; the other credentials from `presentations[]` with their invalid and unresolvable ids; the accreditations from `participations[]`.
+Read `trusted`, `evaluatedAtTime`, `expiresAtTime`; the Service and Organization or Persona claims from `ecsCredentials[]`; the other credentials from `presentations[]` with their invalid and unresolvable ids; the accreditations from `participations[]`. A DID that the indexer does not know returns `404` without a `trusted` field: treat it as not trusted.
 
 ## Q2 and Q3: the accreditation for the schema
 
@@ -27,6 +27,8 @@ The credential's schema is known from the offer or request (the schema credentia
 ```bash
 curl -s 'https://idx.testnet.verana.network/v4/participant/list?did=<service did>&role=ISSUER&schema_id=<id>&participant_state=ACTIVE'
 ```
+
+`<id>` is the last part of `credentialSubject.id` in the schema credential, `vpr:verana:<chain-id>:cs:<id>`.
 
 Or read `participations[]` from the resolve response, which answers Q2 and Q3 for every schema at once.
 
@@ -40,7 +42,7 @@ A wallet vendor that wants to depend on nobody runs its own indexer against a no
 
 ## TRQP
 
-The indexer also answers the ToIP Trust Registry Query Protocol. Wallets that already integrate trust registries through TRQP can use it for Q2 and Q3; the resolve endpoint remains richer for Q1.
+The indexer also answers the ToIP Trust Registry Query Protocol. Wallets that already integrate trust registries through TRQP can use it for Q2 and Q3; the resolve endpoint remains richer for Q1. TRQP identifies an entity by the DID of the corporation, not of the service, and answers for the whole corporation: read `corporationId` from the resolve response, get its DID from `/v4/corporation/get/{id}`, and check the service's own participations separately.
 
 ## Next
 

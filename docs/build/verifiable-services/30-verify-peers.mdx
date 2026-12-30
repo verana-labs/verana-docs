@@ -1,39 +1,52 @@
 ---
 title: Verify a peer before you connect
-description: "The trust decision the agent makes for you, the connection acceptance policy, and what to show your users."
+description: "Which trust checks the agent runs on its own, and how your backend checks a new connection."
 sidebar_position: 30
 persona: vs-builder
 surface: admin-api, indexer
-verified_on: pending (testnet v4, VS Agent 2.0)
+verified_on: pending (testnet v4, VS Agent 2.1)
 ---
 
 # Verify a peer before you connect
 
-Your agent never accepts a connection from a service it has not resolved as trusted, and never connects to one. You do not implement this; you need to know what it does, when it makes exceptions, and what your backend learns.
+Your agent runs trust checks on its own at some points, and leaves the decision to your backend at others. This guide shows which is which.
 
-## What the agent checks
+## What the agent checks for you
 
-Before accepting a DIDComm connection from another service, or opening one, the agent resolves the peer's DID: the peer must be a Verifiable Service per the specification, with a valid Service credential and an identity credential, chains intact. A positive answer is cached for a bounded time; a negative one never is. An untrusted peer is refused and your backend sees no connection.
+- **Onboarding and issuance flows.** Before it takes part in a `vt-flow` session, the agent resolves the peer's DID: the peer must be a Verifiable Service, with a trust chain that reaches a production registry. A positive answer is cached for five minutes; a negative one is not cached.
+- **One exception, for validators.** When a pending accreditation on an ECS schema names your agent as validator, it accepts the applicant's onboarding request even though the applicant is not yet verifiable, because the registry, not the peer, established the purpose.
+- **Credentials.** The agent only offers credentials under schemas you are accredited to issue, only requests credentials you are accredited to verify, and refuses offers and requests from peers that are not accredited. See [the trust decision on what you receive](./72-trust-decision.mdx).
 
-The one exception is the validator role: when a pending accreditation on an ECS schema names your agent as validator, it accepts the applicant's connection even though the applicant is not yet verifiable, because the registry, not the peer, established the purpose.
+The flow check needs `VERANA_CHAIN_ID`. Without it the agent logs that the trust gate is disabled and accepts every peer.
 
-## Wallets
+## What it does not check
 
-A connecting wallet is not a service: the specification has the agent ask it to present its ECS User Agent credential before serving it. This is not enforced in VS Agent today, because wallet vendors cannot yet issue that credential; the agent serves connecting wallets and relies on the credential-level checks below. Wallets integrated through OpenID4VC carry no DIDComm connection; the trust check happens on their side, on your DID, before the person accepts.
+VS Agent 2.1 accepts a plain DIDComm connection without resolving the peer. A completed connection is not a sign of trust. Before your service shares data or acts on messages from a new connection, resolve the peer and decide.
 
-## What your backend sees
+A connecting wallet is not a service. The specification has the agent ask it for its ECS User Agent credential; VS Agent does not do this today. Wallets integrated through OpenID4VC carry no DIDComm connection: the trust check happens on their side, on your DID, before the person accepts.
 
-A `didcomm.connections.state-updated` event when a connection completes. Read the connection to learn the peer's DID, then resolve it yourself if you want to show your users who they talk to:
+## Check a new connection
+
+Listen for the `didcomm.connections.state-updated` event. Read the connection to learn the peer's DID, then resolve it:
 
 ```bash
-curl -s http://127.0.0.1:3000/v2/didcomm/connections?state=completed | jq '.items[] | {id, theirDid, didcommVersion}'
+curl -s "http://127.0.0.1:3000/v2/didcomm/connections?state=completed" | jq '.items[] | {id, theirDid, didcommVersion}'
 curl -s -X POST https://idx.testnet.verana.network/v4/verifiable-trust/resolve -H 'content-type: application/json' \
-  -d '{"did":"<theirDid>","ecsCredentials":true}' | jq '{trusted, ecs: [.ecsCredentials[] | {ecsSchema, name: .credentialSubject.name}]}'
+  -d '{"did":"<theirDid>","ecsCredentials":true}' | jq '{trusted, ecs: [.ecsCredentials[]? | {ecsSchema, name: .credentialSubject.name}]}'
 ```
 
-## Issuing and verifying
+If the verdict is not what your service requires, end the connection with `POST /v2/didcomm/connections/<id>/terminate`.
 
-The same principle applies at the credential layer: the agent only offers credentials under schemas you are accredited to issue, only requests credentials you are accredited to verify, and refuses offers and requests from peers that are not. Those checks are described with [the trust decision on what you receive](./72-trust-decision.mdx).
+## Verify
+
+For the testnet ECS ecosystem DID the resolve call prints `"trusted": true`. For a DID that is not a Verifiable Service it does not.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| The log says `[vt-flow] VS-CONN-VS rejected '<did>'` | The peer of a flow did not resolve as a Verifiable Service | The peer has to become trusted; the log line carries the reason |
+| The log says `VERANA_CHAIN_ID not set. The VS-CONN-VS trust gate is disabled` | The agent has no chain id | Set `VERANA_CHAIN_ID` and restart |
 
 ## Next
 

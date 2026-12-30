@@ -1,117 +1,101 @@
 ---
-rework: draft
+title: Prerequisites for running a node
+description: "Install the veranad binary, create an account and get test coins."
+persona: operator
+surface: cli
+verified_on: pending
 ---
 
 # Prerequisites for Running a Node
 
-Before you start running Verana CLI commands or setting up a node, make sure you have installed the required components and configured your environment.
+## Goal
 
----
+You have the `veranad` command line tool, an account, and test coins on that account.
 
-## 1. Install or Update the Veranad Binary
+## Prerequisites
 
-You have two options to install the `veranad` binary:
+- Linux or macOS on `amd64` or `arm64`. The released Linux binary needs glibc 2.34 or later, for example Ubuntu 22.04 or later.
+- `curl` and `jq`.
 
-### **Option A: Download the Latest Binary** (recommended)
-If you prefer the easiest approach, download the precompiled binary:
+## Steps
+
+### 1. Install or Update the Veranad Binary {#1-install-or-update-the-veranad-binary}
+
+This binary is for commands against a network or a local chain. To run a node that syncs a public network, do not use it: follow [Join testnet](./50-join-testnet.md), which starts with an older version.
+
+**Option A: download the release** that testnet and devnet run (`v0.10.8`).
 
 ```bash
-# Pick the environment you want to target (defaulting to testnet here).
-CHAIN_ID="vna-testnet-1"
+# OS is linux or darwin, ARCH is amd64 or arm64
+OS=linux
+ARCH=amd64
+BASE=https://github.com/verana-labs/verana-node/releases/download/v0.10.8
 
-# Fetch the binary manifest
-curl -s https://utc-public-bucket.s3.bhs.io.cloud.ovh.net/$CHAIN_ID/binaries/manifest.json > manifest.json
+curl -fLO $BASE/veranad-$OS-$ARCH
+curl -fsL $BASE/md5sums.txt | grep "veranad-$OS-$ARCH\$" | sed 's|binaries/||' | md5sum -c -
 
-# Get the binary filename for your architecture
-BINARY_FILE=$(jq -r '.["linux-amd64"]' manifest.json)
-
-# Download the binary
-wget https://utc-public-bucket.s3.bhs.io.cloud.ovh.net/$CHAIN_ID/binaries/$BINARY_FILE
-
-# Make it executable
-chmod +x $BINARY_FILE
-
-# Move to system path
-sudo mv $BINARY_FILE /usr/local/bin/veranad
-
-# Verify installation
+chmod +x veranad-$OS-$ARCH
+sudo mv veranad-$OS-$ARCH /usr/local/bin/veranad
 veranad version
 ```
 
-### **Option B: Build from Source** (Developer only)
-If you want to build from source, clone the repository and compile:
+The checksum line must print `OK`. The last command prints `v0.10.8`.
+
+**Option B: build from source.** You need Go 1.26.8, `git`, `make` and `gcc`.
 
 ```bash
-# Make sure that Go 1.26.4+ is installed.
-
-go version
-
 git clone https://github.com/verana-labs/verana-node.git
 cd verana-node
+git checkout v0.10.8
 make install
 
-#Verify installation
-veranad version
-
-#If you get "veranad: command not found" when executing the command, make sure the binary is in your PATH. By default, the binary is installed in ~/go/bin. You can use the following command to locate the binary if it is in another directory
-
-find / -name veranad
-
-# Make sure this directory is included in your PATH
-export PATH=$PATH:~/go/bin
+export PATH=$PATH:$(go env GOPATH)/bin
 veranad version
 ```
 
-See [Run an Isolated Local Node](./20-local-node-isolated.md) for detailed instructions on using helper scripts and building from source.
-
-> **Tip:** Skip this step if the `veranad` binary is already installed and up-to-date.
-
----
-
-## 2. Configure Environment Variables
-
-Set environment variables to target the correct network (testnet, mainnet, or local):
+### 2. Set the variables of your network
 
 ```bash
-USER_ACC="your-account-name"
-USER_ACC_LIT="verana1..."  #Refer to step 3 to obtain this parameter.
-CHAIN_ID="vna-testnet-1"
-NODE_RPC="https://rpc.testnet.verana.network"
+export CHAIN_ID=vna-testnet-1
+export NODE_RPC=https://rpc.testnet.verana.network
 ```
 
----
+For devnet, use `vna-devnet-1` and `https://rpc.devnet.verana.network`.
 
-## 3. Create and Fund an Account
+### 3. Create and Fund an Account {#3-create-and-fund-an-account}
 
-Before you can send transactions or interact with the network, you need an account with tokens.
-
-### Create a New Account
 ```bash
-veranad keys add $USER_ACC --keyring-backend test
+export USER_ACC=my-account
+veranad keys add $USER_ACC --keyring-backend file
 ```
 
-If you already have a passphrase (mnemonic), restore the account:
+The command asks for a passphrase, then prints the address (`verana1...`) and a mnemonic. Write the mnemonic down and keep it offline.
+
+To restore an account from its mnemonic:
+
 ```bash
-SEED_PHRASE_USER_ACC="pink glory help gown abstract eight nice crazy forward ketchup skill cheese"
-echo "$SEED_PHRASE_USER_ACC" | veranad keys add $USER_ACC --recover --keyring-backend test
+veranad keys add $USER_ACC --recover --keyring-backend file
 ```
 
-### List Accounts
+To get test coins, use **Get VNA** in the frontend ([testnet](https://app.testnet.verana.network), [devnet](https://app.devnet.verana.network)). See [Get VNA](../../ecosystems/05-get-started.md#get-vna). The faucet funds the wallet account that you connect, so then use **Send VNA** to move coins to your CLI address. A program can call the [faucet API](../../../reference/faucet-api.md) with its own key.
+
+## Verify
+
 ```bash
-veranad keys list --keyring-backend test
+USER_ADDR=$(veranad keys show $USER_ACC -a --keyring-backend file)
+veranad query bank balance $USER_ADDR uvna --node $NODE_RPC
 ```
 
-### Fund Your Account
-Use the faucet to request tokens (available for testnet and devnet):
-```
-/to verana1sxau0xyttphpck7vhlvt8s82ez70nlzw2mhya0
-```
-*(Replace the address with your account address. You can use the command `veranad keys list --keyring-backend test` to find your address.)*
+The amount is in `uvna`. 1 VNA is 1,000,000 `uvna`.
 
-### Check Account Balance
-```bash
-veranad q bank balance $USER_ACC_LIT uvna --node $NODE_RPC
-```
----
+## Troubleshooting
 
-You are now ready to proceed with node setup and other CLI operations.
+| Symptom | Cause | Fix |
+|---|---|---|
+| `veranad: command not found` after `make install` | The Go binary folder is not on your `PATH` | Add `$(go env GOPATH)/bin` to `PATH` |
+| `version 'GLIBC_2.34' not found` | Your Linux is too old for the release binary | Use Ubuntu 22.04 or later, or build from source |
+
+## Next
+
+- [Use the remote CLI](./30-remote-cli.md).
+- [Join testnet](./50-join-testnet.md).

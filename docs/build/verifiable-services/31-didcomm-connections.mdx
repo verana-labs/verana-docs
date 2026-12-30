@@ -4,7 +4,7 @@ description: "Invitations, connections, messages, sub-connections and referrals,
 sidebar_position: 31
 persona: vs-builder
 surface: admin-api
-verified_on: pending (testnet v4, VS Agent 2.0)
+verified_on: pending (testnet v4, VS Agent 2.1)
 ---
 
 # DIDComm connections between services
@@ -13,27 +13,32 @@ DIDComm is the bootstrap channel of every Verifiable Service. Your agent speaks 
 
 ## How a connection starts
 
-There is no method that returns a bare connection invitation. A connection starts in one of three ways:
+A connection starts in one of four ways:
 
 1. From a **credential offer** or a **presentation request** your backend creates: the agent returns an Out-of-Band invitation and a short URL to encode in a QR code or a link.
 2. From an **invitation sent on an existing connection**: a sub-connection to this agent (a second conversation with the same peer) or a referral to another service's DID.
-3. From a **peer that connects to you**, for instance an applicant starting a flow.
+3. From a **standalone invitation** your backend creates, with no offer or request in it: the agent returns it with a short URL.
+4. From a **peer that connects to you**, for instance an applicant starting a flow.
 
 ```bash
 # a presentation request with no connection yet: the agent returns an invitation
 curl -s -X POST http://127.0.0.1:3000/v2/didcomm/presentation-request -H 'content-type: application/json' \
   -d '{"requestedCredentials":[{"jsonSchemaCredentialId":"https://…/schemas-x-jsc.json","attributes":["name"]}],"didcommVersion":"v2"}' \
   | jq '{proofExchangeId, shortUrl}'
+
+# a standalone invitation, with nothing attached
+curl -s -X POST http://127.0.0.1:3000/v2/didcomm/invitations -H 'content-type: application/json' \
+  -d '{"reusable":false}' | jq '{id, shortUrl}'
 ```
 
-Encode `shortUrl` in a QR code, or build a link your wallet audience opens: the invitation is the `oob` parameter.
+Creating a presentation request needs your own active Verifier accreditation for the schema: see [Verify over DIDComm](./71-verify-didcomm.mdx). Encode `shortUrl` in a QR code, or build a link that carries the invitation in the `oob` parameter.
 
 ## Messages
 
 ```bash
 curl -s -X POST http://127.0.0.1:3000/v2/didcomm/basic-messages -H 'content-type: application/json' \
   -d '{"connectionId":"<id>","content":"Hello from a Verifiable Service"}'
-curl -s http://127.0.0.1:3000/v2/didcomm/basic-messages?connectionId=<id> | jq '.items'
+curl -s "http://127.0.0.1:3000/v2/didcomm/basic-messages?connectionId=<id>" | jq '.items'
 ```
 
 Inbound messages arrive as `didcomm.basic-messages.message-received` events.

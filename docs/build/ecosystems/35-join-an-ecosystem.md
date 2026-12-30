@@ -52,7 +52,7 @@ For a role with an onboarding process, enter the **DID** that will hold the accr
 </Step>
 <Step title="Open role: DID, window and fees" shot="join/tree-self-create">
 
-For an open role you create the participant yourself: the **DID**, the effective window (an empty start means now, an empty end means no end date) and, for an issuer, the validation and verification fees you will charge, in VNA (up to 6 decimals, empty means free). The same **Advanced: VS operator delegation** section is there. **Confirm & Self Create Participant**.
+For an open role you create the participant yourself: the **DID**, the effective window (an empty start means now, an empty end means no end date; if the root participant has an end date, you must give an end date no later than it, and your window cannot start before the root's) and, for an issuer, the validation and verification fees you will charge, in VNA (up to 6 decimals, empty means free). The same **Advanced: VS operator delegation** section is there. **Confirm & Self Create Participant**.
 
 </Step>
 </StepThrough>
@@ -66,8 +66,8 @@ The confirmation dialog shows the transaction, the network fee and who pays it, 
 ## After you submit
 
 - For a role with an onboarding process, your participant appears in the tree under the validator, its onboarding process pending. Pending entries always show, whatever the filters. The validator finds it in its Pending Tasks, and its agent and yours run the evidence conversation. See [Validate applicants](./40-validate-applicants.md).
-- While it is pending, **Cancel Request** on your participant card cancels it and returns the escrowed fees.
-- Once validated, the participant is **active** until its end date. **Renew Onboarding Process** before the end starts a renewal with the same validator.
+- While it is pending, **Cancel Request** on your participant card cancels it. The escrowed fees come back to your corporation, and the deposit for this request stays in your trust deposit, as credit for the next deposit you owe.
+- Once validated, the participant is **active** until its end date. **Renew Onboarding Process** before the end starts a renewal with the same validator. You pay the validation fees and the deposit again. A renewal keeps the fees and discounts of the entry.
 - For an open role, the participant exists at once and is effective from its start; no validation is needed. Tick **Unresolvable services** if its DID does not resolve yet.
 
 <Screenshot name="participants/card-own" alt="The participant card of an active issuer, seen by its own corporation" />

@@ -1,18 +1,16 @@
----
-rework: draft
----
-
 # Getting Started with Verana
 
-The Verana blockchain provides multiple ways to get started based on your use case. This guide will walk you through the following options:
+Choose the guide that matches what you want to do.
 
-1. **Run an Isolated Local Node**  
-   Set up a standalone local development environment to test and experiment without connecting to other networks.
+| You want to | Guide |
+|---|---|
+| Build the node and run your own chain on your computer | [Run an isolated local node](./20-local-node-isolated.md) |
+| Query a public network or send transactions, without a node | [Use the remote CLI](./30-remote-cli.md) |
+| Run a full node on testnet | [Join testnet](./50-join-testnet.md) |
+| Run a full node on devnet | [Join devnet](./40-local-node-join-network.md) |
+| Validate blocks | [Join as a validator](./60-join-validator.md) |
+| Protect a validator from the public internet | [Sentry architecture](./70-sentry-architecture.md) |
 
-2. **Use Remote CLI**  
-   Interact with existing networks (`vna-testnet-1` or `vna-mainnet-1`) using CLI commands remotely.
+Start with the [prerequisites](./12-prerequisites.md): the `veranad` binary and an account.
 
-3. **Run a Local Node That Joins a Network**  
-   Set up a local node that connects to `vna-testnet-1` or `vna-mainnet-1` to participate in the network.
-
-Each section provides step-by-step instructions to get you started!
+Mainnet is not launched. See [environments](../environments/10-environments.md).

@@ -6,14 +6,14 @@ sidebar_position: 24
 
 # Run the visualizer
 
-The Verana Visualizer is a 3D view of a Verana network: ecosystems, participants, services and credentials as entities you can open and trace, with lenses for trust, economics, chain, time, governance and registry. It is a Next.js application that reads the [indexer](./20-indexer.md), the [trust graph](./21-graph-and-search.md), the chain REST API and CometBFT RPC; it never signs anything. The code lives in [`verana-labs/verana-visualizer`](https://github.com/verana-labs/verana-visualizer) and the specification in [`verana-spec/v4/verana-visualizer`](https://github.com/verana-labs/verana-spec/tree/main/v4/verana-visualizer).
+The Verana Visualizer is a 3D view of a Verana network: ecosystems, participants, services and credentials as entities you can open and trace, with lenses for network, trust, economics, chain, time, governance and registry. It is a Next.js application that reads the [indexer](./20-indexer.md), the [trust graph](./21-graph-and-search.md), the chain REST API and CometBFT RPC; it never signs anything. The code lives in [`verana-labs/verana-visualizer`](https://github.com/verana-labs/verana-visualizer) and the specification in [`verana-spec/v4/verana-visualizer`](https://github.com/verana-labs/verana-spec/tree/main/v4/verana-visualizer).
 
 The Verana team runs it at `vis.testnet.verana.network` and `vis.devnet.verana.network`. Run your own when you want a private network, a pinned version, or a public view of your own network.
 
 ## What you need
 
-- A network to point at: its chain id, a CometBFT RPC endpoint, a REST endpoint and an indexer (v2 or later, the `/v4` API).
-- Optionally the trust graph and the frontend of the same network, for traces, search and deep links.
+- A network to point at: its chain id, a CometBFT RPC endpoint, a REST endpoint and an [indexer](./20-indexer.md) v3 (the `/v4` API).
+- The trust graph and the frontend of the same network, for traces, search and deep links. They are optional in the settings only when your indexer is at `idx.<network>.verana.network`.
 - Docker, or a Kubernetes cluster with Helm, or Node.js 24 with Corepack to build from source.
 
 ## Release artifacts
@@ -40,7 +40,7 @@ The image is built once and configured at start: every `NEXT_PUBLIC_*` variable 
 
 ### Optional
 
-When the indexer is at `idx.<network>.verana.network`, these default to the matching Verana hosts. On any other indexer host, the graph and frontend URLs are required.
+When the indexer is at `idx.<network>.verana.network`, these default to the matching Verana hosts. On any other indexer host, the chain name, the graph URL and the frontend URL are required.
 
 | Variable | Default | Effect |
 |---|---|---|
@@ -94,7 +94,7 @@ helm install verana-visualizer oci://registry-1.docker.io/veranalabs/verana-visu
   --version v2.0.0 -n verana --create-namespace -f values-testnet.yaml
 ```
 
-The chart refuses to render without the four required variables and at least one ingress host. Its own [values reference](https://github.com/verana-labs/verana-visualizer/blob/main/charts/README.md) lists the image, service, ingress, resources and probe settings; `charts/values-devnet.yaml` and `charts/values-testnet.yaml` in the repository are the values the Verana team starts from.
+The chart refuses to render without the four required variables and at least one ingress host. Its own [values reference](https://github.com/verana-labs/verana-visualizer/blob/v2.0.0/charts/README.md) lists the image, service, ingress, resources and probe settings; `charts/values-devnet.yaml` and `charts/values-testnet.yaml` in the repository are the values the Verana team starts from.
 
 Upgrade by changing `--version` (and nothing else): the image tag follows the chart version.
 
@@ -109,7 +109,7 @@ cp env.example .env.local
 pnpm dev
 ```
 
-`env.example` points at testnet. `pnpm build` then `pnpm start` runs the production build; `pnpm test` runs the unit tests and `pnpm e2e` the browser tests against recorded devnet and testnet responses.
+`env.example` points at testnet. `pnpm build` then `pnpm start` runs the production build; `pnpm test` runs the unit tests and `pnpm e2e` the browser tests against recorded responses.
 
 ## Check it works
 
@@ -122,7 +122,7 @@ pnpm dev
 | Symptom | Cause |
 |---|---|
 | The container exits with `FATAL: missing required environment variables` | One of the four required variables is empty. |
-| The page fails with `NEXT_PUBLIC_VERANA_GRAPH_URL is required when the indexer is not idx.<net>.verana.network` | The indexer is on your own host, so the graph and frontend URLs can't be derived. Set them. |
+| The page fails with `NEXT_PUBLIC_VERANA_CHAIN_NAME (or legacy NEXT_PUBLIC_CHAIN_NAME) is required`, or `NEXT_PUBLIC_VERANA_GRAPH_URL is required when the indexer is not idx.<net>.verana.network` | The indexer is on your own host, so the chain name and the graph and frontend URLs can't be derived. Set all three. |
 | The scene is empty and the indexer dot is red | `NEXT_PUBLIC_VERANA_INDEXER_BASE_URL` is wrong or the indexer is down; it must be the base URL, without `/v4`. |
 | Traces and search fail but the scene loads | The trust graph is unreachable. |
 | The block height doesn't move | The RPC endpoint is unreachable, or the chain is halted. |

@@ -1,85 +1,34 @@
-
-
 # Verana Devnet
 
-**Chain ID:** `vna-devnet-1`  
-**Status:** Live  
-**Token:** VNA
+Devnet is for integration work. It receives new versions first and can be reset without notice. Its coins have no value.
 
-## Endpoints
+| | Value |
+|---|---|
+| Chain id | `vna-devnet-1` |
+| Coin | VNA (`uvna`, 1 VNA = 1,000,000 `uvna`) |
+| Node version | `v0.10.8` |
+| Genesis | 15 October 2026, 13:09 UTC, version `v0.10.6` |
+| Upgrade `v0.10.7` | height 213499 |
+| RPC | `https://rpc.devnet.verana.network` |
+| REST API | `https://api.devnet.verana.network` |
+| Indexer | `https://idx.devnet.verana.network` |
+| Trust graph | `https://graph.devnet.verana.network` |
+| Search | `https://search.devnet.verana.network` |
+| Frontend (**Get VNA** for test coins) | `https://app.devnet.verana.network` |
+| Faucet API | `https://faucet.devnet.verana.network/v1/info` |
+| Visualizer | `https://vis.devnet.verana.network` |
+| Explorer | `https://explorer.devnet.verana.network` |
+| Genesis file | `https://utc-public-bucket.s3.bhs.io.cloud.ovh.net/vna-devnet-1/config/genesis.json` |
+| ECS ecosystem DID ([who runs what](../../../understand/network/who-runs-what.md)) | `did:webvh:QmS9A72aycFgQV18yAQ5yByhFuuAw4CWmCMfskd8YzczwG:council.devnet.verana.network` |
 
-| Endpoint Type | URL(s) |
-|---------------|--------|
-| **RPC** | https://rpc.devnet.verana.network |
-| **REST API** | https://api.devnet.verana.network |
-| **Indexer** | https://idx.devnet.verana.network |
-| **Trust graph** | https://graph.devnet.verana.network |
-| **Search** | https://search.devnet.verana.network |
-| **Faucet** | https://faucet.devnet.verana.network |
-| **ECS ecosystem DID** (the Verana Council's VS Agent, see [Who runs what](../../../understand/network/who-runs-what.md)) | `did:webvh:QmS9A72aycFgQV18yAQ5yByhFuuAw4CWmCMfskd8YzczwG:council.devnet.verana.network` |
-| **Explorer** | https://explorer.devnet.verana.network |
-| **Frontend** | https://app.devnet.verana.network |
+## Peers
 
-## Consensus Parameters
+```bash
+curl -s https://utc-public-bucket.s3.bhs.io.cloud.ovh.net/vna-devnet-1/persistent_peers/persistent_peers.json | jq -r '.persistent_peers'
+```
 
-| Parameter | Value |
-|-----------|-------|
-| Average Block Time | ~5 seconds |
-| Max Block Size | 22,020,096 bytes |
-| Max Gas Per Block | Unlimited (-1) |
+To run a node, see [Join devnet](../run-a-node/40-local-node-join-network.md).
 
-## Economic Parameters
+## Parameters
 
-| Parameter | Value |
-|-----------|-------|
-| Current Inflation Rate | 13% |
-| Min Inflation Rate | 7% |
-| Max Inflation Rate | 20% |
-| Rate Change | 13% |
-| Goal Bonded | 67% |
-| Blocks Per Year | 6,311,520 |
-
-## Staking Parameters
-
-| Parameter | Value |
-|-----------|-------|
-| Bond Denom | uvna (micro-VNA) |
-| Unbonding Time | 21 days (1,814,400s) |
-| Min Commission Rate | 0% |
-| Max Validators | 100 |
-
-## Distribution Parameters
-
-| Parameter | Value |
-|-----------|-------|
-| Community Tax | 2% |
-| Base Proposer Reward | 0% |
-| Bonus Proposer Reward | 0% |
-
-## Governance Parameters
-
-| Parameter | Value |
-|-----------|-------|
-| Min Deposit | 10,000,000 uvna |
-| Expedited Min Deposit | 50,000,000 uvna |
-| Voting Period | 1209600s (14 days) |
-| Expedited Voting Period | 24 hours (86400s) |
-| Deposit Period | 259200s (3 days) |
-| Quorum | 33.4% |
-| Threshold | 50% |
-| Veto Threshold | 33.4% |
-| Min Deposit Ratio | 1% |
-
-## Slashing Parameters
-
-| Parameter | Value |
-|-----------|-------|
-| Signed Blocks Window | 100 |
-| Min Signed Per Window | 50% |
-| Downtime Jail Duration | 10 minutes (600s) |
-| Double Sign Slash | 5% |
-| Downtime Slash | 1% |
-
-## Registry parameters
-
-Read from the indexer: `/v4/trust-deposit/params`, `/v4/credential-schema/params`, `/v4/participant/params` on `https://idx.devnet.verana.network`. Devnet runs v4 and is reset without notice.
+See [network parameters](../../../reference/network/parameters.md).

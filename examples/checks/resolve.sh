@@ -8,5 +8,5 @@ body=$(curl -sS --max-time 30 -X POST "$IDX/v4/verifiable-trust/resolve" -H 'con
 trusted=$(echo "$body" | jq -r '.trusted')
 case "$EXPECT:$trusted" in
   trusted:true|untrusted:false) echo "ok   $DID trusted=$trusted"; exit 0 ;;
-  *) echo "FAIL $DID expected $EXPECT, got trusted=$trusted"; echo "$body" | jq -c '{evaluatedAtTime, expiresAtTime, invalid: [.presentations[]?.invalidCredentialIds[]?]}'; exit 1 ;;
+  *) echo "FAIL $DID expected $EXPECT, got trusted=$trusted"; echo "$body" | jq -c '{evaluatedAtTime, expiresAtTime, corporationId}'; exit 1 ;;
 esac

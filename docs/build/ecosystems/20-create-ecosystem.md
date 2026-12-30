@@ -33,16 +33,31 @@ verified_on: 2026-10-14 (testnet v0.10.6, frontend 0.18)
 
 <Screenshot name="ecosystems/edit-config" alt="The Edit Configuration form of an ecosystem" />
 
-5. **Archive** when the ecosystem retires: it stays readable, existing accreditations run to their end, nobody new can join. **Unarchive** is possible.
+5. **Archive** when the ecosystem retires, **Unarchive** to bring it back. Only the controlling corporation can do either. Read [what archiving does](#archiving) first.
 
 The **Ecosystems** page lists the ecosystems your corporation owns or joined, with their schemas and figures.
 
 <Screenshot name="ecosystems/list" alt="The Ecosystems page listing the corporation's ecosystem" />
 
+## Archiving
+
+Archiving puts a flag and a date on the ecosystem entry. It does not delete anything.
+
+- The entry, its governance framework, its schemas and its accreditations stay on the registry and stay readable.
+- The frontend marks the ecosystem **Archived**, and **Discover & Join** turns off its **Join** buttons.
+- When the indexer resolves the ecosystem's DID, it leaves archived ecosystems out unless the request asks for them.
+- VS Agent 2.1.0 stops offering the ecosystem's schemas over OpenID4VC. A running agent can go on offering them until it restarts.
+
+:::warning
+Archiving does not close the ecosystem on the chain. The chain does not check the flag when someone joins, renews, or records an issuance or a verification. To stop an accreditation, [revoke it](./41-revoke-slash-repay.md) or set its end date.
+:::
+
+A credential schema has the same **Archive** action, with the same limit.
+
 ## Verify
 
 ```bash
-curl -s 'https://idx.testnet.verana.network/v4/ecosystem/get/<id>?gf_data=true' | jq '{id, did, active_version, gf: .gf_data}'
+curl -s 'https://idx.testnet.verana.network/v4/ecosystem/get/<id>?gf_data=all' | jq '.ecosystem | {id, did, active_version, versions}'
 ```
 
 The [trust graph](https://search.testnet.verana.network) lists the ecosystem once the indexer has resolved its DID.

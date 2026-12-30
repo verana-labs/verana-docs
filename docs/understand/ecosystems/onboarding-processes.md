@@ -13,23 +13,23 @@ sequenceDiagram
   participant A as Applicant (corporation and its agent)
   participant R as Registry
   participant V as Validator (agent and operator)
-  A->>R: start the onboarding process (entry created, pending, fees escrowed)
+  A->>R: start the onboarding process (entry pending, fee escrowed)
   R-->>V: notification through the indexer
   A->>V: connect over DIDComm, onboarding request
   V->>A: evidence steps, possibly out-of-band links
-  V->>R: set the entry to validated (fees released, window starts)
+  V->>R: set the entry to validated (fee released, window starts)
   V->>A: credential, when the role is holder
   Note over A,V: the connection stays open for later updates
 ```
 
 ## Steps
 
-1. **Application on the registry.** The applicant creates the entry in a pending state, naming the validator and the DID it wants accredited. The validator's fee, plus the applicant's share of trust deposit, is escrowed.
+1. **Application on the registry.** The applicant creates the entry in a pending state, naming the validator and the DID it wants accredited. The validator's fee is held in escrow, and the applicant's share of trust deposit goes into its deposit right away.
 2. **Conversation between agents.** The applicant's agent connects to the validator's agent and sends an onboarding request. The validator checks that a pending entry names it, so the purpose of the connection is established from the registry and not from the peer's word. The governance framework decides what follows: forms, documents, identity checks, each possibly as a link the applicant completes outside the agents.
-3. **Validation on the registry.** When satisfied, the validator sets the entry to validated. The escrowed fee is released to the validator, the applicant's trust deposit grows, and the accreditation's window starts.
+3. **Validation on the registry.** When satisfied, the validator sets the entry to validated. The escrowed fee is released to the validator, a share of it goes into the validator's trust deposit, and, on a first validation, the accreditation's window starts.
 4. **Issuance, for holders.** When the validated role is holder, the validator issues the credential over the same connection, and the applicant's agent publishes it.
 
-An applicant can cancel its pending request and recover the escrow. An application that is not validated in time expires.
+An applicant can cancel its pending request and recover the escrowed fee. The part already added to its trust deposit stays there, as credit for the next deposit it owes. A validator that refuses an application does not record the refusal on the registry: the entry stays pending until the applicant cancels it.
 
 ## Renewal
 
@@ -40,10 +40,10 @@ An accreditation with a validity period must be renewed before it ends. Renewal 
 | Schema mode | Validator |
 |---|---|
 | Ecosystem onboarding process | the ecosystem's root entry, operated by the controlling corporation |
-| Grantor onboarding process | an accredited issuer grantor or verifier grantor |
+| Grantor onboarding process | an accredited issuer grantor or verifier grantor. The grantors themselves are validated by the ecosystem |
 | Issuer onboarding process (holders) | the issuer that will issue the credential |
 
-The validator's side is a workflow in its agent and its frontend: a pending task appears, the operator reviews the evidence the agent collected, and validates or rejects. The applicant's side is handled by its agent once the application is on the registry.
+The validator's side is a workflow in its agent and its frontend: a pending task appears, the operator reviews the evidence the agent collected, and validates or refuses. The applicant's side is handled by its agent once the application is on the registry.
 
 ## Where next
 

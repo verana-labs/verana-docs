@@ -12,7 +12,7 @@ description: The DIDComm protocol that runs onboarding processes and credential 
 | Flow | When | On-chain anchor |
 |---|---|---|
 | Onboarding process | The schema's onboarding mode for the requested role is an onboarding process (ecosystem or grantor). | The applicant creates the participant entry in `PENDING` (`StartParticipantOP`) before connecting; the validator sets it to `VALIDATED`. A credential is issued only when the validated role is `HOLDER`. |
-| Direct issuance | The applicant already holds the participant entry (or the schema is permissionless for holders) and asks an authorized issuer for the credential. | None beyond the issuer's accreditation. |
+| Direct issuance | The applicant is a holder, the schema is permissionless for holders (`holder_onboarding_mode` is `PERMISSIONLESS`), and it asks an authorized issuer for the credential. | None beyond the issuer's accreditation. |
 
 In OPEN mode nothing runs over `vt-flow`: the applicant self-creates its participant entry on chain.
 
@@ -20,12 +20,15 @@ In OPEN mode nothing runs over `vt-flow`: the applicant self-creates its partici
 
 | Message | Direction | Purpose |
 |---|---|---|
-| `onboarding-request` | applicant to validator | Names the pending participant entry (`participant_session_id`) and proposes claims. Resent unchanged after a reconnection. |
-| `issuance-request` | applicant to validator | Asks for a credential of a schema the applicant is entitled to. |
+| `onboarding-request` | applicant to validator | Names the pending participant entry (`participant_id`) and the session (`participant_session_id`), and proposes claims. Resent unchanged after a reconnection. |
+| `issuance-request` | applicant to validator | Asks for a credential of a schema (`schema_id`) the applicant is entitled to. |
 | `oob-link` | validator to applicant | A link the applicant completes out of band (forms, documents, identity checks). Puts the flow in `OOB_PENDING`. |
 | `validating` | validator to applicant | The validator resumed off-chain validation. |
 | Issue Credential 2.0 | validator to applicant | The credential, once the entry is validated or the issuance request accepted. |
-| `CRED_STATE_CHANGE` | validator to applicant | A later update, today `REVOKED`: the applicant removes the linked presentation and deletes the credential. |
+| `credential-state-change` | validator to applicant | A later update, today `REVOKED`: the applicant removes the linked presentation and deletes the credential. |
+| `problem-report` (Report Problem 1.0) | both | Refuses or ends a step, with a `vt-flow.*` code. |
+
+The protocol URI is `https://didcomm.org/vt-flow/1.0`.
 
 The validator accepts a connection from a not-yet-verifiable applicant only when a pending participant entry on an ECS schema names the validator, so the purpose is established from the registry and not from the peer's claim.
 
@@ -43,10 +46,11 @@ The validator accepts a connection from a not-yet-verifiable applicant only when
 | `VALIDATED_PENDING_CLAIMS` | validator | Validated, role `HOLDER`, claims missing or invalid; waits for `editCredentialClaims` then `validateFlow` |
 | `CRED_OFFERED` | both | Issue Credential 2.0 in flight |
 | `COMPLETED` | both | Credential accepted; the connection stays open for updates; a renewal re-enters from here |
-| `CRED_REVOKED`, `PARTICIPANT_REVOKED`, `PARTICIPANT_SLASHED` | both | Post-issuance outcomes |
+| `CRED_REVOKED` | both | The credential was revoked. A renewal can still re-enter from here. |
+| `PARTICIPANT_REVOKED`, `PARTICIPANT_SLASHED` | both | The participant entry was revoked or slashed. Terminal. |
 | `TERMINATED_BY_VALIDATOR`, `TERMINATED_BY_APPLICANT`, `ERROR` | both | Terminal |
 
-Connection state is tracked separately: `NOT_CONNECTED`, `ESTABLISHED`, `TERMINATED`. After a reconnection the applicant resends its request with the same `participant_session_id` and the validator reassigns the flow to the new connection.
+Connection state is tracked separately: `NOT_CONNECTED`, `ESTABLISHED`, `TERMINATED`. After a reconnection the applicant resends its request with the same `participant_session_id` and the validator reassigns the flow to the new connection. Since VS Agent 2.1, a validated `HOLDER` applicant can also reconnect to collect an essential credential that was not delivered.
 
 ## Where the Admin API drives it
 

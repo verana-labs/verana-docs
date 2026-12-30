@@ -11,4 +11,4 @@ Because accreditations and credentials are public, trust becomes searchable: fin
 3. [TRQP](./trqp.md)
 4. [MCP and AI discovery](./mcp.md)
 
-Try it live: the discovery questions on the [playground home](https://playground.testnet.verana.network).
+Try it live: [search on testnet](https://search.testnet.verana.network).

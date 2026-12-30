@@ -62,7 +62,7 @@ The same grant form as on the Operators tab, as a proposal.
 </Step>
 </StepThrough>
 
-With threshold one and a single member, a proposal you submit executes at once. With more members it waits for the votes, then anyone can execute it.
+With threshold one, a single member and a minimum execution period of zero (the default), a proposal you submit executes at once. With more members it waits for the votes, then anyone can execute it.
 
 ## Agents are different
 

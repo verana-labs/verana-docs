@@ -1,19 +1,19 @@
----
-rework: draft
----
-
 # Testing the Chain
 
-Run tests using the following commands:
+Run the tests of the node in a clone of [verana-node](https://github.com/verana-labs/verana-node). You need Go 1.26.8, `make` and `gcc`.
 
-### Run All Tests
+Run the unit tests:
+
 ```bash
 make test
 ```
 
-### Run Tests with Coverage
+Run the tests with coverage:
 
 ```bash
 make test-coverage
-open coverage.html
 ```
+
+The report is written to `coverage.html`. Open it in a browser.
+
+For end-to-end journeys against a running chain, see the [test harness](./30-test-harness.md).

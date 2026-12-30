@@ -12,6 +12,12 @@ sidebar_position: 2
 | testnet | the network everyone builds and demonstrates on; public indexer, frontend, faucet, playground, demo casts | stable within a version; coin has no value | v4 from 13 October 2026 |
 | mainnet | production | | planned for 2027 |
 
+```mermaid
+flowchart LR
+  DEV[devnet<br/>integration work] -->|new versions arrive here first| TEST[testnet<br/>build and demonstrate]
+  TEST -->|planned| MAIN[mainnet<br/>production]
+```
+
 Testnet is where the guides in this documentation are verified, and where the playground, the demo ecosystems and the listed wallets run. Its coin is free from the faucet. Endpoints, chain identifiers and peers are in [Environments and endpoints](../../build/run-infrastructure/environments/10-environments.md).
 
 The services that come with devnet and testnet (the ECS ecosystem, the playground, the demos) each belong to a corporation: [Who runs what on devnet and testnet](./who-runs-what.md).

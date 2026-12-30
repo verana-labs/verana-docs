@@ -37,14 +37,14 @@ flowchart LR
 
 The registry is a public blockchain, the Verana network, built with the Cosmos SDK. Anyone can run a node, an indexer, a graph or the frontend; the public instances are a convenience, not a dependency. Transaction fees are paid in the network's coin; business fees between participants can be priced in that coin, in a value-stable trust unit, or in fiat settled off chain.
 
-Governance of the network, and of the ECS ecosystem that anchors identity, is the responsibility of the Verana Council, a body of founding organisations. Specifications and software are open source and stewarded by the Verana Foundation.
+In v4, network decisions are on-chain proposals voted by validators and the holders who delegate to them. The Verana Council, a body of founding organisations, controls the ECS ecosystem that anchors identity and drafts the [network governance documents](https://github.com/verana-labs/verana-council-gov), which are drafts until they are ratified. Specifications and software are open source.
 
 ## What is live
 
 | | State |
 |---|---|
-| Specifications | Verifiable Trust v4 and Verifiable Public Registry v4 are stable; component specifications are at draft stage and tracked in verana-spec |
-| Testnet | v4 from 13 October 2026, with public indexer, frontend, faucet and playground |
+| Specifications | Verifiable Trust v4 and Verifiable Public Registry v4 are stable. The component specifications in verana-spec are drafts |
+| Testnet | v4, started on 13 October 2026, with public indexer, frontend, faucet and playground |
 | Devnet | v4, used for integration work |
 | Mainnet | planned for 2027 |
 

@@ -17,4 +17,4 @@ Verana is open, public trust infrastructure. Ecosystems publish who may issue an
 | [Discovery](./discovery/index.md) | Indexing, the trust graph, TRQP, discovery for AI agents through MCP. |
 | [The network](./network/index.md) | The Verifiable Public Registry, environments, versions. |
 
-Every page ends with two links: try the concept live on the [playground](https://playground.testnet.verana.network), and read the clause of the specification it comes from.
+Pages end with where to go next. Many also link to a live example on the [playground](https://playground.testnet.verana.network) or name the part of the specification they come from.

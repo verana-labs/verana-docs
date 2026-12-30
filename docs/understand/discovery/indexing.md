@@ -35,7 +35,7 @@ For every DID it meets it performs trust resolution and records the verdict, the
 
 ## Why run your own
 
-The public indexer is a convenience. A wallet vendor, a service operator or an auditor that wants to depend on nobody runs its own indexer against its own node: the data is public, the computation is deterministic, and two indexers agree. That is also what makes search results on Verana unmanipulable: they rest on verifiable data.
+The public indexer is a convenience. A wallet vendor, a service operator or an auditor that wants to depend on nobody runs its own indexer against its own node: the data is public and the rules are specified, so two indexers agree when they see the same registry and the same published documents. Search results on Verana rest on data you can verify yourself.
 
 ## Where next
 

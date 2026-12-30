@@ -13,15 +13,14 @@ Everything specific to AWS happens before the [Helm install](./12-kubernetes-hel
 
 ## Steps
 
-1. **Cluster.** Create an EKS cluster with one managed node group of two small nodes (`t3.medium` is enough for a few agents) and the EBS CSI driver add-on, which provides the `gp3` storage class the agent volume uses. With eksctl: `eksctl create cluster --name agents --region eu-west-1 --nodes 2 --node-type t3.medium` then `eksctl create addon --name aws-ebs-csi-driver --cluster agents`.
-2. **Ingress controller.** Install ingress-nginx with a Service of type `LoadBalancer`; AWS provisions a Network Load Balancer. Read its DNS name from the Service.
+1. **Cluster.** Create an EKS cluster with one managed node group of two small nodes, for example `t3.medium`, and the EBS CSI driver add-on with the IAM permissions it needs. With eksctl: `eksctl create cluster --name agents --region eu-west-1 --nodes 2 --node-type t3.medium` then `eksctl create addon --name aws-ebs-csi-driver --cluster agents --region eu-west-1`.
+2. **Ingress controller.** Install ingress-nginx with a Service of type `LoadBalancer`; add the annotation `service.beta.kubernetes.io/aws-load-balancer-type: nlb` to that Service so AWS provisions a Network Load Balancer. Read its DNS name from the Service.
 3. **DNS.** In Route 53, create a CNAME (or alias) `agent.example.com` to the load balancer name.
-4. **cert-manager.** Install cert-manager and a `ClusterIssuer` for Let's Encrypt with the HTTP-01 solver on class `nginx`.
-5. **Storage class.** Set `storage.storageClassName: gp3` in your values.
+4. **cert-manager.** Install cert-manager and a `ClusterIssuer` for Let's Encrypt with the HTTP-01 solver on class `nginx`. Name it `letsencrypt-prod`, or set `ingress.clusterIssuer` in your values.
+5. **Storage class.** The add-on creates no `gp3` storage class: create one for the `ebs.csi.aws.com` provisioner. Then set both `storage.storageClassName` and `database.storage.storageClassName` to `gp3` in your values.
 6. Continue with [Deploy on Kubernetes with Helm](./12-kubernetes-helm.mdx).
 
 ## Notes
 
-- Keep the admin API internal (the default). Your backend runs in the same cluster or VPC and reaches `agent.agents.svc:3000`.
+- Keep the admin API internal (the default). Your backend runs in the same cluster, reaches `agent.agents.svc:3000`, and must be inside `adminApiTrustedNetworks`.
 - Secrets: store the mnemonic in AWS Secrets Manager and sync it with External Secrets Operator, or create the Kubernetes Secret from your pipeline.
-- Cost: two small nodes and one NLB are the whole bill for a handful of agents.

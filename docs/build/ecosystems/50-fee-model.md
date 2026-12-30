@@ -15,15 +15,24 @@ Fees are set on accreditations, not on the ecosystem: the root sets what the eco
 
 | Fee | Set on | Paid by | When |
 |---|---|---|---|
-| Validation | the validator's accreditation | the applicant | at application, released on validation |
+| Validation | the validator's accreditation | the applicant | escrowed at application, paid to the validator on validation |
 | Issuance | every accreditation above the issuer | the issuer | per credential issued |
-| Verification | every accreditation above the verifier, plus the issuer of the credential | the verifier | per credential verified |
+| Verification | every accreditation above the verifier, the issuer of the credential and every accreditation above that issuer, each paid once | the verifier | per credential verified |
 
-Validators may grant a discount on issuance and verification fees to an applicant when validating it.
+A validator can grant a discount on issuance and verification fees when it first validates an applicant. The discount of the paying issuer or verifier applies to every fee in the payment.
 
 ## What is added on top
 
-Every fee paid adds a network-defined share to the payer's trust deposit, and a share of every amount received goes to the recipient's deposit. When a wallet takes part, two further shares reward the wallet and the user agent. So a fee of 15 costs the payer about 18.75 at today's rates, and leaves a recipient with 95 percent liquid.
+On each issuance or verification payment, with the testnet values:
+
+- the recipient gets 95 percent of its fee in its account;
+- the payer adds 5 percent of the fee to the recipient's trust deposit, and another 5 percent to its own;
+- when the payment names a user agent, the payer adds a 10 percent reward for it;
+- when it names a wallet agent, the payer adds another 10 percent.
+
+So a fee of 15 costs the payer about 15.75, or about 18.75 when both a user agent and a wallet agent take part. The network sets these rates.
+
+A validation fee works the same way: the applicant pays 5 percent on top, which goes to its own trust deposit, and 5 percent of the fee goes to the validator's trust deposit.
 
 ## Preview the distribution
 
@@ -31,7 +40,7 @@ Every fee paid adds a network-defined share to the payer's trust deposit, and a 
 curl -s 'https://idx.testnet.verana.network/v4/participant/beneficiaries?issuer_participant_id=<id>' | jq
 ```
 
-The frontend shows the same on the participant detail card.
+The frontend shows the distribution on the participant card, for schemas priced in the native coin.
 
 ## Pricing asset
 
@@ -39,7 +48,9 @@ The schema fixes it at creation. The native coin is what the frontend supports f
 
 ## Change fees
 
-Fees on an accreditation are set at validation (or self-creation). To change the root's fees, validate again with a renewal, or create a new root for a new window.
+The fees of an accreditation are set once: by the validator at the first validation, or by the owner at creation for a root or a self-created entry. A renewal cannot change them.
+
+To change them, you need a new accreditation. For a root, set an end date on the current one and create a new root from that date. Entries under the old root keep its fees until they join again under the new one. See [one accreditation at a time](./31-root-participants-grantors.md#one-accreditation-at-a-time).
 
 ## Next
 

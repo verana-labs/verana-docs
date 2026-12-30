@@ -17,11 +17,11 @@ In the frontend, grant the operator account the message types the agent's job re
 
 ## What a refusal looks like
 
-A tool call outside the authorization is not advertised in the first place. A call that reaches the chain and fails authorization comes back with the chain's error, named as such. A spending limit reached fails the same way until the period resets.
+A tool call outside the authorization is not advertised in the first place. A call that reaches the chain and fails authorization comes back with the chain's error, named as such. A spending limit reached fails the same way, until the period resets if the grant has one.
 
 ## Human in the loop
 
-Delegation on the registry is durable and public: it says what the operator may do at all. Approval of one specific action by an accountable human is the agent runtime's job, a consent gate in front of the tool call; the two layers compose, and the roadmap's delegation work formalises the second.
+Delegation on the registry is durable and public: it says what the operator may do at all. Approval of one specific action by an accountable human is the agent runtime's job, a consent gate in front of the tool call; the two layers work together.
 
 ## Next
 

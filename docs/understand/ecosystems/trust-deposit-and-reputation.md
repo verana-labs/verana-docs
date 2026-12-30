@@ -6,31 +6,36 @@ sidebar_position: 7
 
 # Trust deposit, slashing and reputation
 
-:::warning Being reworked for v5
-The trust deposit mechanics below are those of v4. The tokenomics are being redesigned for v5, and the deposit's growth, yield and slashing economics will change; see the note on [the business model](./business-model.md).
+:::warning Tokenomics will change after v4
+The trust deposit mechanics below are those of v4. See the note on [the business model](./business-model.md).
 :::
 
-Every corporation on the registry has one trust deposit. It is not paid in up front; it grows as the corporation acts: a share of every fee it pays and every fee it receives is set aside in it. It cannot be withdrawn in v4. It is the corporation's skin in the game, and it is what an ecosystem or the network can take away when the rules are broken.
+Every corporation on the registry has one trust deposit. It is not paid in up front; it grows as the corporation acts: a share of every fee it pays and every fee it receives is set aside in it. You cannot withdraw it in v4. It is the corporation's stake, and it is what an ecosystem or the network can take away when the rules are broken.
 
 ```mermaid
 flowchart LR
   F[Fees paid and received] -->|a share of each| D[Trust deposit<br/>one per corporation]
-  D -->|ecosystem slash| S1[Burned]
-  D -->|network slash| S2[Burned]
-  S1 & S2 -->|repayment| D
+  D -->|ecosystem slash| S[Burned]
+  D -->|network slash| S
+  C[Corporation balance] -->|repayment| D
+  D -->|yield, when there is some| C
 ```
 
 ## How it grows
 
-Onboarding processes grow the deposits of both applicant and validator. Issuance and verification fees grow the deposits of every party in the tree that received a share, and of the wallets that took part. Registering accreditations grows the deposit of the corporation that executes the transaction. The share is a network parameter, five percent at the time of writing.
+Onboarding processes grow the deposits of both applicant and validator. Issuance and verification fees grow the deposit of the payer, of every party in the tree that received a share, and of the rewarded wallets. The share is a network parameter, five percent on testnet. Creating an accreditation without a fee adds nothing.
+
+## Yield
+
+The specification lets a share of block rewards flow to trust deposits, up to a maximum yearly rate. A corporation can reclaim that gain, while the deposit itself stays locked. Testnet and devnet have no funding set up for it today, so deposits there earn nothing.
 
 ## Two levels of slashing
 
-An ecosystem may slash the part of a corporation's deposit that corresponds to its activity in that ecosystem, when the corporation breaks that ecosystem's governance framework. The framework states what is slashable, how harm is assessed, and what chance the participant gets to make amends first. A slashed accreditation stops working until the slashed amount is repaid.
+The corporation that controls an ecosystem, or a validator above the accreditation in the tree, may slash an accreditation when its owner breaks the ecosystem's governance framework. It can take at most the part of the deposit attached to that accreditation. The framework states what is slashable, how harm is assessed, and what chance the participant gets to make amends first. A slashed accreditation stops working for good. Until the corporation repays, it cannot obtain or renew an accreditation in that ecosystem.
 
-Network governance may slash a corporation's deposit globally for fraud or for breaking the network's governance framework. While a global slash is unrepaid, every accreditation of the corporation is treated as untrustworthy.
+Network governance may slash a corporation's deposit by proposal, for fraud or for breaking the network's governance framework. While a network slash is unrepaid, the corporation cannot start new activity that adds to its deposit and cannot reclaim yield, and the specification requires all its accreditations to be treated as not trustworthy.
 
-Slashed amounts are burned. Repayment is exact and restores the deposit; the slash itself remains in the corporation's history.
+Slashed amounts are burned. A repayment is for the exact amount owed. After a slash by network governance it is new coin from the corporation and restores the deposit. After a slash by an ecosystem or a validator, any free credit already in the deposit is used first. The slash itself remains in the history.
 
 ## Reputation
 

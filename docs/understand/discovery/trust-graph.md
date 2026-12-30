@@ -42,5 +42,5 @@ The search UI, for people. The Verana MCP server, for AI agents that need to fin
 
 - [TRQP](./trqp.md): the standard query protocol next to the graph.
 - Build: [Run the graph and search](../../build/run-infrastructure/index.md); [See your service in the graph](../../build/verifiable-services/index.md).
-- Try it live: the discovery questions on the [playground home](https://playground.testnet.verana.network).
+- Try it live: [search on testnet](https://search.testnet.verana.network).
 - Reference: [Graph API](../../reference/graph-api/index.md). Specification: Graph v4.

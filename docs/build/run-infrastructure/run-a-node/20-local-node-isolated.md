@@ -1,109 +1,112 @@
 ---
-rework: draft
+title: Run an isolated local node
+description: "Build the Verana node from source and run your own chain on your computer."
+persona: operator
+surface: cli
+verified_on: pending
 ---
 
 # Developer Local Node (Build From Source)
 
-This page is for developers who want to build and run a Verana node from source for debugging, feature development, or protocol work. If you just want to run a node or connect to a public network, use the other guides that download a prebuilt binary.
+You build the node and start a chain on your computer. Use it for debugging and development. It is not connected to any public network.
 
+## Goal
 
-## Getting Started
+A local chain with one validator produces blocks and accepts your transactions.
 
-1. **Clone the Repository**
+## Prerequisites
 
-To access the helper scripts, clone the `verana-node` repository:
+- Linux or macOS.
+- Go 1.26.8, `git`, `make`, `gcc`, `python3` and `curl`.
+
+## Steps
+
+### 1. Build the binary
 
 ```bash
 git clone https://github.com/verana-labs/verana-node.git
 cd verana-node
-```
-
-2. **Build the Veranad Binary (from source)**
-
-Build the binary locally:
-```bash
+git checkout v0.10.8
 make install
+export PATH=$PATH:$(go env GOPATH)/bin
 ```
 
-## Steps to Set Up an Isolated Node (with a script)
+### 2. Start the chain
 
-
-Follow these steps to set up your Verana blockchain.
-
-
-Run the setup script:
+:::caution
+The script uses `~/.verana` and needs it to be empty. The next command deletes it, with all the keys in it. Back up what you need first.
+:::
 
 ```bash
+rm -rf ~/.verana
 ./scripts/setup_primary_validator.sh
 ```
 
-This script initializes the chain (chain ID `vna-testnet-1`, default denom `uvna`) and starts the node. It also creates and funds the validator key `cooluser`. After this step, the blockchain should be running locally. You’re ready to interact with the chain using the CLI.
+The script:
 
-The node exposes:
+- creates a chain with chain id `vna-testnet-1` (the name is the same as testnet, but the chain is yours alone),
+- creates and funds the key `cooluser` from a public test mnemonic,
+- sets the minimum gas price to `0.25uvna`, the block time to about 1 second and the governance voting period to 100 seconds,
+- starts the node in the foreground.
 
-- **RPC**: `http://localhost:26657`
-- **REST API**: `http://localhost:1317`
-- **gRPC**: `localhost:9090`
+The node listens on:
 
-## Setting Up Multiple Validators (with a script)
+- RPC: `http://localhost:26657`
+- REST API: `http://localhost:1317`
+- gRPC: `localhost:9090`
 
-To create a multi-validator network, follow these steps:
+### 3. Send a transaction
 
-1. Clean up existing data:
-```bash
-rm -rf ~/.verana ~/.verana2
-```
-
-2.	Start the primary validator:
+In a second terminal, in the `verana-node` folder:
 
 ```bash
-./scripts/setup_primary_validator.sh
-```
-
-3.	Start a secondary validator:
-
-```bash
-./scripts/setup_additional_validator.sh 2
-```
-
-
-Now your network has multiple validators running locally. You can use the CLI to interact with either validator by specifying their --node RPC URL.
-
-
-## Test your local node
-
-Your node is now running locally! Use the CLI to interact with it.
-
-Check the balance of the funded validator key:
-
-```bash
-veranad q bank balances $(veranad keys show cooluser -a --keyring-backend test)
-```
-
-Run a smoke-test transaction — a simple bank send from `cooluser` to itself confirms the node accepts and commits transactions:
-
-```bash
+export PATH=$PATH:$(go env GOPATH)/bin
 COOL=$(veranad keys show cooluser -a --keyring-backend test)
 
 veranad tx bank send "$COOL" "$COOL" 1000uvna \
-    --from cooluser --keyring-backend test \
-    --chain-id vna-testnet-1 --node http://localhost:26657 \
-    --gas auto --gas-adjustment 1.4 --fees 750000uvna -y
+  --from cooluser --keyring-backend test \
+  --chain-id vna-testnet-1 --node http://localhost:26657 \
+  --gas auto --gas-adjustment 1.4 --gas-prices 0.25uvna -y
 ```
 
-A successful broadcast returns a `txhash` with `code: 0`:
+The output has a `txhash` and `"code": 0`. That means the node accepted the transaction, not yet that it is in a block.
 
-```json
-{
-  "code": 0,
-  "txhash": "0AEC5560DE453515E4795E04BC0230CCD29E963B1037F1921D4995C61AD8DD31"
-}
-```
+### 4. Add a second validator (optional)
 
-To exercise a Verana module, query the Ecosystem module (`ec`), which replaces the former Trust Registry module:
+With the first node still running:
 
 ```bash
-veranad q ec list-ecosystems
+./scripts/setup_secondary_validator.sh 2
 ```
 
-On a freshly initialized chain this returns an empty set. To create ecosystems, participants, and credential schemas, see the [module reference](../../../reference/cli/veranad/02-ec.md). Most module transactions are executed on behalf of a Corporation, so start there.
+The script deletes `~/.verana2`, creates a second node in it, funds it, registers it as a validator and starts it in the background. Its RPC is `http://localhost:26757` and its log is `/tmp/verana-validator2.log`.
+
+Both validators have the same stake, so the chain stops if one of them stops.
+
+To stop the second node:
+
+```bash
+kill $(cat /tmp/verana-validator2.pid)
+```
+
+## Verify
+
+```bash
+veranad query tx <txhash> --node http://localhost:26657
+veranad query bank balances $(veranad keys show cooluser -a --keyring-backend test) --node http://localhost:26657
+veranad query ec list-ecosystems --node http://localhost:26657
+```
+
+The transaction shows `code: 0`. The list of ecosystems is empty on a new chain.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| The script fails at `Initializing the chain` | `~/.verana` already holds a chain | Remove `~/.verana`, then run the script again |
+| `address already in use` | Another node uses the ports | Stop the other node |
+
+## Next
+
+- [Test harness](./testing/30-test-harness.md).
+- [Command reference](../../../reference/cli/veranad/index.md). Most registry transactions act for a corporation, so start with `co`.

@@ -12,10 +12,34 @@ Rendered from the JSON schemas published by the [Verifiable Trust specification]
 | Service | the service | W3C JSON-LD | the service itself or its parent organization (OPEN issuer mode) | `#vpr-schemas-service-vtc-vp` |
 | Organization | the legal entity | W3C JSON-LD | accredited ECS issuers (onboarding process) | `#vpr-schemas-org-vtc-vp` |
 | Persona | the human-controlled persona | W3C JSON-LD | accredited ECS issuers (onboarding process) | `#vpr-schemas-persona-vtc-vp` |
-| User Agent | a wallet or agent instance | AnonCreds or SD-JWT VC | accredited wallet vendors | none, private |
-| Badge | a human | AnonCreds or SD-JWT VC | any Verifiable Service (OPEN issuer mode, permissionless holders) | none, private |
+| User Agent | a wallet or agent instance | AnonCreds | accredited wallet vendors | none, private |
+| Badge | a human | AnonCreds | any Verifiable Service (OPEN issuer mode, permissionless holders) | none, private |
 
-The ECS ecosystem publishes the matching VTJSCs under the reserved fragments `#vpr-schemas-{service,org,persona,ua,badge}-vtjsc-vp`.
+The ECS ecosystem publishes the matching VTJSCs under the reserved fragments `#vpr-schemas-{service,org,persona,ua,badge}-vtjsc-vp`. The ECS ecosystem on testnet currently publishes them under fragments numbered by schema id instead, for example `#vpr-schemas-36-vtjsc-vp`.
+
+## Onboarding modes on testnet and devnet
+
+| Schema | Issuer mode | Verifier mode |
+|---|---|---|
+| Service | open | open |
+| Organization | ecosystem onboarding process | open |
+| Persona | ecosystem onboarding process | open |
+| User Agent | ecosystem onboarding process | open |
+| Badge | open | open |
+
+For holders, the specification requires the issuer onboarding process on Service, Organization and Persona, and permissionless on Badge.
+
+## Schema digests
+
+The `sha384` digest of each published schema, computed over its canonical JSON (JCS) without the `$id` property. The schemas registered on testnet and devnet have the same digests.
+
+| Schema | Digest |
+|---|---|
+| Service | `sha384-0v+BAFGpnBX/RVqH9dUlMglxMrD4AKy4qUtb1lMN4iW9I2gO7XjcUfmGOf0oInP3` |
+| Organization | `sha384-UPn4TDqS1nMBAN3FyMzTAZOWp99zBjBD69OjpbhwOKZj7iOrS5qPwJ2SArRz0yzu` |
+| Persona | `sha384-VfXTfuks02OkoR5USaTfEdc4NU25m4+vNrLATnjC0r0Pn1S3tFTdOvGCfSYdjE2I` |
+| User Agent | `sha384-rIWkh3zBD1Ak7CNGpAwZ/ONSmf+ywOYSF3H60ULc9/a1ZYKv6EqiQMJ2dm8dOfjm` |
+| Badge | `sha384-ZxJ2aRpoF/5DJSILWwOES6bmpMg3RZYOfO2CCF8hC/YDNvU+PhCqAnAXq/66nXCq` |
 
 ## Service (`ServiceCredential`)
 
@@ -77,7 +101,7 @@ Schema id: `https://verana-labs.github.io/verifiable-trust-spec/schemas/v4/perso
 
 ## User Agent (`UserAgentCredential`)
 
-ECS User Agent: identifies a user agent instance and the software it runs; the issuer identifies the product line. Private, AnonCreds or SD-JWT VC, never in a DID Document.
+ECS User Agent: identifies a user agent instance and the software it runs; the issuer identifies the product line. Private, AnonCreds, never in a DID Document.
 
 Schema id: `https://verana-labs.github.io/verifiable-trust-spec/schemas/v4/ua.json`
 
@@ -88,7 +112,7 @@ Schema id: `https://verana-labs.github.io/verifiable-trust-spec/schemas/v4/ua.js
 
 ## Badge (`BadgeCredential`)
 
-ECS Badge: identifies a human, for example an employee or member of the organization behind a service; the issuer identifies whom they represent. Private, AnonCreds or SD-JWT VC, never in a DID Document. Attributes are facts, not authorizations.
+ECS Badge: identifies a human, for example an employee or member of the organization behind a service; the issuer identifies whom they represent. Private, AnonCreds, never in a DID Document. Attributes are facts, not authorizations.
 
 Schema id: `https://verana-labs.github.io/verifiable-trust-spec/schemas/v4/badge.json`
 

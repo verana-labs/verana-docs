@@ -4,7 +4,7 @@ description: "Enable the issuer capability, create a credential offer for an SD-
 sidebar_position: 60
 persona: vs-builder
 surface: admin-api
-verified_on: pending (testnet v4, VS Agent 2.0)
+verified_on: pending (testnet v4, VS Agent 2.1)
 ---
 
 # Issue credentials with OpenID4VC
@@ -16,7 +16,7 @@ OpenID4VCI is the rail of the European-style wallets. Your agent acts as the cre
 - An active **Issuer** accreditation for the schema, with the agent as VS operator ([join](./41-join-open-schema.mdx)).
 - OpenID4VC enabled: `OID4VC_CONFIG_FILE_LOCATION` pointing at a configuration file, `{}` for development signing.
 - The schema credential id (the VTJSC URL) of the schema, from the ecosystem anchor's DID Document or from the indexer.
-- A wallet that speaks OpenID4VCI and is integrated with Verana, for example one of the [listed wallets](https://playground.testnet.verana.network/personal-wallets).
+- A wallet that speaks OpenID4VCI with DPoP and is integrated with Verana, for example one of the [listed wallets](https://playground.testnet.verana.network/personal-wallets).
 
 ## Steps
 
@@ -34,11 +34,15 @@ One credential configuration per schema you are accredited for, with the `vct` t
 curl -s -X POST http://127.0.0.1:3000/v2/openid4vc/credential-offer -H 'content-type: application/json' -d '{
   "jsonSchemaCredentialId": "https://ecosystem.example/vt/schemas-membership-jsc.json",
   "claims": { "memberName": "Jane Doe", "memberId": "M-1234", "since": "2026-01-15" },
-  "ttlSeconds": 900
+  "ttlSeconds": 7776000
 }' | jq
 ```
 
-The response has `credentialExchangeId` and `url`, the credential offer URL. Show it as a QR code or a link; the wallet opens it with its `openid-credential-offer` scheme.
+The response has `credentialExchangeId` and `url`, the credential offer URL. Show it as a QR code or a link; the wallet opens it.
+
+`ttlSeconds` is the lifetime of the credential, not of the offer: from 60 to 7776000 seconds (90 days), or up to 31536000 (one year) for a credential on a status list. The offer has its own lifetime, `OID4VC_CREDENTIAL_OFFER_EXPIRATION_SECONDS`, 15 minutes by default.
+
+The token endpoint requires DPoP. Since VS Agent 2.1 you can serve wallets without DPoP: set `issuer.dpopRequired` to `false` in the configuration file. Their access token is then a plain bearer token, which anyone who obtains it can use until it expires.
 
 ### 3. The wallet's side
 
@@ -58,7 +62,15 @@ Pass `statusListId` and `statusListIndex` in the offer to register the credentia
 
 ## Verify
 
-Issue the credential to a listed wallet on testnet: the wallet shows your Proof-of-Trust with the Q2 verdict and the credential lands in it. The exchange record reaches its final state.
+Issue the credential to a listed wallet on testnet: the wallet shows your Proof-of-Trust with the Q2 verdict and the credential lands in it. The exchange record reaches the state `Completed`.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| The offer call answers `404` with `no credential type with id` | The id is wrong, the agent holds no active Issuer accreditation for the schema, or the schema or its ecosystem is archived | Check the id and the schema. If the accreditation is missing, get one: join an [open schema](./41-join-open-schema.mdx) or go through the [onboarding process](./42-join-onboarding-process.mdx). If the id, the schema and the accreditation are correct, restart the agent. It then builds its list of credential types again. If the `404` stays, look for `carries no credential configuration` in its log |
+| The offer call answers `409` with `holds no active ISSUER Participant` | The end date of the Issuer accreditation passed while the agent was running | Get a new accreditation, in the same way as the first one |
+| The wallet cannot get a token | The wallet sends no DPoP proof | Use a wallet with DPoP, or set `issuer.dpopRequired` to `false` |
 
 ## Production
 

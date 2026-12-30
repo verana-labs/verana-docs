@@ -24,7 +24,7 @@ Record one uncut run; it is the evidence and the source of your page's captures.
 
 ## Conformance profiles
 
-Listed wallets have a machine-readable profile in the playground repository: rails, builds, promises, quirks. The conformance harness reads it and checks, on every change of the playground, what still works against the deployed cast. Your pull request adds the profile with the listing.
+Listed wallets have a machine-readable profile in the playground repository, `conformance/profiles/<id>.yaml`: rails, builds, promises. The playground builds the wallet listing from it and validates it in CI. Your pull request adds the profile with the listing.
 
 ## The pull request
 
@@ -34,4 +34,4 @@ Listed wallets may use the "Runs on the Verana open trust layer" badge.
 
 ## Next
 
-- The normative guideline: [personal-wallet-integration.md](https://github.com/verana-labs/verana-spec/blob/main/playground/guidelines/personal-wallet-integration.md); the conformance guideline in verana-spec.
+- The normative guideline: [personal-wallet-integration.md](https://github.com/verana-labs/verana-spec/blob/main/playground/guidelines/personal-wallet-integration.md); the [conformance guideline](https://github.com/verana-labs/verana-spec/blob/main/playground/guidelines/wallet-conformance-testing.md).

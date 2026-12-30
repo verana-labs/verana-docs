@@ -9,7 +9,7 @@ verified_on: n/a
 
 # Integrate Verana in a personal wallet
 
-A Verana-integrated wallet asks the network three questions at the right moments and shows the person the answer before they act. The normative text is the [personal wallet integration guideline](https://github.com/verana-labs/verana-spec/blob/main/playground/guidelines/personal-wallet-integration.md) in verana-spec; this page is its summary and the entry to the calls.
+A Verana-integrated wallet asks the network three questions at the right moments and shows the person the answer before they act. The rules are in the draft [personal wallet integration guideline](https://github.com/verana-labs/verana-spec/blob/main/playground/guidelines/personal-wallet-integration.md) in verana-spec; this page is its summary and the entry to the calls.
 
 ## The three questions
 

@@ -5,7 +5,7 @@ description: "The faucet service routes, the challenge and token exchange, quota
 
 # Faucet API
 
-Base path `/v1`. Bodies are JSON; amounts are base-denom integers as strings (1 VNA is 1 000 000 uvna). Source: Faucet v4 specification and the [verana-faucet](https://github.com/verana-labs/verana-faucet) README.
+Base path `/v1`. Bodies are JSON; amounts are base-denom integers as strings (1 VNA is 1 000 000 uvna). Source: [Faucet v4 specification](https://github.com/verana-labs/verana-spec/blob/main/v4/verana-faucet/spec.md).
 
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
@@ -23,8 +23,10 @@ Errors use one envelope `{ "error": { "code", "message", "details" } }`:
 | `INVALID_REQUEST`, `INVALID_ACCOUNT` | 400 | Malformed body or address |
 | `AUTH_FAILED`, `UNAUTHORIZED` | 401 | Challenge verification failed; token missing or expired |
 | `RATE_LIMITED` | 429 | Per-IP budget exceeded, `Retry-After` set |
-| `QUOTA_EXCEEDED` | 429 | Per-account or global quota; `details.window` names the binding window |
+| `QUOTA_EXCEEDED` | 429 | Per-account or global quota; `details.window` names the binding window and `details.quota` carries the quota |
 | `TX_FAILED`, `NODE_ERROR` | 502 | Transaction failed on chain; node error |
-| `FAUCET_UNAVAILABLE` | 503 | Low balance or node unreachable |
+| `FAUCET_UNAVAILABLE` | 503 | `details.reason` is `LOW_BALANCE` or `NODE_UNAVAILABLE` |
+
+`GET /v1/info` reports `available: false` and an `unavailableReason` when the faucet cannot send coins.
 
 The public testnet faucet is listed on [Environments and endpoints](../build/run-infrastructure/environments/10-environments.md).

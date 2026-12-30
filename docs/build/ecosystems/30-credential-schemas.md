@@ -65,9 +65,43 @@ The schema then appears in the ecosystem's **Credential Schemas** tab with its m
 ## Verify
 
 ```bash
-curl -s https://idx.testnet.verana.network/v4/credential-schema/get/<id> | jq '{id, ecosystem_id, issuer_onboarding_mode, verifier_onboarding_mode, holder_onboarding_mode, pricing_asset_type, pricing_asset, digest_algorithm}'
+curl -s https://idx.testnet.verana.network/v4/credential-schema/get/<id> | jq '.schema | {id, ecosystem_id, issuer_onboarding_mode, verifier_onboarding_mode, holder_onboarding_mode, pricing_asset_type, pricing_asset, digest_algorithm}'
 curl -s https://idx.testnet.verana.network/v4/credential-schema/js/<id> | jq .title
 ```
+
+## Archive a schema
+
+Archive a schema that you no longer want people to use. You can unarchive it at any time. Only the corporation that controls the ecosystem can do it, with an operator authorized for `MsgArchiveCredentialSchema`.
+
+In the Frontend, open the schema page from the ecosystem's **Credential Schemas** tab. In the **Overview** tab, on the **Mutable Configuration** card, click **Archive**, confirm and sign. The schema is marked **ARCHIVED**, and the same button becomes **Unarchive**. To see archived schemas in the ecosystem's list again, tick **Show Archived**.
+
+With the command line, `true` archives and `false` unarchives:
+
+```bash
+veranad tx cs archive <schema-id> true \
+  --corporation <corporation-policy-address> --from <operator-key> \
+  --chain-id vna-testnet-1 --node https://rpc.testnet.verana.network \
+  --gas auto --gas-adjustment 1.5 --gas-prices 0.0025uvna
+```
+
+Check the result. `archived` holds the time of archiving, or `null`:
+
+```bash
+curl -s https://api.testnet.verana.network/cs/v1/get/<schema-id> | jq .schema.archived
+```
+
+### What archiving does not block
+
+Archiving is a label. The chain records the time and lists can hide the schema, but no other message checks it. On an archived schema the chain still accepts new root participants, onboarding processes, self-created participants, validations, sessions and validity updates. Participants that already exist stay as they are.
+
+To stop issuance or verification, [revoke the participants](./41-revoke-slash-repay.md) or set their end date.
+
+Some software treats it as more than a label:
+
+- The indexer (v3.2.0) does not load an archived schema when it resolves trust. A service that presents a credential of an archived schema can stop being shown as trusted.
+- VS Agent 2.1.0 stops offering an archived schema over OpenID4VC, and also the schemas of an archived ecosystem. An agent checks this when it builds its list of credential types, for example when it starts. Until then, a running agent can go on offering the schema.
+
+Archiving an ecosystem does not archive its schemas. Each schema keeps its own state, so archive them one by one if you want them hidden.
 
 ## Next
 

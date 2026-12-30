@@ -45,6 +45,7 @@ const sidebars: SidebarsConfig = {
       items: [
         'reference/network/message-catalog',
         'reference/network/parameters',
+        'reference/network/block-rewards',
         {type: 'category', label: 'Command line (veranad)', link: {type: 'doc', id: 'reference/cli/veranad/index'},
           items: ['co', 'ec', 'gf', 'cs', 'pp', 'td', 'de', 'di', 'xr'].map((m) => `reference/cli/veranad/${m}`)},
       ]},

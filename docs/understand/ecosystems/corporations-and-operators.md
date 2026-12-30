@@ -25,7 +25,7 @@ flowchart TB
 
 ## Members and proposals
 
-Members hold voting weight. A decision policy says what it takes to pass: a threshold of weight, or a percentage, within a voting window. The corporation acts by proposal: a member submits a message to execute, members vote, and the policy address executes it. This is how a corporation does the things that must stay in human hands: admit members, change its decision policy, authorise or revoke an operator. A corporation with a single member and a threshold of one is still a corporation; the model scales up without changing shape.
+Members hold voting weight. A decision policy says what it takes to pass: a threshold of weight, or a percentage, within a voting window. The corporation acts by proposal: a member submits a message to execute, members vote, and the policy address executes it. Some things can only be done by proposal: adding or removing members, changing the decision policy, and granting the first operator authorization. After that, an operator that was given the right message types can also grant or revoke authorizations. A corporation with a single member and a threshold of one is still a corporation; the model scales up without changing shape.
 
 ## Operators
 
@@ -35,12 +35,12 @@ Operators pay transaction fees themselves unless the corporation grants them a f
 
 ## Agents as operators
 
-A VS Agent needs a narrower power: to act for one accreditation at a time. When a corporation creates or applies for a participant entry, it can name the agent's account as the VS operator of that entry and list the message types the agent may send for it, typically starting and validating onboarding processes, recording credential sessions, and asking the indexer to re-resolve its DID. This authorization lives and dies with the entry: a revoked, expired or slashed entry disables it. A fee grant can accompany it so the agent never needs to hold funds.
+A VS Agent needs a narrower power: to act for one accreditation at a time. When a corporation creates or applies for a participant entry, it can name the agent's account as the VS operator of that entry and list the message types the agent may send for it, from a short list set by the role: validate onboarding processes, record credential sessions, and ask indexers to resolve its DID again. This authorization lives and dies with the entry: a revoked, expired or slashed entry disables it. A fee grant can accompany it so the agent never needs to hold funds.
 
 ## Why this model
 
 - No single point of compromise: the key that pays fees is not the key that governs, and neither can do what the other does.
-- Accountability: every transaction names the corporation it was executed for, and the registry knows which operator signed it.
+- Accountability: every delegated transaction names the corporation it was executed for and the operator account that signed it.
 - Automation with bounds: an agent runs unattended, but only the operations its corporation listed, only for the entries it was named on, only within the budget it was given.
 
 ## The corporation's own governance
