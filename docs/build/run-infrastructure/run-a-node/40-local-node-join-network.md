@@ -27,9 +27,9 @@ Follow [Join testnet](./50-join-testnet.md) with these differences.
 | Chain id | `vna-devnet-1` |
 | Public RPC, to compare heights | `https://rpc.devnet.verana.network` |
 | Height of the `v0.10.7` upgrade | 213499 |
-| Height for the switch to `v0.10.8` | 600000. Any height from 590935 to 635631 works |
+| Height for the switch to `v0.10.8` | 580000. Any height from 570137 to 590000 works |
 
-Use 600000 instead of 709500 in step 8 and in [Recover from a late switch](./50-join-testnet.md#recover-from-a-late-switch).
+Use 580000 instead of 709500 in step 8 and in [Recover from a late switch](./50-join-testnet.md#recover-from-a-late-switch). On devnet, the height of a node that misses the switch stops rising around 590662.
 
 In step 3, set these two variables:
 

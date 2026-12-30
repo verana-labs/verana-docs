@@ -195,11 +195,11 @@ export V8=~/verana-bin/v0.10.8/veranad-linux-$(dpkg --print-architecture)
 cosmovisor add-upgrade v0.10.8 $V8 --upgrade-height 709500 --force
 ```
 
-It prints `v0.10.8 upgrade binary will switch at height 709500`. This time the node keeps running, so cosmovisor makes the switch itself: at that height it backs up the data, switches and restarts the node.
+It prints `v0.10.8 upgrade binary will switch at height 709500`. This time the node keeps running, so cosmovisor makes the switch itself: a few blocks after that height it backs up the data, switches and restarts the node.
 
 - **`--force` is required.** Without it the command stops with `file already exists`, because step 7 left an `upgrade-info.json`.
 - **Not earlier than step 7.** The governance upgrade overwrites the height that you set before it.
-- **Any height from 669971 to 741241 works.** Those blocks hold no transactions, so both versions compute the same state. Outside that range the two versions can disagree and your node stops.
+- **Any height from 669971 to 741000 works.** Blocks 669971 to 741241 hold no transactions, so both versions compute the same state. The range ends earlier because the switch comes a few blocks late. Outside those blocks the two versions can disagree and your node stops.
 - **Keep the RPC port.** Cosmovisor reads the height with `veranad status`. If you changed the RPC port in `config.toml`, set the same one as `node` in `~/.verana/config/client.toml`, or the switch does not happen.
 
 ## Verify

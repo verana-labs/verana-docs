@@ -41,14 +41,14 @@ The image is built once and configured at start: every `NEXT_PUBLIC_*` variable 
 
 ### Optional
 
-The defaults below apply to the Helm chart. The image itself carries the devnet values of `NEXT_PUBLIC_VERANA_REST_ENDPOINT`, `_GRAPH_URL`, `_VISUALIZER_URL` and `_FAUCET_URL`. With Docker, set all four for your network, or set one to an empty value to turn it off.
+The defaults below apply to the Helm chart. The image itself carries the devnet values of `NEXT_PUBLIC_VERANA_REST_ENDPOINT`, `_GRAPH_URL`, `_VISUALIZER_URL` and `_FAUCET_URL`. With Docker, set all four for your network. If your network has no faucet or no Graph, set that variable to an empty value to turn it off. An empty visualizer URL does not turn the visualizer links off: they then point to the testnet visualizer.
 
 | Variable | Default | Effect |
 |---|---|---|
 | `NEXT_PUBLIC_VERANA_REST_ENDPOINT` | empty | The chain's REST API, for example `https://api.testnet.verana.network`. The frontend reads no data from it; it only passes it to the wallet when the wallet adds the chain. Set it: without it the wallet library fills in an address that does not serve Verana. |
 | `NEXT_PUBLIC_VERANA_FAUCET_URL` | empty | Faucet origin (for example `https://faucet.testnet.verana.network`). Empty hides **Get VNA** on the Account page. |
 | `NEXT_PUBLIC_VERANA_VISUALIZER_URL` | the testnet visualizer | Visualizer origin, for the visualizer links on participants. Set it on any other network. |
-| `NEXT_PUBLIC_VERANA_GRAPH_URL` | empty | Verana Graph origin (for example `https://graph.testnet.verana.network`), shown in Settings and, with its state, in the sidebar. Empty hides it. |
+| `NEXT_PUBLIC_VERANA_GRAPH_URL` | empty | Verana Graph origin (for example `https://graph.testnet.verana.network`), shown in Settings and, with its state, in the sidebar. Empty hides it from the sidebar, and Settings shows **Not configured**. |
 | `NEXT_PUBLIC_VERANA_SIGN_DIRECT_MODE` | `true` | `true` signs in Direct mode, `false` in Amino (legacy JSON) mode. |
 | `NEXT_PUBLIC_LOW_BALANCE_WARN_UVNA` | `1000000` | Balance, in uvna, under which the frontend warns before a transaction. |
 | `NEXT_PUBLIC_SESSION_LIFETIME_SECONDS` | `86400` | How long the wallet connection is remembered before the user has to connect again. |

@@ -28,7 +28,7 @@ A VS Agent on your computer whose DID, `did:webvh:<scid>:<your-ngrok-domain>`, r
 - On an arm64 machine (Apple Silicon, arm64 Linux), amd64 emulation: the published image is built for amd64. Docker Desktop on a Mac emulates it out of the box (**Settings**, **General**, **Use Rosetta for x86_64/amd64 emulation**); on arm64 Linux, install it once with `docker run --privileged --rm tonistiigi/binfmt --install amd64`.
 - A free [ngrok](https://ngrok.com) account, with the ngrok agent installed and authenticated (`ngrok config add-authtoken <token>`).
 - `veranad` to generate the agent's account ([install the binary](../run-infrastructure/run-a-node/12-prerequisites.md#1-install-or-update-the-veranad-binary)), plus `curl` and `jq`.
-- For the trust steps: a browser wallet (Keplr or Leap) with a funded testnet account and a corporation on testnet that the account can act for, as in the [quickstart](./00-quickstart.mdx#prerequisites).
+- For the trust steps: a Cosmos browser wallet, such as [Keplr](https://www.keplr.app), with a funded testnet account and a corporation on testnet that the account can act for, as in the [quickstart](./00-quickstart.mdx#prerequisites).
 
 ## Steps
 

@@ -13,16 +13,26 @@ A presentation that verifies cryptographically is not yet one you can act on. Th
 
 ## OpenID4VP verdicts
 
-Over OpenID4VP the agent answers with one verdict.
+Over OpenID4VP the agent gives one verdict to each response that passes step 1 below.
 
 | Verdict | Meaning | Act on it? |
 |---|---|---|
 | `TRUSTED_AUTHORIZED` | The issuer is a trusted Verifiable Service and holds an active issuer accreditation for this schema | yes |
 | `TRUSTED_NOT_AUTHORIZED` | The issuer is a trusted Verifiable Service but is not accredited to issue this schema | no |
-| `UNTRUSTED` | The issuer is not a Verifiable Service, or a rule was broken: wrong DID method, unbound key, type metadata mismatch, missing expiry | no |
+| `UNTRUSTED` | The issuer is not a Verifiable Service, or a rule was broken: wrong DID method, unbound key, type metadata mismatch | no |
 | `RESOLVER_UNAVAILABLE` | The agent could not complete a read within its bound: DID resolution, type metadata, indexer | not now; the agent retries on the next read |
 
-For OpenID4VP the steps are, in order: verify the response (nonce, audience, holder binding, disclosures, signature, validity, status list); determine the issuer DID (from `iss` or from the certificate's URI SAN); resolve it, `did:web` or `did:webvh` only, no redirects, never a private address; check the signing key is a verification method of that DID Document; fetch and check the type metadata against the schema credential of the request; run trust resolution on the issuer with a bound; check the issuer's accreditation now.
+The agent takes these steps, in order:
+
+1. Verify the response: nonce, audience, holder binding, disclosures, signature, validity and status list.
+2. Determine the issuer DID: `iss` when it is a DID, else the URI SAN of the certificate.
+3. Resolve it, within a time limit. Only `did:web` and `did:webvh` are accepted.
+4. Check that the DID Document lists the signing key under `assertionMethod`.
+5. Fetch the type metadata over `https`, with no redirects and within a time limit. Check its digest, and check that it names the schema credential of the request.
+6. Run trust resolution on the issuer, within a time limit.
+7. Check that the issuer holds an active issuer accreditation for the schema at that moment.
+
+A response that fails step 1, for example because the credential has no expiry, gets no verdict: the session ends in an error.
 
 ## AnonCreds over DIDComm
 
