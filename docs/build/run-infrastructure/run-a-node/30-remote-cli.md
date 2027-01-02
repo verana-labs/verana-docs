@@ -1,66 +1,63 @@
 ---
 title: Use the remote CLI
-description: "Query a Verana network and send transactions with veranad, without running a node."
+description: "Query a Verana v5 node and send transactions with veranad, without running a node."
 persona: operator
 surface: cli
-verified_on: pending
+verified_on: local v5 chain 2026-12-30
 ---
 
-# Using Remote CLI
+# Use the remote CLI
 
-You use `veranad` on your computer against a public node.
+You use `veranad` on your computer against a node that someone else runs, or against your own.
 
 ## Goal
 
-You read data from a network and send a transaction to it.
+You read data from a chain and send a transaction to it.
 
 ## Prerequisites
 
-- [The `veranad` binary](./12-prerequisites.md#1-install-or-update-the-veranad-binary).
-- [An account with test coins](./12-prerequisites.md#3-create-and-fund-an-account).
+- [The v5 `veranad` binary](./12-prerequisites.md#1-build-the-binary).
+- [An account](./12-prerequisites.md#2-create-an-account) with coins on that chain.
+- The RPC address and chain id of the chain. There is no public v5 endpoint. Use your [local chain](./20-local-node-isolated.md).
 
 ## Steps
 
-### 1. Choose the network
-
-| Network | `CHAIN_ID` | `NODE_RPC` |
-|---|---|---|
-| testnet | `vna-testnet-1` | `https://rpc.testnet.verana.network` |
-| devnet | `vna-devnet-1` | `https://rpc.devnet.verana.network` |
-| [local node](./20-local-node-isolated.md) | `vna-testnet-1` | `http://localhost:26657` |
+### 1. Point at the node
 
 ```bash
+export NODE=http://localhost:26657
 export CHAIN_ID=vna-testnet-1
-export NODE_RPC=https://rpc.testnet.verana.network
 ```
 
 ### 2. Query
 
 ```bash
-veranad query bank balances <address> --node $NODE_RPC
-veranad query ec list-ecosystems --node $NODE_RPC
-veranad query ec get-ecosystem 1 --node $NODE_RPC
-veranad query block --type=height 100 --node $NODE_RPC
+veranad query bank balances "$(veranad keys show my-account -a --keyring-backend file)" --node $NODE
+veranad query co get-corporation 1 --node $NODE
+veranad query td gas-price --node $NODE
+veranad query block --type=height 100 --node $NODE
 ```
+
+The node reads entries by their id. Lists of ecosystems, corporations or schemas come from an [indexer](../../../reference/indexer/index.md).
 
 ### 3. Send coins
 
 ```bash
 veranad tx bank send my-account <recipient-address> 100000uvna \
-  --chain-id $CHAIN_ID --node $NODE_RPC \
+  --chain-id $CHAIN_ID --node $NODE \
   --keyring-backend file \
-  --gas auto --gas-adjustment 1.4 --gas-prices 0.0025uvna
+  --gas auto --gas-adjustment 1.5 --gas-prices 0.25uvna
 ```
 
-The command shows the transaction and asks you to confirm. It then prints a `txhash`. `code: 0` here only means that the transaction entered the mempool.
+Use the price that `query td gas-price` returned as `network_gas_price_native`. It is one price for the whole network, fixed for an epoch. See [fees](../../../reference/network/fees.md).
 
-On a local node, the gas price is `0.25uvna`.
+The command shows the transaction and asks you to confirm. It then prints a `txhash`. `code: 0` here only means that the node accepted the transaction.
 
 ## Verify
 
 ```bash
-veranad query tx <txhash> --node $NODE_RPC
-veranad query bank balances <recipient-address> --node $NODE_RPC
+veranad query tx <txhash> --node $NODE
+veranad query bank balances <recipient-address> --node $NODE
 ```
 
 The transaction shows `code: 0` and the recipient has the coins.
@@ -69,11 +66,10 @@ The transaction shows `code: 0` and the recipient has the coins.
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| `insufficient fees` | The gas price is too low | Use `--gas-prices 0.0025uvna` or more |
-| `account ... not found` | The sender has no coins on this network | [Fund the account](./12-prerequisites.md#3-create-and-fund-an-account) |
+| `insufficient fee` (code 13) | The fee is below the required fee | Use the current network gas price |
 | `tx ... not found` | The transaction is not in a block yet | Wait a few seconds and query again |
 
 ## Next
 
-- [Command reference](../../../reference/cli/veranad/index.md). Ecosystems, schemas and participants are managed for a corporation by an authorized operator.
-- [Environments and endpoints](../environments/10-environments.md).
+- [Command reference](../../../reference/cli/veranad/index.md).
+- [Node API](../../../reference/network/node-api.md).

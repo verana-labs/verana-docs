@@ -1,38 +1,103 @@
 ---
-title: Run the ecosystem anchor
-description: "Why the ecosystem DID is a VS Agent, and what it publishes automatically for every schema: the schema credential, the SD-JWT type metadata, the AnonCreds schema."
+title: Publish the ecosystem's DID Document
+description: "Issue a JSON Schema Credential for each schema, publish it from the ecosystem DID, and tell resolvers to read it again."
 sidebar_position: 21
 persona: ecosystem-builder
-surface: admin-api
-verified_on: pending (testnet v4, VS Agent 2.0)
+surface: cli
+verified_on: pending
 ---
 
-# Run the ecosystem anchor
+# Publish the ecosystem's DID Document
 
-The ecosystem DID is the trust root of everything the ecosystem governs, and it has work to do: it issues the credential that binds each schema to the ecosystem, and it serves the artefacts issuers of both rails need. A VS Agent does all of it, so the anchor is simply a VS Agent whose DID you give to the ecosystem.
+The VPR records that a schema exists. The ecosystem's DID proves who authored it. For each schema you issue a **Verifiable Trust JSON Schema Credential** (VTJSC) with the ecosystem DID and publish it in the DID Document.
 
-## Deploy
+## Goal
 
-Deploy and make trusted a VS Agent exactly as in the [Verifiable Services quickstart](../verifiable-services/00-quickstart.mdx), under the ecosystem's corporation. Its Service credential describes the ecosystem (name, description, logo); its Organization credential is the controlling organisation's. Use its DID when you [create the ecosystem](./20-create-ecosystem.md).
+Resolvers can read your VTJSCs from the ecosystem DID Document.
 
-## What it does on its own
+## Prerequisites
 
-When the ecosystem creates a credential schema, the anchor sees the event through the indexer and:
+- An [ecosystem](./20-create-ecosystem.md) and a [credential schema](./30-credential-schemas.md). Publish after each new schema.
+- Control of the DID in the ecosystem's service entry, its signing key, and a tool that signs W3C credentials with a Data Integrity proof.
 
-1. issues the schema credential (the Verifiable Trust JSON Schema Credential) for that schema, signed with the ecosystem DID, and publishes it as a linked presentation under a fragment ending in `-vtjsc-vp`;
-2. serves the SD-JWT VC type metadata of the schema at `/vt/vct/{schemaId}`, the `vct` every accredited OpenID4VC issuer will reference;
-3. publishes the AnonCreds schema of the schema, the one every accredited AnonCreds issuer builds its credential definition on.
+## Steps
 
-Schemas are immutable, so each is a one-off. The anchor never needs to update a schema credential.
+### 1. Compute the schema digest
+
+The digest covers the schema as the VPR stores it:
+
+```bash
+veranad query cs render-json-schema <schema-id> "${Q[@]}" | jq -rj .schema \
+  | openssl dgst -sha384 -binary | openssl base64 -A
+```
+
+### 2. Issue the VTJSC
+
+Issue a credential with these parts, signed with the ecosystem DID:
+
+```json
+{
+  "@context": ["https://www.w3.org/ns/credentials/v2"],
+  "id": "https://schemas.trade.example.com/vtjsc-supplier.json",
+  "type": ["VerifiableCredential", "JsonSchemaCredential", "VerifiableTrustJsonSchemaCredential"],
+  "issuer": "did:web:schemas.trade.example.com",
+  "credentialSchema": {
+    "id": "https://www.w3.org/ns/credentials/json-schema/v2.json",
+    "type": "JsonSchema",
+    "digestSRI": "sha384-S57yQDg1MTzF56Oi9DbSQ14u7jBy0RDdx0YbeV7shwhCS88G8SCXeFq82PafhCrW"
+  },
+  "credentialSubject": {
+    "id": "vpr:verana:<vpr-id>:cs:1",
+    "type": "JsonSchema",
+    "jsonSchema": { "$ref": "vpr:verana:<vpr-id>:cs:1" },
+    "digestSRI": "sha384-<digest from step 1>"
+  }
+}
+```
+
+Add a `DataIntegrityProof` with a `cryptosuite` that the VT specification lists, such as `eddsa-jcs-2022`, and `proofPurpose` `assertionMethod`. Its key is listed under `assertionMethod` in the DID Document. `<vpr-id>` comes from `query gf params`. Do not reuse the `id` of one VTJSC for another schema.
+
+### 3. Publish it as a linked presentation
+
+Put the VTJSC in a signed Verifiable Presentation and link it from the DID Document:
+
+```json
+{
+  "id": "did:web:schemas.trade.example.com#vpr-schemas-supplier-vtjsc-vp",
+  "type": "LinkedVerifiablePresentation",
+  "serviceEndpoint": ["https://schemas.trade.example.com/schemas-supplier-vtjsc-vp.json"]
+}
+```
+
+The fragment starts with `#vpr-schemas-` and ends with `-vtjsc-vp`.
+
+### 4. Trigger the resolver
+
+After any change of the DID Document or of a presentation it links, you must submit TriggerResolver:
+
+```bash
+veranad tx ac trigger-resolver "$CORP" --vs-id "$ES_VS" \
+  --from trade-vs --fee-granter "$CORP" "${TX[@]}"
+```
+
+A delegate with `trigger-resolver` can also send it. It changes nothing on chain: it emits an event that indexers and resolvers consume.
 
 ## Verify
 
-```bash
-curl -s https://ecosystem.example.com/.well-known/did.json | jq '.service[] | select(.id|endswith("vtjsc-vp")) | .id'
-curl -s https://ecosystem.example.com/vt/vct/<schemaId> | jq '{vct, name, relatedJsonSchemaCredentialId}'
-```
+The `trigger_resolver` event carries the `vs_id` and the `vid`. Fetch your DID Document and the presentation over HTTPS and check the digest of step 1 matches.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| `exactly one of vs_id and id must be set` | both or neither given | pass `--vs-id` |
+| `corporation 4 does not own service 7: not authorized` (ac 1171) | another corporation's entry | use your own |
+
+## In the frontend
+
+The draft describes a trigger action on the service page. It does not describe publishing the DID Document: your agent or web host does that.
 
 ## Next
 
-- [Define a credential schema](./30-credential-schemas.md).
-- Specification: VS Agent v4, `VSA-VTI-VTJSC`, `VSA-PUB-VT-5`, `VSA-PUB-AC-5`; Verifiable Trust v4, `VT-ECOSYSTEM-DIDDOC`.
+- [Credential schemas](./30-credential-schemas.md).
+- Spec: [VTJSC](https://verana-labs.github.io/verifiable-trust-spec/#vt-json-schema-cred-w3c-verifiable-trust-json-schema-credential), [Ecosystem DID Document](https://verana-labs.github.io/verifiable-trust-spec/#vt-ecosystem-diddoc-ecosystem-did-document), [Trigger Resolver](https://verana-labs.github.io/verifiable-trust-vpr-spec/#mod-ac-msg-15-trigger-resolver).

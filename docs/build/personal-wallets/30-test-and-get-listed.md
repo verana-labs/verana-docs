@@ -1,37 +1,65 @@
 ---
-title: Test and get listed
-description: "The six DemoCredential scenarios, the conformance profiles, and the pull request that lists your wallet on the playground."
+title: Test your wallet
+description: "The cases to test before you ship a v5 wallet integration."
 sidebar_position: 30
 persona: wallet-vendor
-surface: playground
-verified_on: n/a
+surface: indexer
+verified_on: pending
 ---
 
-# Test and get listed
+# Test your wallet
 
-## The acceptance loop
+This guide lists the cases a v5 wallet should pass. No public v5 network exists yet, so run them against a local or private network with its own node and indexer.
 
-The playground runs a demo cast on testnet: an accredited issuer, an unaccredited issuer, an accredited verifier, an unaccredited verifier, and an untrusted service, all under one demo ecosystem with one DemoCredential. Six scenarios, with each credential format your wallet claims (AnonCreds over DIDComm, SD-JWT over OpenID4VC):
+:::info Draft
+This page follows the [Verifiable Trust v5 specification](https://verana-labs.github.io/verifiable-trust-spec/) and the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5). No stable v5 indexer release and no public v5 network exist yet.
+:::
 
-1. Accredited issuer: trusted, Q2 passes, you receive the DemoCredential.
-2. Unaccredited issuer: trusted, Q2 fails, accept is blocked.
-3. Untrusted service as issuer: untrusted, no connection.
-4. Accredited verifier: trusted, Q3 passes, you present the credential.
-5. Unaccredited verifier: trusted, Q3 fails, sharing is blocked.
-6. Untrusted service as verifier: untrusted.
+## Goal
 
-Record one uncut run; it is the evidence and the source of your page's captures.
+Your wallet behaves correctly in every case below.
 
-## Conformance profiles
+## Prerequisites
 
-Listed wallets have a machine-readable profile in the playground repository, `conformance/profiles/<id>.yaml`: rails, builds, promises. The playground builds the wallet listing from it and validates it in CI. Your pull request adds the profile with the listing.
+- A v5 node and indexer.
+- At least one ecosystem with an issuer, a verifier and a User Agent schema.
 
-## The pull request
+## Steps
 
-To [verana-labs/playground](https://github.com/verana-labs/playground): your entry in `personal-wallets.yaml` (id, name, vendor, formats tested, download link or store link when Verana support is built in, repository, OSI licence), your icon under `wallets/<id>/`, optional captures per scenario and one video with a note on editing, and your conformance profile. Requirements: open source, obtainable from the tile.
+### 1. Run the trust cases
 
-Listed wallets may use the "Runs on the Verana open trust layer" badge.
+| Case | Expected |
+|---|---|
+| Accredited issuer offers a credential | Trusted, authorized, accepted after checks |
+| Trusted service that is not accredited offers it, schema with an issuer onboarding process | Trusted, not authorized, accept blocked |
+| DID that does not resolve as a Verifiable Service | Untrusted, no connection |
+| Accredited verifier requests a credential | Trusted, authorized, shared after consent |
+| Unaccredited verifier requests it, schema with a verifier onboarding process | Sharing blocked |
+| Barred verifier | Not authorized |
+
+### 2. Run the exchange cases
+
+| Case | Expected |
+|---|---|
+| Fees due and the exchange is recorded with your vendor entry | Credential accepted |
+| Fees due and no record, or a record without your vendor entry | Credential refused |
+| Anchored schema with no anchoring | Credential refused |
+| A User Agent credential request | Answered without a prompt, no record |
+
+### 3. Run the change cases
+
+Revoke an accreditation, exclude an issuer and rotate a service DID. Check that the wallet shows the new state.
+
+## Verify
+
+Every row behaves as expected.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| The indexer does not show a change | The service did not send Trigger Resolver after it changed its documents | Send it, then resolve again |
 
 ## Next
 
-- The normative guideline: [personal-wallet-integration.md](https://github.com/verana-labs/verana-spec/blob/main/playground/guidelines/personal-wallet-integration.md); the [conformance guideline](https://github.com/verana-labs/verana-spec/blob/main/playground/guidelines/wallet-conformance-testing.md).
+- The requirements: [Verifiable Trust v5](https://verana-labs.github.io/verifiable-trust-spec/).

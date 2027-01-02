@@ -1,6 +1,6 @@
-# Testing the Chain
+# Testing the chain
 
-Run the tests of the node in a clone of [verana-node](https://github.com/verana-labs/verana-node). You need Go 1.26.8, `make` and `gcc`.
+Run the tests of the node in the [`verana-node` folder you built from](../12-prerequisites.md#1-build-the-binary). You need Go 1.26.8, `make` and `gcc`.
 
 Run the unit tests:
 

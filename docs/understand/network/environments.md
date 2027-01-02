@@ -1,31 +1,37 @@
 ---
 title: Environments
-description: "Devnet, testnet and mainnet: what each is for and what you can expect from it."
-sidebar_position: 2
+description: "Where you can use v5 today."
+sidebar_position: 4
 ---
 
 # Environments
 
-| Network | Purpose | Stability | Status |
-|---|---|---|---|
-| devnet | integration work by the component teams; the first network to receive a new version | reset without notice | v4 |
-| testnet | the network everyone builds and demonstrates on; public indexer, frontend, faucet, playground, demo casts | stable within a version; coin has no value | v4 from 13 October 2026 |
-| mainnet | production | | planned for 2027 |
+There is no public v5 network yet. You have no public v5 endpoint to use.
+
+v5 is a fresh network with a new genesis. Nothing moves over from v4: no data, identifiers or accounts. The v4 networks are described in the v4 documentation.
 
 ```mermaid
 flowchart LR
-  DEV[devnet<br/>integration work] -->|new versions arrive here first| TEST[testnet<br/>build and demonstrate]
-  TEST -->|planned| MAIN[mainnet<br/>production]
+  A["Today: local nodes"] --> B["When a v5 network opens:<br/>public endpoints listed here"]
 ```
 
-Testnet is where the guides in this documentation are verified, and where the playground, the demo ecosystems and the listed wallets run. Its coin is free from the faucet. Endpoints, chain identifiers and peers are in [Environments and endpoints](../../build/run-infrastructure/environments/10-environments.md).
+## What a v5 network starts with
 
-The services that come with devnet and testnet (the ECS ecosystem, the playground, the demos) each belong to a corporation: [Who runs what on devnet and testnet](./who-runs-what.md).
+A new network needs these from its first block:
 
-Mainnet will be launched by the founding validators of the Verana Council after a security audit of the registry modules and of the trust resolution path.
+- a council of at least three member corporations;
+- version 1 of the network governance framework;
+- an exchange rate between the main fiat currency and VNA;
+- a gas price and a coin supply;
+- its registry identifier, which is built into the identifiers of its schemas.
+
+A network started anew is a different registry. Wallets and services choose which registries they trust, and how to reach them.
+
+## Run it yourself
+
+You can run your own node and indexer. See [Run the infrastructure](../../build/run-infrastructure/index.md).
 
 ## Where next
 
-- [Who runs what on devnet and testnet](./who-runs-what.md).
-- [Versions and roadmap](./versions-and-roadmap.md).
-- Build: [Run the infrastructure](../../build/run-infrastructure/index.md).
+- [Who runs what](./who-runs-what.md)
+- [Versions and roadmap](./versions-and-roadmap.md)

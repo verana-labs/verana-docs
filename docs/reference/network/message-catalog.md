@@ -1,117 +1,150 @@
 ---
 title: Message catalog
-description: Every message of the Verifiable Public Registry, its signer model and the surface through which you normally send it.
-sidebar_position: 1
+description: Every v5 message, what it does, who signs it, its specification method and its command.
 ---
 
 # Message catalog
 
-These are the transaction messages of the nine registry modules of node v0.10.8, together with the module calls of the specification.
+Every message of the VPR modules of the v5 node, with its signer.
 
-Almost every message executes on behalf of a corporation. It names the corporation's policy address and is signed by one account, the **operator**, that the corporation has authorized for that message type. A VS Agent can send a few messages under a VS operator authorization, which is scoped to one participant entry. The other messages belong to network governance or are internal module calls.
+## Who signs
 
-Surfaces: **FE** the Verana Frontend, **Agent** the VS Agent on its own, **MCP** the Verana MCP server, **CLI** `veranad` (which can send every transaction message), **Gov** a governance proposal.
+The signing account is in the field `signer`. The `poa` messages use other field names, noted in their table.
+
+| Signer | Meaning |
+|---|---|
+| Delegate | An account that holds a delegate authorization from the corporation |
+| VS account | The account of a verifiable service entry, under the terms stored on that entry |
+| Corporation by proposal | The corporation's group policy account, when a proposal of its group passes |
+| Council | The council account, when a council proposal passes |
+| Any account | No authorization is needed |
+
+A message with a delegate or VS account signer also names the `corporation` it acts for. See [Delegable messages](./delegable-messages.md) for the authorization rules. Method ids such as `MOD-AC-MSG-1` point to the [specification](https://verana-labs.github.io/verifiable-trust-vpr-spec/#method-list). A dash in the command column means the message has no command: it is sent as JSON in a group or council proposal.
 
 ## Corporation (`co`)
 
-| Spec | Message | Signer | Surface |
-|---|---|---|---|
-| MOD-CO-MSG-1 | `MsgCreateCorporation` | any account; creates the group, the policy and the corporation | FE, MCP |
-| MOD-CO-MSG-2 | `MsgUpdateCorporation` (DID) | operator | FE, MCP |
-| MOD-CO-MSG-3 | `MsgUpdateParams` | governance | Gov |
+| Message | What it does | Signer | Method | Command |
+|---|---|---|---|---|
+| `MsgCreateCorporation` | Creates a corporation, its group, its first governance framework version and, with a `vid`, its service entry | Any account | MOD-CO-MSG-1 | `tx co create-corporation` |
+| `MsgUpdateCorporation` | Points the corporation at another of its service entries | Delegate, or corporation by proposal | MOD-CO-MSG-2 | `tx co update-corporation` |
+| `MsgSetSponsor` | Elects a sponsor, or clears it | Corporation by proposal | MOD-CO-MSG-4 | `tx co set-sponsor` |
+| `MsgUpdateParams` | Updates the module parameters | Council | MOD-CO-MSG-3 | - |
+
+## Verifiable service (`vs`)
+
+| Message | What it does | Signer | Method | Command |
+|---|---|---|---|---|
+| `MsgRegisterVerifiableService` | Registers an identifier, with its VS account and terms | Delegate, or corporation by proposal | MOD-VS-MSG-1 | `tx vs register-verifiable-service` |
+| `MsgUpdateVerifiableService` | Changes the VS account and its terms, or the reserved identifier | Delegate, or corporation by proposal | MOD-VS-MSG-2 | `tx vs update-verifiable-service` |
+| `MsgRotateVerifiableIdentifier` | Swaps the identifier with the reserved one | Corporation by proposal | MOD-VS-MSG-3 | `tx vs rotate-verifiable-identifier` |
+| `MsgUpdateParams` | Updates the module parameters | Council | MOD-VS-MSG-4 | - |
 
 ## Ecosystem (`ec`)
 
-| Spec | Message | Signer | Surface |
-|---|---|---|---|
-| MOD-ES-MSG-1 | `MsgCreateEcosystem` | operator | FE, MCP |
-| MOD-ES-MSG-2 | `MsgUpdateEcosystem` (DID) | operator | FE, MCP |
-| MOD-ES-MSG-3 | `MsgArchiveEcosystem` (archive or unarchive) | operator | FE, MCP |
-| MOD-ES-MSG-4 | `MsgUpdateParams` | governance | Gov |
+| Message | What it does | Signer | Method | Command |
+|---|---|---|---|---|
+| `MsgCreateEcosystem` | Creates an ecosystem with its first governance framework document | Delegate, or corporation by proposal | MOD-ES-MSG-1 | `tx ec create-ecosystem` |
+| `MsgUpdateEcosystem` | Moves the ecosystem to another service entry | Delegate, or corporation by proposal | MOD-ES-MSG-2 | `tx ec update-ecosystem` |
+| `MsgArchiveEcosystem` | Archives or restores an ecosystem | Delegate, or corporation by proposal | MOD-ES-MSG-3 | `tx ec archive-ecosystem` |
+| `MsgUpdateParams` | Updates the module parameters | Council | MOD-ES-MSG-4 | - |
 
 ## Governance framework (`gf`)
 
-Polymorphic: with `ecosystem_id` the message edits an ecosystem governance framework (the corporation must control the ecosystem), without it the corporation's own governance framework.
-
-| Spec | Message | Signer | Surface |
-|---|---|---|---|
-| MOD-GF-MSG-1 | `MsgAddGovernanceFrameworkDocument` | operator | FE, MCP |
-| MOD-GF-MSG-2 | `MsgIncreaseActiveGovernanceFrameworkVersion` | operator | FE, MCP |
-| none | `MsgUpdateParams` | governance | Gov |
+| Message | What it does | Signer | Method | Command |
+|---|---|---|---|---|
+| `MsgAddGovernanceFrameworkDocument` | Adds a document to a framework version of an ecosystem, a corporation or the network | Delegate, or corporation by proposal. Council for the network framework | MOD-GF-MSG-1 | `tx gf add-governance-framework-document` |
+| `MsgIncreaseActiveGovernanceFrameworkVersion` | Puts the next version in force, with a grace period | Delegate, or corporation by proposal. Council for the network framework | MOD-GF-MSG-2 | `tx gf increase-active-gf-version` |
+| `MsgAcceptGovernanceFrameworkVersion` | Records that a corporation accepts the network framework or an ecosystem's framework | Delegate, or corporation by proposal | MOD-GF-MSG-3 | `tx gf accept-gf-version` |
+| `MsgAcceptCorporationGovernanceFramework` | Records that a delegate accepts its corporation's framework | Delegate only | MOD-GF-MSG-4 | `tx gf accept-corporation-gf` |
+| `MsgUpdateParams` | Updates the module parameters | Council | MOD-GF-MSG-5 | - |
 
 ## Credential schema (`cs`)
 
-| Spec | Message | Signer | Surface |
-|---|---|---|---|
-| MOD-CS-MSG-1 | `MsgCreateCredentialSchema` | operator of the corporation that controls the ecosystem | FE, MCP |
-| MOD-CS-MSG-2 | `MsgUpdateCredentialSchema` (validity periods only) | operator | FE, MCP |
-| MOD-CS-MSG-3 | `MsgArchiveCredentialSchema` (archive or unarchive) | operator | FE, MCP |
-| MOD-CS-MSG-4 | `MsgUpdateParams` | governance | Gov |
+| Message | What it does | Signer | Method | Command |
+|---|---|---|---|---|
+| `MsgCreateCredentialSchema` | Creates a schema with its onboarding modes and declaration | Delegate, or corporation by proposal | MOD-CS-MSG-1 | `tx cs create-credential-schema` |
+| `MsgUpdateCredentialSchema` | Changes validity periods, presentation period and verifier schemas | Delegate, or corporation by proposal | MOD-CS-MSG-2 | `tx cs update` |
+| `MsgArchiveCredentialSchema` | Archives or restores a schema | Delegate, or corporation by proposal | MOD-CS-MSG-3 | `tx cs archive` |
+| `MsgUpdateParams` | Updates the module parameters | Council | MOD-CS-MSG-4 | - |
 
-## Participant (`pp`)
+## Accreditation (`ac`)
 
-| Spec | Message | Signer | Surface |
-|---|---|---|---|
-| MOD-PP-MSG-1 | `MsgStartParticipantOP` | operator of the applicant | FE, Agent, MCP |
-| MOD-PP-MSG-2 | `MsgRenewParticipantOP` | operator of the applicant | FE, Agent, MCP |
-| MOD-PP-MSG-3 | `MsgSetParticipantOPToValidated` | operator of the validator corporation, or the VS operator of the validator entry | FE, Agent, MCP |
-| MOD-PP-MSG-6 | `MsgCancelParticipantOPLastRequest` | operator of the applicant | FE, MCP |
-| MOD-PP-MSG-7 | `MsgCreateRootParticipant` | operator of the ecosystem controller | FE, MCP |
-| MOD-PP-MSG-8 | `MsgSetParticipantEffectiveUntil` | operator of the validator corporation; for a root or self-created entry, of the owner | FE, MCP |
-| MOD-PP-MSG-9 | `MsgRevokeParticipant` | operator of an ancestor validator, the ecosystem controller or the owner | FE, MCP |
-| MOD-PP-MSG-10 | `MsgCreateOrUpdateParticipantSession` | VS operator of the paying entry; an operator authorization cannot grant it | Agent, MCP |
-| MOD-PP-MSG-11 | `MsgUpdateParams` | governance | Gov |
-| MOD-PP-MSG-12 | `MsgSlashParticipantTrustDeposit` | operator of an ancestor validator or the ecosystem controller | FE, MCP |
-| MOD-PP-MSG-13 | `MsgRepayParticipantSlashedTrustDeposit` | operator of the owner | FE, MCP |
-| MOD-PP-MSG-14 | `MsgSelfCreateParticipant` (OPEN mode) | operator | FE, Agent, MCP |
-| MOD-PP-MSG-15 | `MsgTriggerResolver` | VS operator of the entry, or operator of an ancestor validator corporation | Agent, MCP |
+| Message | What it does | Signer | Method | Command |
+|---|---|---|---|---|
+| `MsgStartOnboarding` | Applies under a validator entry and escrows the fees and deposit | Delegate, or corporation by proposal | MOD-AC-MSG-1 | `tx ac start-onboarding` |
+| `MsgRenewOnboarding` | Asks to renew a validated entry | Delegate, or corporation by proposal | MOD-AC-MSG-2 | `tx ac renew-onboarding` |
+| `MsgValidateOnboarding` | Validates a pending onboarding and settles the escrow | Delegate, VS account of the validator's entry, or corporation by proposal | MOD-AC-MSG-3 | `tx ac validate-onboarding` |
+| `MsgWithdrawOnboardingRequest` | Withdraws a pending request and refunds the escrow | Delegate, or corporation by proposal | MOD-AC-MSG-6 | `tx ac withdraw-onboarding-request` |
+| `MsgCreateRootAccreditation` | Creates the root entry of a schema | Delegate, or corporation by proposal | MOD-AC-MSG-7 | `tx ac create-root` |
+| `MsgSetAccreditationEffectiveUntil` | Changes the end of an entry's window | Delegate, or corporation by proposal | MOD-AC-MSG-8 | `tx ac set-effective-until` |
+| `MsgRevokeAccreditation` | Revokes an entry | Delegate, or corporation by proposal | MOD-AC-MSG-9 | `tx ac revoke` |
+| `MsgRecordCredentialIssuance` | Records a credential issuance and pays its fees | VS account only | MOD-AC-MSG-10 | `tx ac record-issuance` |
+| `MsgSlashParticipationTrustDeposit` | Applies an ecosystem slash to a participation | Delegate, or corporation by proposal | MOD-AC-MSG-12 | `tx ac slash-participation-trust-deposit` |
+| `MsgSetParticipationExclusion` | Excludes a participation, or lifts the exclusion | Delegate, or corporation by proposal | MOD-AC-MSG-13 | `tx ac set-participation-exclusion` |
+| `MsgSelfCreateAccreditation` | Creates an issuer or verifier entry without a validator | Delegate, or corporation by proposal | MOD-AC-MSG-14 | `tx ac self-create` |
+| `MsgTriggerResolver` | Asks resolvers to resolve a service again | Delegate, VS account, or corporation by proposal | MOD-AC-MSG-15 | `tx ac trigger-resolver` |
+| `MsgRecordCredentialPresentation` | Records a credential presentation and pays its fees | VS account only | MOD-AC-MSG-16 | `tx ac record-presentation` |
+| `MsgUpdateParams` | Updates the module parameters | Council | MOD-AC-MSG-11 | - |
 
 ## Trust deposit (`td`)
 
-| Spec | Message | Signer | Surface |
-|---|---|---|---|
-| MOD-TD-MSG-1 | Adjust trust deposit | module call | internal |
-| MOD-TD-MSG-2 | `MsgReclaimTrustDepositYield` | operator | MCP (not offered by the v4 frontend; yield is a v5 topic) |
-| MOD-TD-MSG-4 | `MsgUpdateParams` | governance | Gov |
-| MOD-TD-MSG-5 | `MsgSlashTrustDeposit` (network level) | governance | Gov |
-| MOD-TD-MSG-6 | `MsgRepaySlashedTrustDeposit` | operator | FE, MCP |
-| MOD-TD-MSG-7 | Burn ecosystem slashed deposit | module call | internal |
+| Message | What it does | Signer | Method | Command |
+|---|---|---|---|---|
+| `MsgSlashTrustDeposit` | Applies a network slash to a corporation, with or without exclusion | Council | MOD-TD-MSG-5 | - |
+| `MsgRepaySlash` | Repays a slash debt | Delegate, or corporation by proposal | MOD-TD-MSG-6 | `tx td repay-slash` |
+| `MsgSetCorporationExclusion` | Excludes a corporation, or lifts the exclusion | Council | MOD-TD-MSG-8 | - |
+| `MsgUpdateParams` | Updates the module parameters | Council | MOD-TD-MSG-4 | - |
+
+## Distribution (`ds`)
+
+| Message | What it does | Signer | Method | Command |
+|---|---|---|---|---|
+| `MsgUpdateParams` | Updates the module parameters | Council | MOD-DS-MSG-1 | - |
 
 ## Delegation (`de`)
 
-| Spec | Message | Signer | Surface |
-|---|---|---|---|
-| MOD-DE-MSG-1, 2 | Grant or revoke fee allowance | module call, from the operator authorization messages | internal |
-| MOD-DE-MSG-3 | `MsgGrantOperatorAuthorization` | the corporation through a group proposal, or an authorized operator | FE, MCP |
-| MOD-DE-MSG-4 | `MsgRevokeOperatorAuthorization` | same | FE, MCP |
-| MOD-DE-MSG-5, 6, 9 | Grant, revoke, sync VS operator authorization | module call, from the participant messages that declare a VS operator | internal |
-| none | `MsgUpdateParams` | governance | Gov |
+| Message | What it does | Signer | Method | Command |
+|---|---|---|---|---|
+| `MsgGrantDelegateAuthorization` | Lets an account send listed messages for the corporation | Delegate that holds this message type, or corporation by proposal | MOD-DE-MSG-3 | `tx de grant-delegate-authz` |
+| `MsgRevokeDelegateAuthorization` | Removes a delegate authorization | Delegate, or corporation by proposal | MOD-DE-MSG-4 | `tx de revoke-delegate-authz` |
+| `MsgGrantSponsorship` | Declares a budget to pay for another corporation | Corporation by proposal | MOD-DE-MSG-10 | `tx de grant-sponsorship` |
+| `MsgRevokeSponsorship` | Ends a sponsorship | Delegate, or corporation by proposal | MOD-DE-MSG-11 | `tx de revoke-sponsorship` |
+| `MsgUpdateParams` | Updates the module parameters | Council | MOD-DE-MSG-12 | - |
 
-## Digest (`di`)
+## Digests (`di`)
 
-| Spec | Message | Signer | Surface |
-|---|---|---|---|
-| MOD-DI-MSG-1 | `MsgStoreDigest` | operator, or a module call | MCP |
-| none | `MsgUpdateParams` | governance | Gov |
-
-A VS Agent does not send `MsgStoreDigest`. It passes the digest of each credential it issues in `MsgCreateOrUpdateParticipantSession`, and the chain stores it through a module call.
+| Message | What it does | Signer | Method | Command |
+|---|---|---|---|---|
+| `MsgStoreDigest` | Stores a digest under a service entry | Delegate, VS account of the entry, or corporation by proposal | MOD-DI-MSG-1 | `tx di store-digest` |
+| `MsgRevokeDigest` | Revokes a digest | Delegate or VS account of the owner or of an active grantor above the issuer, delegate of the ecosystem's corporation, or corporation by proposal | MOD-DI-MSG-2 | `tx di revoke-digest` |
+| `MsgUpdateParams` | Updates the module parameters | Council | MOD-DI-MSG-3 | - |
 
 ## Exchange rate (`xr`)
 
-| Spec | Message | Signer | Surface |
-|---|---|---|---|
-| MOD-XR-MSG-1 | `MsgCreateExchangeRate` | governance | Gov |
-| MOD-XR-MSG-2 | `MsgUpdateExchangeRate` | authorized rate operator | CLI |
-| MOD-XR-MSG-3 | `MsgSetExchangeRateState` | governance | Gov |
-| MOD-XR-MSG-4, 5 | `MsgGrantExchangeRateAuthorization`, `MsgRevokeExchangeRateAuthorization` | governance | Gov |
-| none | `MsgUpdateParams` | governance | Gov |
+| Message | What it does | Signer | Method | Command |
+|---|---|---|---|---|
+| `MsgCreateExchangeRate` | Creates an exchange rate entry | Council | MOD-XR-MSG-1 | - |
+| `MsgUpdateExchangeRate` | Pushes a new rate | The feeder account of the entry | MOD-XR-MSG-2 | `tx xr update-exchange-rate` |
+| `MsgSetExchangeRateState` | Enables or disables an entry | Council | MOD-XR-MSG-3 | - |
+| `MsgGrantExchangeRateAuthorization` | Names a feeder for an entry | Council | MOD-XR-MSG-4 | - |
+| `MsgRevokeExchangeRateAuthorization` | Removes a feeder | Council | MOD-XR-MSG-5 | - |
+| `MsgRescaleExchangeRate` | Changes the scale of a rate | Council | MOD-XR-MSG-7 | - |
+| `MsgUpdateParams` | Updates the module parameters | Council | MOD-XR-MSG-6 | - |
 
-## The authorization checks behind every delegable message
+## Validator set (`poa`)
 
-1. The corporation named in the message must be the policy address of a registered corporation.
-2. An operator authorization must exist for that corporation, that operator and that message type, within its expiration and spend limit.
-3. Fees are paid by the signer, or by the corporation when the transaction names its policy address as fee granter and a fee grant covers the message type.
+The specification states that the council decides who validates. These messages are how the v5 node does it. They have no method id.
 
-Three messages also work under a VS operator authorization for the participant entry in play: `MsgSetParticipantOPToValidated`, `MsgTriggerResolver` and `MsgCreateOrUpdateParticipantSession`. The session message works only that way.
+| Message | What it does | Signer | Signer field | Command |
+|---|---|---|---|---|
+| `MsgAddValidator` | Seats a validator | Council | `authority` | - |
+| `MsgRemoveValidator` | Removes a validator | Council | `authority` | - |
+| `MsgSelfRemoveValidator` | A validator removes itself. Its self-bond returns after the unbonding time | The validator operator account | `validator_address` | `tx poa self-remove-validator` |
 
-Details: VPR specification, section `AUTHZ-CHECK`.
+## Group messages
+
+A corporation and the council decide through the Cosmos SDK group module. Proposals, votes and executions are group messages (`tx group`). A council vote or proposal is made only by a proposal of the member corporation's own group.
+
+## Methods that are not messages
+
+Some specification methods run only inside another message: Mint Trust Units, Record Ecosystem Slash, Settle Exchange Fees, Grant and Revoke Fee Allowance, and Set and Revoke VS Account Authorization. No account can send them.

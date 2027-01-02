@@ -1,134 +1,162 @@
 ---
-title: Join as a validator
-description: "Turn a synced Verana node into a validator, watch it, and unjail it."
+title: Become a validator
+description: "Get a Verana v5 validator seated by the council, watch it, unjail it and remove it."
 persona: operator
 surface: cli
 verified_on: pending
 ---
 
-# Join as a Validator
+# Become a validator
 
-A validator signs blocks and earns rewards for it. It loses part of its stake if it goes offline or signs two blocks at one height.
+A validator signs the blocks of the network. In v5 you cannot make yourself a validator by bonding coins. The council seats you.
+
+- A validator is run by a corporation that is a member of the council. The validator's address is the address of that corporation.
+- Each validator bonds 1 VNA (1,000,000 `uvna`) from the corporation's account. All validators have the same voting power.
+- Delegation, redelegation and `veranad tx staking create-validator` are refused.
+- Validators are paid from the distribution pool, according to their uptime. See [fees](../../../reference/network/fees.md#distribution-order).
+
+For a network operator, this is like a shared infrastructure consortium: the members decide who runs a node, and each node counts once.
 
 ## Goal
 
-Your node is in the validator set of `vna-testnet-1` and signs blocks.
+Your node is in the validator set and signs blocks.
 
 ## Prerequisites
 
-- A node that [joined testnet](./50-join-testnet.md) and has caught up: `catching_up` is `false`.
-- An [account with test coins](./12-prerequisites.md#3-create-and-fund-an-account) in a keyring on that server. This guide bonds 5 VNA.
-- A server that stays online, preferably [behind sentries](./70-sentry-architecture.md).
+- A node that [joined the network](./50-join-a-network.md) and has caught up, preferably [behind sentries](./70-sentry-architecture.md).
+- An account that is a member of your corporation, with coins for fees and for the bond.
+- A council member willing to submit the proposal, and enough council votes to pass it.
 
-Know the live rules before you start ([all parameters](../../../reference/network/parameters.md)):
-
-| Rule | Value |
-|---|---|
-| Window in which missed blocks are counted | 100 blocks, about 10 minutes |
-| You are jailed when you miss | more than 50 of them, about 5 minutes offline |
-| Jail time | 10 minutes |
-| Stake lost for downtime | 1% |
-| Stake lost for double signing | 5%, and the validator is removed for good |
-| Active validators | up to 100, by stake |
-| Time to get unbonded stake back | 21 days |
-
-:::caution
-The chain stops if validators with more than one third of the stake are offline. Testnet has few validators, so do not bond a large amount before your node is stable.
-:::
+The commands use `NODE` and `CHAIN_ID` as in [council proposals](../governance/10-proposals.md). Add the `--keyring-backend` of your key to each command that names it.
 
 ## Steps
 
-### 1. Create the validator file
+### 1. Create your corporation
 
-Run this on the validator node. It holds the consensus key of your validator.
-
-```bash
-export CHAIN_ID=vna-testnet-1
-export KEY=my-account
-export MONIKER=my-validator
-
-cat > validator.json <<EOF
-{
-  "pubkey": $(veranad comet show-validator),
-  "amount": "5000000uvna",
-  "moniker": "$MONIKER",
-  "commission-rate": "0.1",
-  "commission-max-rate": "0.2",
-  "commission-max-change-rate": "0.01",
-  "min-self-delegation": "1000000"
-}
-EOF
-cat validator.json
-```
-
-| Field | Meaning |
-|---|---|
-| `amount` | Your self-delegation. Bond more than the minimum: if a downtime penalty takes you below `min-self-delegation`, you cannot unjail until you delegate more. |
-| `commission-rate` | Your share of the delegators' rewards. The network minimum is 0. |
-| `commission-max-rate` | The highest rate you can ever set. You cannot change it later. |
-| `commission-max-change-rate` | The largest rise in one day. You cannot change it later. |
-| `min-self-delegation` | In `uvna`. |
-
-### 2. Send the transaction
+If you have none, [create a corporation](../../ecosystems/10-create-corporation.md). Note its `policy_address`:
 
 ```bash
-veranad tx staking create-validator validator.json \
-  --from $KEY --keyring-backend file \
-  --chain-id $CHAIN_ID \
-  --gas auto --gas-adjustment 1.5 --gas-prices 0.0025uvna
+export CORP=<policy-address>
 ```
 
-The command uses your local node. It prints a `txhash`.
-
-### 3. Confirm it
+### 2. Fund the bond
 
 ```bash
-veranad query tx <txhash>
+veranad tx bank send <your-key> $CORP 1000000uvna \
+  --from <your-key> --chain-id $CHAIN_ID --node $NODE \
+  --gas auto --gas-adjustment 1.5 --gas-prices 0.25uvna
 ```
 
-`code` must be `0`. A `code: 0` at broadcast time is not enough.
+`0.25uvna` is the price of a local chain. [Read the price](../../../reference/network/fees.md#network-gas-price) of your network.
 
-### 4. Back up the keys
+### 3. Get your consensus public key
 
-Keep two things offline:
+Run this on the validator node:
 
-- the mnemonic of your account,
-- the file `~/.verana/config/priv_validator_key.json`, the consensus key.
+```bash
+veranad comet show-validator
+```
 
-Never run two nodes with the same consensus key. They sign twice and you are removed.
+Send the output and `CORP` to the council member who submits the proposal.
+
+### 4. The council admits and seats you
+
+The council member writes these messages and follows [council proposals](../governance/10-proposals.md). `$COUNCIL` is the council account, `$GROUP` the council group id, both from `veranad query poa council`.
+
+```json
+[
+  {
+    "@type": "/cosmos.group.v1.MsgUpdateGroupMembers",
+    "admin": "$COUNCIL",
+    "group_id": "$GROUP",
+    "member_updates": [{ "address": "$CORP", "weight": "1", "metadata": "my-validator" }]
+  },
+  {
+    "@type": "/verana.poa.v1.MsgAddValidator",
+    "authority": "$COUNCIL",
+    "validator_address": "$CORP",
+    "description": { "moniker": "my-validator", "identity": "", "website": "", "security_contact": "", "details": "" },
+    "pubkey": { "@type": "/cosmos.crypto.ed25519.PubKey", "key": "<key from step 3>" }
+  }
+]
+```
+
+Replace the `$` names with their values. If your corporation already has a seat, leave out the first message.
+
+The node refuses to add a validator when the address is not a council member, when it still has a validator with bonded coins, or when the validator set is full. The maximum is set at genesis (25 by default).
+
+### 5. Back up the keys
+
+Keep your mnemonic and `~/.verana/config/priv_validator_key.json` offline. Never run two nodes with the same consensus key.
 
 ## Verify
 
 ```bash
-VALOPER=$(veranad keys show $KEY --bech val -a --keyring-backend file)
-veranad query staking validator $VALOPER -o json | jq .validator
-veranad query slashing signing-info "$(veranad comet show-address)" -o json | jq .val_signing_info
+VALOPER=$(veranad debug addr $CORP | awk '/Bech32 Val/ {print $3}')
+
+veranad query poa council --node $NODE
+veranad query staking validator $VALOPER --node $NODE
+veranad query slashing signing-info "$(veranad comet show-validator)" --node $NODE
 ```
 
-`status` is `BOND_STATUS_BONDED`. In the signing info, `missed_blocks_counter` stays low. It is left out when it is zero.
+Your corporation is a member and is not in `members_without_validator`. The status is `BOND_STATUS_BONDED` with 1,000,000 tokens.
+
+## Stay online
+
+The chain needs more than two thirds of the validators to sign. With few validators, one that goes offline can stop it.
+
+A validator that misses too many blocks is jailed. No coins are slashed: both slashing fractions are 0. Read the window and the jail time of your network with `veranad query slashing params`. A validator that signs two blocks at one height is jailed for good.
+
+### Unjail
+
+Fix the cause, wait until the node has caught up and the jail time has passed. The signer of the unjail message is your corporation, so it goes through a proposal of your corporation:
+
+```json
+{ "@type": "/cosmos.slashing.v1beta1.MsgUnjail", "validator_addr": "<VALOPER>" }
+```
+
+Put this message in the corporation proposal of the next section instead of the removal.
+
+## Stop validating {#stop-validating}
+
+Your corporation can remove its own validator. A member of the corporation submits this proposal:
+
+```bash
+MEMBER=$(veranad keys show <your-key> -a)
+
+jq -n --arg corp "$CORP" --arg member "$MEMBER" '{
+  group_policy_address: $corp, proposers: [$member], metadata: "",
+  title: "Stop validating", summary: "Remove our validator",
+  messages: [{ "@type": "/verana.poa.v1.MsgSelfRemoveValidator", validator_address: $corp }]
+}' > remove.json
+
+veranad tx group submit-proposal remove.json --exec try \
+  --from <your-key> --chain-id $CHAIN_ID --node $NODE \
+  --gas auto --gas-adjustment 1.5 --gas-prices 0.25uvna
+```
+
+With `--exec try`, the proposal runs at once if your own vote is enough for your corporation's decision policy. If not, the other members vote and someone runs `veranad tx group exec <proposal-id>`.
+
+The council can also remove a validator, with `/verana.poa.v1.MsgRemoveValidator` and the fields `authority` and `validator_address`.
+
+What happens next:
+
+- The bond goes back to the corporation after the unbonding time. It is not burned, although the help text of `veranad tx poa self-remove-validator` says so.
+- The network keeps the record of the removed validator while evidence against it can still be used. See `veranad query poa holds`. Until the record is deleted, you can be seated again only with the same consensus key. A tombstoned key, one that signed two blocks at the same height, is refused. You then need a new key, which is accepted once the record is deleted.
+- The last bonded validator cannot be removed.
+- A council seat that has a validator leaves the council only together with it: the removal of the validator comes before the removal of the member, in the same proposal or earlier.
+
+Keep your node running until the removal has executed.
 
 ## Troubleshooting
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| `status` is `BOND_STATUS_UNBONDED` and you are not jailed | Your stake is not in the top 100 | Delegate more |
-| `jailed` is `true` | You missed too many blocks | See below |
-| The node falls behind | Disk, network or peers | `journalctl -u veranad -f` |
-
-### Unjail
-
-Fix the cause first and wait until the node has caught up. After `jailed_until` in the signing info, run:
-
-```bash
-veranad tx slashing unjail \
-  --from $KEY --keyring-backend file \
-  --chain-id $CHAIN_ID \
-  --gas auto --gas-adjustment 1.5 --gas-prices 0.0025uvna
-```
-
-Then run the checks of [Verify](#verify) again. `jailed` is shown only while it is `true`.
+| `address is not a council member` | The seat does not exist yet | Admit the corporation in the same proposal, before `MsgAddValidator` |
+| The proposal fails to execute with an insufficient funds error | The corporation account holds less than the bond | Fund it, then submit a new proposal |
+| `staking message not allowed under proof of authority` | You tried a staking transaction | Only the council seats validators |
 
 ## Next
 
-- Upgrades halt the chain at a set height, and every validator needs the new binary in cosmovisor before that. A validator that is late misses blocks and can be jailed. See [governance and upgrades](../governance/10-proposals.md).
 - [Sentry architecture](./70-sentry-architecture.md).
+- [Council proposals and upgrades](../governance/10-proposals.md).

@@ -1,128 +1,140 @@
 ---
-title: Essential Credential Schemas
-description: The five Essential Credential Schemas of the Verifiable Trust specification, rendered from the published JSON schemas.
+title: Essential credential schemas
+description: "Attributes, rules and configuration of the Service, Organization, Persona, User Agent and Badge schemas."
+sidebar_position: 1
 ---
 
-# Essential Credential Schemas
+# Essential credential schemas
 
-Rendered from the JSON schemas published by the [Verifiable Trust specification](https://github.com/verana-labs/verifiable-trust-spec/tree/main/schemas/v4). The `id` claim, when present, is the DID of the subject. Constraints are the JSON schema constraints; `required` marks the claims an issuer must set.
+The JSON schemas are fixed by the [Verifiable Trust specification](https://verana-labs.github.io/verifiable-trust-spec/#ecs-essential-credential-schemas). For the concept, see [the overview](../../understand/identity/essential-credential-schemas.md).
 
-| Schema | Subject | Format | Who issues | DID Document fragment |
-|---|---|---|---|---|
-| Service | the service | W3C JSON-LD | the service itself or its parent organization (OPEN issuer mode) | `#vpr-schemas-service-vtc-vp` |
-| Organization | the legal entity | W3C JSON-LD | accredited ECS issuers (onboarding process) | `#vpr-schemas-org-vtc-vp` |
-| Persona | the human-controlled persona | W3C JSON-LD | accredited ECS issuers (onboarding process) | `#vpr-schemas-persona-vtc-vp` |
-| User Agent | a wallet or agent instance | AnonCreds | accredited wallet vendors | none, private |
-| Badge | a human | AnonCreds | any Verifiable Service (OPEN issuer mode, permissionless holders) | none, private |
+## Configuration on the registry
 
-The ECS ecosystem publishes the matching VTJSCs under the reserved fragments `#vpr-schemas-{service,org,persona,ua,badge}-vtjsc-vp`. The ECS ecosystem on testnet currently publishes them under fragments numbered by schema id instead, for example `#vpr-schemas-36-vtjsc-vp`.
+| Schema | Subject | Presentation | Format | Anchoring |
+| --- | --- | --- | --- | --- |
+| Service | `SERVICE` | `PUBLIC` | `W3C_JSONLD` | `DIGEST` |
+| Organization | `SERVICE` | `PUBLIC` | `W3C_JSONLD` | `REVOCABLE_DIGEST` |
+| Persona | `SERVICE` | `PUBLIC` | `W3C_JSONLD` | `REVOCABLE_DIGEST` |
+| User Agent | `SERVICE` | `ON_REQUEST` | `ANONCREDS` | `NO_DIGEST` |
+| Badge | `PERSON` | none | `ANONCREDS` | `NO_DIGEST` |
 
-## Onboarding modes on testnet and devnet
+| Schema | Issuer mode | Holder mode | Other |
+| --- | --- | --- | --- |
+| Service | `OPEN` | `NO_ONBOARDING_PROCESS` | |
+| Organization | onboarding, never `OPEN` | `NO_ONBOARDING_PROCESS` | |
+| Persona | onboarding, never `OPEN` | `NO_ONBOARDING_PROCESS` | |
+| User Agent | onboarding, never `OPEN` | `NO_ONBOARDING_PROCESS` | verifier mode `OPEN`; no validity period; verification fees 0 |
+| Badge | `OPEN` | `NO_ONBOARDING_PROCESS` | no presentation validity period at launch (ecosystem decision) |
 
-| Schema | Issuer mode | Verifier mode |
-|---|---|---|
-| Service | open | open |
-| Organization | ecosystem onboarding process | open |
-| Persona | ecosystem onboarding process | open |
-| User Agent | ecosystem onboarding process | open |
-| Badge | open | open |
+"Onboarding" is `ECOSYSTEM_ONBOARDING_PROCESS` or `GRANTOR_ONBOARDING_PROCESS`, as the ecosystem chooses.
 
-For holders, the specification requires the issuer onboarding process on Service, Organization and Persona, and permissionless on Badge.
+## Publication in a DID Document
+
+| Credential | Fragment of the `LinkedVerifiablePresentation` entry |
+| --- | --- |
+| Service | `#vpr-schemas-service-vtc-vp` |
+| Organization | `#vpr-schemas-org-vtc-vp` |
+| Persona | `#vpr-schemas-persona-vtc-vp` |
+
+User Agent and Badge credentials are never published in a DID Document. An ecosystem publishes its schema credentials with the fragments `#vpr-schemas-{service,org,persona,ua,badge}-vtjsc-vp`.
+
+## Validity rules
+
+- A service presents exactly one Service credential.
+- If the service issued it itself, it also presents exactly one Organization or Persona credential. Otherwise the issuer presents exactly one, the service presents none, and both belong to the same corporation.
+- Organization and Persona credentials must carry `validUntil`.
+- A verifier trusts an essential schema only from a whitelisted ecosystem.
 
 ## Schema digests
 
-The `sha384` digest of each published schema, computed over its canonical JSON (JCS) without the `$id` property. The schemas registered on testnet and devnet have the same digests.
+A verifier recognizes an essential schema by removing its `$id`, canonicalizing it with JCS ([RFC 8785](https://www.rfc-editor.org/rfc/rfc8785)) and taking the SHA-384 digest. It compares the result with these reference values. You can recompute them from the published schema files linked in the table.
 
-| Schema | Digest |
-|---|---|
-| Service | `sha384-0v+BAFGpnBX/RVqH9dUlMglxMrD4AKy4qUtb1lMN4iW9I2gO7XjcUfmGOf0oInP3` |
-| Organization | `sha384-UPn4TDqS1nMBAN3FyMzTAZOWp99zBjBD69OjpbhwOKZj7iOrS5qPwJ2SArRz0yzu` |
-| Persona | `sha384-VfXTfuks02OkoR5USaTfEdc4NU25m4+vNrLATnjC0r0Pn1S3tFTdOvGCfSYdjE2I` |
-| User Agent | `sha384-rIWkh3zBD1Ak7CNGpAwZ/ONSmf+ywOYSF3H60ULc9/a1ZYKv6EqiQMJ2dm8dOfjm` |
-| Badge | `sha384-ZxJ2aRpoF/5DJSILWwOES6bmpMg3RZYOfO2CCF8hC/YDNvU+PhCqAnAXq/66nXCq` |
+| Schema file | Digest |
+| --- | --- |
+| [service.json](https://verana-labs.github.io/verifiable-trust-spec/schemas/v5/service.json) | `sha384-XkqZT8arIWoMps2FXZXc1kRdpkRQu0qJk7XQIFyuqK5q0IM0LYPPZ5pow3o0Ml+4` |
+| [org.json](https://verana-labs.github.io/verifiable-trust-spec/schemas/v5/org.json) | `sha384-2JBA971kAIN6wiTFx/fENgsXjiQPyPiB7ASW4vE4+DAAkzmOSUGH8duLFMmYR76+` |
+| [persona.json](https://verana-labs.github.io/verifiable-trust-spec/schemas/v5/persona.json) | `sha384-fY8Gyw31Hoj2buHf1/Lcoyb3yiUpbcqq4Za9utCrrbkkqQh1TuOjUJdAKhpvLibN` |
+| [ua.json](https://verana-labs.github.io/verifiable-trust-spec/schemas/v5/ua.json) | `sha384-rIWkh3zBD1Ak7CNGpAwZ/ONSmf+ywOYSF3H60ULc9/a1ZYKv6EqiQMJ2dm8dOfjm` |
+| [badge.json](https://verana-labs.github.io/verifiable-trust-spec/schemas/v5/badge.json) | `sha384-r0nMakkDsSQ/BWKTVxiNFdw9ewPZ5gWjGqruVqfGE+u1pzOVSmARuDpBRjQI37ao` |
 
-## Service (`ServiceCredential`)
+In the tables below, "URI" means an absolute URI. Lengths are in characters.
 
-ECS Service: identifies a Verifiable Service and declares the minimum requirements to interact with it. Subject: the service DID. Public, W3C JSON-LD, presented as a linked presentation under `#vpr-schemas-service-vtc-vp`.
+## Service
 
-Schema id: `https://verana-labs.github.io/verifiable-trust-spec/schemas/v4/service.json`
+| Attribute | Required | Type and limits |
+| --- | --- | --- |
+| `id` | yes | URI, up to 2048: the DID of the service |
+| `name` | yes | string, 1 to 512 |
+| `type` | yes | string, 1 to 128 |
+| `description` | yes | string, up to 4096 |
+| `descriptionFormat` | no | `text/plain` (default) or `text/markdown` |
+| `logoUri` | yes | URI, up to 4096 |
+| `logoDigestSri` | yes | string, up to 256 |
+| `minimumAgeRequired` | yes | integer, 0 to 255 |
+| `termsAndConditionsUri` | yes | URI, up to 4096 |
+| `termsAndConditionsDigestSri` | yes | string, up to 256 |
+| `privacyPolicyUri` | yes | URI, up to 4096 |
+| `privacyPolicyDigestSri` | yes | string, up to 256 |
 
-| Claim | Type | Constraints | Required |
-|---|---|---|---|
-| `description` | string | length 0 to 4096 | yes |
-| `descriptionFormat` | string | one of `text/plain`, `text/markdown`; default `text/plain` | no |
-| `id` | string | uri; length 0 to 2048 | yes |
-| `logoDigestSri` | string | length 0 to 256 | yes |
-| `logoUri` | string | uri; length 0 to 4096 | yes |
-| `minimumAgeRequired` | integer | 0 to 255 | yes |
-| `name` | string | length 1 to 512 | yes |
-| `privacyPolicyDigestSri` | string | length 0 to 256 | yes |
-| `privacyPolicyUri` | string | uri; length 0 to 4096 | yes |
-| `termsAndConditionsDigestSri` | string | length 0 to 256 | yes |
-| `termsAndConditionsUri` | string | uri; length 0 to 4096 | yes |
-| `type` | string | length 1 to 128 | yes |
+## Organization
 
-## Organization (`OrganizationCredential`)
+| Attribute | Required | Type and limits |
+| --- | --- | --- |
+| `id` | yes | URI, up to 2048: the DID of the organisation |
+| `legalName` | yes | string, 1 to 500, no leading, trailing or double spaces |
+| `logoUri` | yes | URI, up to 4096 |
+| `logoDigestSri` | yes | string, up to 256 |
+| `registrationAuthorityId` | yes | `RA` and 6 digits, not `RA777777`. `RA999999` means no register, `RA888888` a register that is not listed |
+| `otherRegistrationAuthorityId` | if `RA888888` | string, 1 to 500; not allowed otherwise |
+| `registrationAuthorityEntityId` | conditional | string, 1 to 500; the number given by the register, when it gives one; not allowed with `RA999999` |
+| `otherRegistrations` | no | 1 to 10 distinct registrations, each with `registrationAuthorityId` (not `RA999999` or `RA777777`), `registrationAuthorityEntityId`, and `otherRegistrationAuthorityId` when needed; not allowed with `RA999999` |
+| `legalJurisdiction` | yes | country code, with an optional subdivision, for example `FR` or `US-DE` |
+| `entityCategory` | no | `GENERAL` (default), `BRANCH`, `FUND`, `SOLE_PROPRIETOR`, `RESIDENT_GOVERNMENT_ENTITY`, `INTERNATIONAL_ORGANIZATION`; `BRANCH` excludes `RA999999` |
+| `entityLegalFormCode` | no | 4 characters, ISO 20275 |
+| `otherLegalForm` | if the code is `8888` or `9999` | string, 1 to 500; not allowed with any other code |
+| `legalAddress` | yes | object: `firstAddressLine`, `city`, `country` (required), then `addressNumber`, `addressNumberWithinBuilding`, `mailRouting`, `additionalAddressLine` (1 to 3), `region`, `postalCode` |
+| `lei` | no | 20 characters ending in two digits |
+| `evidenceBasis` | yes | `AUTHORITATIVE_SOURCE`, `VERIFIED_AGAINST_SOURCE` or `OTHER_EVIDENCE`; `RA999999` requires `OTHER_EVIDENCE` |
+| `onboardingSummaryDigestSri` | no | string, up to 256 |
 
-ECS Organization: identifies the legal entity that operates one or more Verifiable Services. Subject: the organization DID. Public, W3C JSON-LD, `#vpr-schemas-org-vtc-vp`. Issued by accredited ECS issuers after an onboarding process.
+## Persona
 
-Schema id: `https://verana-labs.github.io/verifiable-trust-spec/schemas/v4/org.json`
+| Attribute | Required | Type and limits |
+| --- | --- | --- |
+| `id` | yes | URI, up to 2048: the DID of the persona |
+| `name` | yes | string, 1 to 256 |
+| `controllerCountryCode` | yes | country code, 2 letters |
+| `controllerJurisdiction` | no | country code with optional subdivision; takes precedence over the country code |
+| `description` | no | string, up to 16384 |
+| `descriptionFormat` | no | `text/plain` (default) or `text/markdown` |
+| `avatarUri` | no | URI, up to 4096 |
+| `avatarDigestSri` | if `avatarUri` | string, up to 256 |
+| `onboardingSummaryDigestSri` | no | string, up to 256 |
 
-| Claim | Type | Constraints | Required |
-|---|---|---|---|
-| `address` | string | length 1 to 1024 | yes |
-| `countryCode` | string | length 2 to 2; pattern `^[A-Z]{2}$` | yes |
-| `id` | string | uri; length 0 to 2048 | yes |
-| `legalJurisdiction` | string | length 1 to 64; pattern `^[A-Z]{2}(-[A-Z0-9]{1,3})?$` | no |
-| `lei` | string | pattern `^[A-Z0-9]{20}$` | no |
-| `logoDigestSri` | string | length 0 to 256 | yes |
-| `logoUri` | string | uri; length 0 to 4096 | yes |
-| `name` | string | length 1 to 512 | yes |
-| `organizationKind` | string | length 1 to 64 | no |
-| `registryId` | string | length 1 to 256 | yes |
-| `registryUri` | string | uri; length 0 to 4096 | no |
+The country attributes do not prove a legal domicile.
 
-## Persona (`PersonaCredential`)
+## User Agent
 
-ECS Persona: identifies a human-controlled persona that operates one or more Verifiable Services, the alternative to Organization. Subject: the persona DID. Public, W3C JSON-LD, `#vpr-schemas-persona-vtc-vp`.
+| Attribute | Required | Type and limits |
+| --- | --- | --- |
+| `version` | yes | string, 1 to 64 |
+| `build` | no | string, 1 to 128 |
 
-Schema id: `https://verana-labs.github.io/verifiable-trust-spec/schemas/v4/persona.json`
+There is no `id`: the issuer's DID identifies the software product line.
 
-| Claim | Type | Constraints | Required |
-|---|---|---|---|
-| `avatarDigestSri` | string | length 0 to 256 | when `avatarUri` is set |
-| `avatarUri` | string | uri; length 0 to 4096 | no |
-| `controllerCountryCode` | string | length 2 to 2; pattern `^[A-Z]{2}$` | yes |
-| `controllerJurisdiction` | string | length 1 to 64; pattern `^[A-Z]{2}(-[A-Z0-9]{1,3})?$` | no |
-| `description` | string | length 0 to 16384 | no |
-| `descriptionFormat` | string | one of `text/plain`, `text/markdown`; default `text/plain` | no |
-| `id` | string | uri; length 0 to 2048 | yes |
-| `name` | string | length 1 to 256 | yes |
+## Badge
 
-## User Agent (`UserAgentCredential`)
+| Attribute | Required | Type and limits |
+| --- | --- | --- |
+| `badgeNumber` | yes | string, 1 to 256, unique per issuer |
+| `name` | yes | string, 1 to 256 |
+| `photo` | no | `data:image/png` or `jpeg` in base64, up to 262144 |
+| `title` | no | string, 1 to 128 |
+| `department` | no | string, 1 to 128 |
+| `email` | no | e-mail address with a lower-case domain, up to 254; the issuer verifies control |
+| `phoneNumber` | no | E.164 number, up to 16; the issuer verifies control |
+| `birthDate` | no | integer `YYYYMMDD` |
+| `biometricPattern` | no | base64, up to 262144 |
+| `biometricPatternScheme` | if `biometricPattern` | string, 1 to 128 |
 
-ECS User Agent: identifies a user agent instance and the software it runs; the issuer identifies the product line. Private, AnonCreds, never in a DID Document.
-
-Schema id: `https://verana-labs.github.io/verifiable-trust-spec/schemas/v4/ua.json`
-
-| Claim | Type | Constraints | Required |
-|---|---|---|---|
-| `build` | string | length 1 to 128 | no |
-| `version` | string | length 1 to 64 | yes |
-
-## Badge (`BadgeCredential`)
-
-ECS Badge: identifies a human, for example an employee or member of the organization behind a service; the issuer identifies whom they represent. Private, AnonCreds, never in a DID Document. Attributes are facts, not authorizations.
-
-Schema id: `https://verana-labs.github.io/verifiable-trust-spec/schemas/v4/badge.json`
-
-| Claim | Type | Constraints | Required |
-|---|---|---|---|
-| `badgeNumber` | string | length 1 to 256 | yes |
-| `biometricPattern` | string | length 0 to 262144; base64 | no |
-| `biometricPatternScheme` | string | length 1 to 128 | when `biometricPattern` is set |
-| `birthDate` | integer | 10000101 to 99991231 | no |
-| `department` | string | length 1 to 128 | no |
-| `name` | string | length 1 to 256 | yes |
-| `photo` | string | length 0 to 262144; pattern `^data:image/(png\|jpeg);base64,[A-Za-z0-9+/]+={0,2}$` | yes |
-| `title` | string | length 1 to 128 | no |
+Badge attributes are facts, not authorizations. E-mail and phone are only as reliable as the issuer. Disclose as little as needed.

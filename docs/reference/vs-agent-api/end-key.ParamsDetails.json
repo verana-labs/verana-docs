@@ -1,0 +1,1 @@
+{"parameters":[{"name":"vsId","in":"path","required":true,"schema":{"type":"string"}},{"name":"keyId","in":"path","required":true,"schema":{"type":"string"}}]}

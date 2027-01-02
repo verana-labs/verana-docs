@@ -1,82 +1,114 @@
 ---
 title: Run the indexer
-description: "PostgreSQL, Redis, configuration, initial sync, the trust resolution module, the Helm chart."
+description: "Requirements, configuration, storage, initial sync and trust whitelist of the v5 indexer."
 sidebar_position: 20
 persona: operator
 surface: docker, helm
-verified_on: pending (testnet v4)
+verified_on: pending
 ---
 
 # Run the indexer
 
-The indexer replays the chain, resolves DIDs, evaluates trust and serves the REST and WebSocket API, the resolve endpoint and TRQP. Anyone who wants to depend on nobody runs one against their own node. It is a set of Node services on the Moleculer framework, with PostgreSQL for data and Redis for queues, cache and the service bus.
+The indexer reads a Verana chain from its genesis, keeps its state and history in PostgreSQL, resolves DIDs, evaluates trust and serves the [indexer API](../../reference/indexer/index.md). Run your own to depend on nobody else's.
+
+:::info Pre-release
+The v5 indexer has a pre-release, `v5.0.0-dev.2`, and no stable release yet. The names and settings below come from that pre-release and can change. No public v5 network exists yet.
+:::
+
+It runs two services: the **applier**, which reads blocks from the node and applies them, and the **api**, which serves REST and WebSocket. Both use PostgreSQL and Redis.
+
+## Goal
+
+An indexer that has synced a v5 chain and answers the API.
 
 ## Prerequisites
 
-- A Verana node's RPC and REST endpoints, yours or the public ones, with the transaction indexer enabled.
-- PostgreSQL with room for the chain's history, and Redis. The chart runs PostgreSQL 14 and Redis beside the indexer by default, or connects to your own.
-- Docker, or Kubernetes with the chart from the [verana-indexer repository](https://github.com/verana-labs/verana-indexer/tree/v3.2.0/charts).
+- A node that holds every block and its results from the genesis height: `min-retain-blocks = 0` in `app.toml` and `discard_abci_responses = false` in the `[storage]` section of `config.toml`. A node started from state sync cannot serve a sync from genesis.
+- For values the indexer reads from the node at past blocks, an archive node (`pruning = "nothing"`) with its REST API.
+- PostgreSQL and Redis.
+- Node 22 or newer and pnpm 10 to build from source, or Docker, or Kubernetes with the chart in `charts/` of the [verana-indexer repository](https://github.com/verana-labs/verana-indexer).
 
-## Configuration
+## Steps
 
-| Variable | Meaning |
-|---|---|
-| `CHAIN_ID`, `RPC_ENDPOINT`, `LCD_ENDPOINT` | The network and the node to replay. `LCD_ENDPOINT` is the node's REST API |
-| `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | The database |
-| `TRANSPORTER`, `CACHER`, `QUEUE_JOB_REDIS` | Redis URLs for the service bus, the cache and the job queues |
-| `ECS_ECOSYSTEM_DIDS` | Comma-separated DIDs of the ecosystems allowed to define an Essential Credential Schema. Empty means any ecosystem qualifies, so set it when other people rely on the `trusted` answer |
-| `DB_STORAGE_MAX_MB` | The indexer stops crawling when the database passes this size (default `20480`) |
-| `LOGLEVEL` | Verbosity |
+### 1. Configure
 
-The image ships with defaults that point at the public testnet and at a local database and Redis. Override them for your deployment. The repository's [`.env.example`](https://github.com/verana-labs/verana-indexer/blob/v3.2.0/.env.example) lists the tuning variables (pool sizes, timeouts, retry policy).
+The indexer is configured by environment variables. `.env.example` lists them all with their defaults.
 
-The indexer empties its Redis database on a fresh start and on reindex. Give it a Redis database that no other application uses.
+| Variable | Meaning | Default |
+|---|---|---|
+| `CHAIN_RPC` | CometBFT RPC of the node (`RPC_ENDPOINT` if unset) | the v4 testnet RPC in `.env.example`, so always set it |
+| `NODE_REST_URL` | REST of the node, for fields read from the node | none; those fields are left out |
+| `PREVIOUS_CHAIN_RPC` | RPC of the chain before an exported genesis | none |
+| `GENESIS_FILE` | Genesis file read instead of the node's genesis | none |
+| `ECS_WHITELIST` | The ecosystems trusted for essential credentials (see below) | empty |
+| `BLOCK_INTERVAL_MS` | Expected block interval, announced to clients | `6000` |
+| `PORT` | HTTP and WebSocket port | `3001` |
+| `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | Database | set your own |
+| `TRANSPORTER`, `CACHER` | Redis URLs of the service bus and the cache | `redis://127.0.0.1:6379` in `.env.example` |
+| `NAMESPACE` | Give each indexer on a shared Redis its own | `verana-indexer` in `.env.example` |
+| `LOGLEVEL` | Log level | `info` |
+| `CORS_ENABLED`, `CORS_ORIGINS` | CORS of the API | `true`, `*` |
 
-## Run
+### 2. Set the trust whitelist
 
-With Docker, put the variables above in a `.env` file:
+`ECS_WHITELIST` holds the ecosystems whose essential credential schemas this indexer trusts, comma or space separated, each as `ID@TIME`: the `Ecosystem` id in the indexed network and the time you listed it.
 
 ```bash
-docker run -d --name verana-indexer --env-file .env -p 3001:3001 veranalabs/verana-indexer:v3.2.0
+ECS_WHITELIST="1@2027-01-15T09:30:00Z"
 ```
 
-With Helm, start from the values file in [verana-deploy-examples](https://github.com/verana-labs/verana-deploy-examples/tree/main/indexer/helm). In it, set `ECS_ECOSYSTEM_DIDS` to the ECS ecosystem DID of your network, from [Environments and endpoints](./environments/10-environments.md). The value in the file is not a DID of the current networks, and with it the indexer accepts no essential credential:
+An entry with no valid time, or whose ecosystem does not exist at that time, is void. An id that is not a number stops the start. A change takes effect from the next block. With an empty list, no essential credential is trusted.
+
+### 3. Run it
 
 ```bash
-kubectl create namespace verana
-kubectl -n verana create secret generic indexer-db --from-literal=password="$(openssl rand -base64 24)"
-helm upgrade --install idx oci://registry-1.docker.io/veranalabs/verana-indexer-chart \
-  --version v3.2.0 --namespace verana -f values.yaml
+git clone https://github.com/verana-labs/verana-indexer.git
+cd verana-indexer
+git checkout v5.0.0-dev.2
+pnpm i
+cp .env.example .env    # set CHAIN_RPC, NODE_REST_URL and the database
+pnpm run build && pnpm run migrate && pnpm start
 ```
 
-Chart options you are likely to need:
+For a local stack, `docker/docker-compose-full.yml` runs the image with PostgreSQL and Redis:
 
-| Value | Use |
-|---|---|
-| `extraEnv` | `CHAIN_ID`, `RPC_ENDPOINT`, `LCD_ENDPOINT`, `ECS_ECOSYSTEM_DIDS`. The chart has no values of its own for these |
-| `database.enabled`, `redis.enabled` | Set to `false` to use an external PostgreSQL or Redis, with its `host`, `port` and password settings. TLS connections to them are not supported |
-| `ingress.type` | `ingress` (default) for ingress-nginx, `gateway` for a Gateway API `HTTPRoute` (then set `ingress.gateway.name`) |
-| `reindex.enabled` | Set to `true` for one upgrade to replay all stored blocks again, then back to `false` |
+```bash
+docker build -f docker/Dockerfile -t verana-indexer:dev .
+CHAIN_RPC=<node rpc> NODE_REST_URL=<node rest> \
+  docker compose -f docker/docker-compose-full.yml --env-file docker/docker.env up -d
+```
 
-The first start migrates the database and replays the chain from block 1. On a chain with history this takes hours. The API serves what is indexed so far.
+The compose file passes only some settings to the container, and `ECS_WHITELIST` is not one of them: add it to the `environment` of the `indexer` service. Change the database credentials of `docker/docker.env` before you use it anywhere else. On Kubernetes, set `chain.rpc` and `chain.restUrl` in the chart values; without `chain.rpc` the indexer follows the default above. Pass `ECS_WHITELIST` through the `extraEnv` value of the chart.
+
+### 4. Wait for the first sync
+
+The first start runs the database migrations and applies the chain from genesis. A long chain takes time. The API serves what is indexed so far.
 
 ## Verify
 
 ```bash
-curl -s http://localhost:3001/v4/indexer/status | jq
-curl -s http://localhost:3001/v4/indexer/block-height | jq
-curl -s -X POST http://localhost:3001/v4/verifiable-trust/resolve -H 'content-type: application/json' -d '{"did":"<a known trusted DID>"}' | jq .trusted
+curl -s http://localhost:3001/v5/indexer/status
+curl -s http://localhost:3001/v5/indexer/block-height
 ```
 
-`status` reports `is_running` and `is_crawling`, and answers HTTP 503 when the indexer has stopped. `block-height` gives the last indexed block: compare it with your node's height.
+The block height follows the chain.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| Sync stops at the genesis height | The node does not hold the old blocks | Use a node with the settings above |
+| Status shows `is_crawling` false with `stopped_reason` `fail-stop` | The chain emitted an event this release does not know | Upgrade the indexer |
+| Fields are missing from responses | `NODE_REST_URL` is unset | Set it |
+| DIDs on private addresses are not fetched | By design | For a local test network only, set `RESOLVER_ALLOW_PRIVATE=true` |
 
 ## Operations
 
-- Monitor the gap between the indexer's height and the chain's. Downstream components see stale data when it grows.
-- Back up PostgreSQL: recomputing is slow.
-- Run it next to your own node to avoid trusting a third-party RPC.
+- Watch the gap between the indexer's height and the chain's. Clients see old data when it grows.
+- Back up PostgreSQL. Indexing again from genesis takes long.
+- Run the indexer next to your node.
 
 ## Next
 
 - [Run the graph and search](./21-graph-and-search.md).
-- Reference: [Indexer API](../../reference/indexer-api/index.md). Specification: Indexer v4.
+- Reference: [Indexer API](../../reference/indexer/index.md).

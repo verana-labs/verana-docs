@@ -1,25 +1,54 @@
 ---
-title: Verifiable Services with VS Agent
+title: "Verifiable services with VS Agent"
+description: "What VS Agent v5 does, its single and multi tenant shapes, and the guides to follow."
+sidebar_label: "Overview"
+sidebar_position: 0
+persona: vs-builder
+surface: admin-api
+verified_on: pending
 ---
 
-# Verifiable Services with VS Agent
+# Verifiable services with VS Agent
 
-VS Agent is the agent runtime that turns a service or an AI agent into a Verifiable Service: it holds the DID and the credentials, speaks DIDComm and OpenID4VC, resolves trust, and operates on the registry for your corporation. These guides are written against VS Agent 2.1 and the v4 testnet; each states the surface it uses and how to verify its result.
+:::info Draft
+This guide follows the draft [VS Agent v5 specification](https://github.com/verana-labs/verana-spec/blob/main/v5/vs-agent/spec.md). No v5 release exists yet.
+:::
 
-Start on your own computer with [Run VS Agent on your computer](./01-run-locally.mdx): no server, only Docker and an ngrok tunnel. Then take the [quickstart](./00-quickstart.mdx) on a public host, and follow the path:
+VS Agent runs a [verifiable service](../../understand/identity/verifiable-services.md). For each service it holds the identifier and its keys, publishes the DID Document, runs the trusted channel, holds the credentials and signs the registry transactions of the service with a [VS account](./19-register-the-service.md).
+
+## Two shapes
+
+The same software runs in one of two shapes. The interfaces of a service are the same in both.
+
+| Shape | What it runs | Who creates services | Example |
+|---|---|---|---|
+| Single tenant | One service | The agent, at its first start | A company runs its own supplier portal |
+| Multi tenant | Many services, of one or several corporations | The software that manages the services | A hosting company runs wallets for its customers |
+
+A tenant is one service held by an installation. A tenant belongs to one corporation.
+
+## What your software talks to
+
+| Interface | Used by | Reference |
+|---|---|---|
+| Public surface | Peers, wallets, resolvers | [Public endpoints](../../reference/vs-agent/public-endpoints.md) |
+| Administration interface | People and systems of your corporation | [Administration API](../../reference/vs-agent-api/administration.tag.mdx) |
+| Application interface | The application the service was built for | [Application API](../../reference/vs-agent-api/application.tag.mdx) |
+| Tenant management interface | The software that manages many services | [Tenant management API](../../reference/vs-agent-api/tenant-management.tag.mdx) |
+
+## The guides
 
 | Step | Guides |
 |---|---|
-| Deploy | [requirements](./10-requirements.mdx), [Docker Compose](./11-docker-compose.mdx), [Kubernetes with Helm](./12-kubernetes-helm.mdx), [AWS](./13-cloud-aws.mdx), [Google Cloud](./14-cloud-gcp.mdx), [Azure](./15-cloud-azure.mdx), [OVHcloud](./16-cloud-ovh.mdx), [configuration](./17-configuration.mdx), [production checklist](./18-production-checklist.mdx) |
-| Become trusted | [Organization or Persona credential](./20-ecs-organization-credential.mdx), [Service credential](./21-ecs-service-credential.mdx), [child services](./22-child-services.mdx), [check that you are trusted](./23-check-trusted.mdx) |
-| Connect | [verify peers](./30-verify-peers.mdx), [DIDComm connections](./31-didcomm-connections.mdx), [MCP, A2A and web endpoints](./32-endpoints.mdx) |
-| Join ecosystems | [find](./40-find-ecosystems.mdx), [open schema](./41-join-open-schema.mdx), [onboarding process](./42-join-onboarding-process.mdx), [renew, cancel, leave](./43-renew-cancel-leave.mdx) |
-| Credentials for your service | [receive](./50-receive-credential.mdx), [linked presentations](./51-linked-presentations.mdx) |
-| Issue | [OpenID4VC](./60-issue-openid4vc.mdx), [AnonCreds](./61-issue-anoncreds.mdx), [revoke](./62-revoke.mdx), [act as validator](./63-validator-issue-after-validation.mdx) |
-| Verify | [OpenID4VP](./70-verify-openid4vp.mdx), [DIDComm](./71-verify-didcomm.mdx), [the trust decision](./72-trust-decision.mdx) |
-| Business model | [pay per issuance and verification](./80-pay-per-issuance-verification.mdx), [pay with corporation funds](./81-pay-with-corporation-funds.mdx) |
-| AI agents | [build an AI agent as a Verifiable Service](./90-ai-agent.mdx) |
-| Operate | [events](./100-events.mdx), [admin authentication](./101-admin-auth.mdx), [backup and restore](./102-backup-restore.mdx), [observe](./103-observe.mdx), [upgrade](./104-upgrade.mdx) |
-| Be found | [the graph and wallets](./110-graph-and-wallets.mdx) |
+| Deploy | [Requirements](./10-requirements.md), [deploy](./11-deploy.md), [configure](./17-configuration.md), [production checklist](./18-production-checklist.md) |
+| Become trusted | [Register the service](./19-register-the-service.md), [essential credentials](./20-essential-credentials.md), [check that you are trusted](./23-check-trusted.md) |
+| Connect | [Trusted channels and peers](./31-channels-and-peers.md), [service endpoints](./32-endpoints.md) |
+| Join ecosystems | [Find](./40-find-ecosystems.md), [open schema](./41-join-open-schema.md), [onboarding process, renewal and leaving](./42-join-onboarding-process.md) |
+| Credentials | [Receive and publish](./50-receive-credential.md), [issue](./60-issue.md), [issue with OpenID4VC and AnonCreds](./61-issue-openid4vc-anoncreds.md), [revoke](./62-revoke.md), [validate applicants](./63-validate-applicants.md) |
+| Verify | [Request presentations](./70-verify.md), [decide on trust](./72-trust-decision.md) |
+| Money and records | [Fees, budgets and records](./80-fees-budgets-records.md) |
+| Your application | [Events and webhook](./100-events.md), [sign-in and keys](./101-admin-access.md), [tasks and blocked flows](./102-tasks-and-blocked-flows.md) |
+| Operate | [Observe and back up](./103-observe-and-back-up.md), [rotate the identifier](./105-rotate-identifier.md), [run many tenants](./106-multi-tenant.md) |
+| AI agents | [Run an AI agent as a verifiable service](./90-ai-agent.md) |
 
-Verification status: every guide carries `verified_on` in its front matter. Guides marked pending are written from the VS Agent specification and code and have not yet been run end to end on the testnet.
+Do you run a v4 agent? v5 is a fresh network and nothing migrates. See [Services and wallets coming from v4](../from-v4/services-and-wallets.md). Do you want someone else to run the software? See [Hosting providers](../hosting-providers/index.md).

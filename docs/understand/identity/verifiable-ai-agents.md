@@ -1,47 +1,46 @@
 ---
 title: Verifiable AI agents
-description: "An AI agent as a Verifiable Service: identity before connection, accreditations for what it may do, people behind it, discovery through MCP."
-sidebar_position: 8
+description: "An AI agent is a verifiable service: proven identity first, then access to its tools."
+sidebar_position: 9
 ---
 
 # Verifiable AI agents
 
-An AI agent that talks to other agents and services has the same problem as any service, and worse: it acts fast, it acts for someone, and it is easy to impersonate. Verana treats an AI agent as a Verifiable Service. Nothing in the model is specific to agents; what is specific is how much it matters.
+An AI agent acts fast, acts for someone and is easy to imitate. Verana treats it as a [verifiable service](./verifiable-services.md). No separate rules exist for agents.
 
 ```mermaid
-flowchart LR
-  A1[AI agent A<br/>VS Agent and DID] -->|resolves B| R[(Registry and indexer)]
-  A2[AI agent B<br/>VS Agent and DID] -->|resolves A| R
-  A1 <-->|DIDComm, then MCP or A2A| A2
-  A1 -->|issues a Badge to| H[Human operator]
+sequenceDiagram
+  participant A as Agent A
+  participant B as Agent B
+  A->>A: resolve the trust of B
+  A->>B: open a trusted channel
+  B->>B: resolve the trust of A
+  A->>B: get an access token over the channel
+  A->>B: call the MCP or A2A endpoint
 ```
 
 ## Identity before connection
 
-An agent's DID Document says what the agent is and who operates it, through the same ECS credentials as any service. Another agent can resolve it before connecting and refuse an untrusted peer. The operator is a verified organisation or persona, not a model name or an API key.
+An agent's identity document says what it is and who runs it. Another agent checks this before it connects. The accountable party is a verified organisation or persona, not a model name or an API key.
 
-## Accreditation for what it does
+## Permissions for what it does
 
-What an agent may do is written as accreditations: it is an accredited issuer or verifier of specific credentials in specific ecosystems. An agent offering to verify a KYC credential proves, on the registry, that the ecosystem that governs that credential accredited it. The counterpart's wallet or agent checks, and refuses otherwise.
+An agent that issues or verifies a credential must be allowed to by the schema, like any other service. Unless the schema is open for that role, this takes an [accreditation](../ecosystems/accreditation-tree.md), which a counterpart checks on the registry.
 
-## The people behind the agent
+## Tools after trust
 
-Badges identify the humans who operate or supervise an agent, issued by the organisation that stands behind them. A service that requires a human in the loop can ask that person's user agent for a Badge and know whom they represent.
+An agent can declare MCP and A2A endpoints in its identity document. A peer resolves trust first. When the endpoint needs a token, the peer gets it over the trusted channel. The tool protocol does not need to carry trust itself.
 
-## Endpoints after trust
+## Limits for the software
 
-An agent declares its MCP or A2A endpoints in its DID Document next to its DIDComm endpoint. A peer resolves trust first, obtains whatever token the endpoint needs over DIDComm, and only then calls the MCP or A2A endpoint. Trust gates the protocol; the protocol does not have to carry it.
+The account an agent signs registry transactions with is its [VS account](./service-registration.md). You choose which actions it may sign and how much it may spend.
 
-## Discovery
+## People behind the agent
 
-Agents find counterparts through the trust graph, by what they prove rather than what they claim: an issuer recognised by a given ecosystem, a service whose operator is a verified company in a given country, an agent that holds a given certification. The Verana MCP server exposes those queries, and the registry operations, as tools to any MCP client.
+A person can show a Badge to prove that they belong to an organisation, for example when an agent asks for a human to approve a step. The Badge states facts. Your service decides what that person may approve.
 
-## Outlook
+## Next
 
-Delegation is the next layer, planned on the roadmap and not available today: durable, registry-anchored authorization for what an operator's agents may do in an ecosystem, combined with per-action consent from an accountable human at the agent runtime. The registry answers "is this agent's operator authorised here at all"; the consent gate answers "did a human approve this specific action".
-
-## Where next
-
-- [MCP and AI discovery](../discovery/mcp.md).
-- Build: [Build an AI agent as a Verifiable Service](../../build/verifiable-services/index.md); [AI agents and MCP](../../build/ai-agents-mcp/index.md).
-- Specification: Verifiable Trust v4, `VS-SVC-3` and `VS-SVC-7`; verana-spec roadmap.
+- [Verifiable services](./verifiable-services.md)
+- [AI agents and MCP](../../build/ai-agents-mcp/index.md)
+- Specification: [Verifiable Trust, service declaration](https://verana-labs.github.io/verifiable-trust-spec/#vs-svc-service-declaration).

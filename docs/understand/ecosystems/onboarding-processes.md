@@ -1,53 +1,55 @@
 ---
 title: Onboarding processes
-description: "How a corporation obtains an accreditation that requires validation: on-chain application, off-chain evidence over vt-flow, on-chain validation."
-sidebar_position: 5
+description: "How a corporation gets an accreditation that needs validation, and where the money goes."
+sidebar_position: 4
 ---
 
 # Onboarding processes
 
-When a schema's mode for a role is not open, an accreditation is obtained through an onboarding process between an applicant and a validator. The applicant is the corporation that wants the role; the validator is the party above it in the tree, the ecosystem, a grantor, or, for holders, an issuer. The registry records the start and the outcome; the evidence travels between the two parties' agents.
+An onboarding process is how you get an accreditation that someone must validate. You are the applicant. The validator is the party above you in the tree: the ecosystem, a grantor or, for holders, an issuer.
 
 ```mermaid
 sequenceDiagram
-  participant A as Applicant (corporation and its agent)
+  participant A as Applicant
   participant R as Registry
-  participant V as Validator (agent and operator)
-  A->>R: start the onboarding process (entry pending, fee escrowed)
-  R-->>V: notification through the indexer
-  A->>V: connect over DIDComm, onboarding request
-  V->>A: evidence steps, possibly out-of-band links
-  V->>R: set the entry to validated (fee released, window starts)
-  V->>A: credential, when the role is holder
-  Note over A,V: the connection stays open for later updates
+  participant V as Validator
+  A->>R: start the onboarding process
+  Note over R: entry is pending, money is in escrow
+  A->>V: connect over a trusted channel
+  V->>A: ask for evidence
+  A->>V: forms, documents, checks
+  V->>R: validate the onboarding process
+  Note over R: escrow is paid out, the window starts
 ```
 
-## Steps
+## The steps
 
-1. **Application on the registry.** The applicant creates the entry in a pending state, naming the validator and the DID it wants accredited. The validator's fee is held in escrow, and the applicant's share of trust deposit goes into its deposit right away.
-2. **Conversation between agents.** The applicant's agent connects to the validator's agent and sends an onboarding request. The validator checks that a pending entry names it, so the purpose of the connection is established from the registry and not from the peer's word. The governance framework decides what follows: forms, documents, identity checks, each possibly as a link the applicant completes outside the agents.
-3. **Validation on the registry.** When satisfied, the validator sets the entry to validated. The escrowed fee is released to the validator, a share of it goes into the validator's trust deposit, and, on a first validation, the accreditation's window starts.
-4. **Issuance, for holders.** When the validated role is holder, the validator issues the credential over the same connection, and the applicant's agent publishes it.
+1. **Start.** You choose the validator and name the service you want accredited. The entry is created as pending. The fee and your deposit part go into escrow.
+2. **Talk on the trusted channel.** Your service connects to the validator's service over a channel bound to your identifier. That proves you control it. The validator then asks for what its governance framework requires.
+3. **Validate.** The validator records the result on the registry. The accreditation becomes effective and the escrow is paid out. For a holder, the validator then delivers the credential.
+4. **Renew.** Before the entry ends, you can start again with the same validator and pay again. The entry stays active while the renewal is pending. The validator must validate before the current end date. After it, you withdraw, get the escrow back and start a new process.
+5. **Withdraw.** While the request is pending you can withdraw it. You get the escrow back. A withdrawn first request is deleted. A withdrawn renewal leaves the current entry as it was.
 
-An applicant can cancel its pending request and recover the escrowed fee. The part already added to its trust deposit stays there, as credit for the next deposit it owes. A validator that refuses an application does not record the refusal on the registry: the entry stays pending until the applicant cancels it.
+Once an accreditation has been validated, you can also revoke it at any time. If a renewal was pending, its escrow is returned.
 
-## Renewal
+You cannot run two pending requests for the same service and role with the same validator. A barred party cannot start or renew. Revoking an entry gives back no money already paid out and no trust units.
 
-An accreditation with a validity period must be renewed before it ends. Renewal starts a new process with the same validator, the entry stays active meanwhile, and the governance framework says what a renewal requires, which may be less than a first application.
+## Money example
 
-## Who validates
+The validator charges 100 VNA. The network's trust deposit rate is 5%. The schema prices fees in VNA.
 
-| Schema mode | Validator |
-|---|---|
-| Ecosystem onboarding process | the ecosystem's root entry, operated by the controlling corporation |
-| Grantor onboarding process | an accredited issuer grantor or verifier grantor. The grantors themselves are validated by the ecosystem |
-| Issuer onboarding process (holders) | the issuer that will issue the credential |
+| Moment | Applicant | Escrow | Validator |
+|---|---|---|---|
+| Start | pays 105 VNA | holds 105 VNA | nothing yet |
+| Validate | its deposit grows by the value of 5 VNA | empties | receives 95 VNA, deposit grows by the value of 5 VNA |
+| Or withdraw | gets 105 VNA back | empties | nothing |
 
-The validator's side is a workflow in its agent and its frontend: a pending task appears, the operator reviews the evidence the agent collected, and validates or refuses. The applicant's side is handled by its agent once the application is on the registry.
+On validation, 10 VNA go to the network's [distribution pool](../network/fees-and-distribution.md). In exchange, both deposits receive [trust units](./trust-deposit-and-reputation.md). Network fees are paid separately and are not returned.
+
+If the schema prices fees in another coin or in fiat, the deposit part is still paid in VNA, and the applicant pays it for both sides. Fiat fees themselves are paid outside the registry.
 
 ## Where next
 
-- [The business model](./business-model.md): the fees that change hands during an onboarding.
-- Build: [Join through an onboarding process](../../build/verifiable-services/index.md); [Validate applicants](../../build/ecosystems/index.md).
-- Reference: the [vt-flow protocol](../../reference/vs-agent/vt-flow-protocol.md) that carries the conversation.
-- Specification: VPR v4, Participant module; vt-flow protocol 1.0.
+- [The business model](./business-model.md)
+- Build: [Join an ecosystem](../../build/ecosystems/35-join-an-ecosystem.md), [Validate applicants](../../build/ecosystems/40-validate-applicants.md)
+- Specification: [Start onboarding](https://verana-labs.github.io/verifiable-trust-vpr-spec/#mod-ac-msg-1-start-onboarding), [Validate onboarding](https://verana-labs.github.io/verifiable-trust-vpr-spec/#mod-ac-msg-3-validate-onboarding)

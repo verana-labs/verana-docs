@@ -72,10 +72,12 @@ const config: Config = {
       {
         id: 'openapi',
         docsPluginId: 'classic',
+        // v4 references are generated into versioned_docs/version-v4 from the released
+        // components. v5 references are generated into docs/ from the draft specifications.
         config: {
           indexer: {
             specPath: 'openapi/indexer.json',
-            outputDir: 'docs/reference/indexer-api',
+            outputDir: 'versioned_docs/version-v4/reference/indexer-api',
             sidebarOptions: {
               groupPathsBy: 'tag',
               categoryLinkSource: 'tag',
@@ -85,17 +87,31 @@ const config: Config = {
           } satisfies OpenApiPlugin.Options,
           graph: {
             specPath: 'openapi/graph.json',
-            outputDir: 'docs/reference/graph-api',
+            outputDir: 'versioned_docs/version-v4/reference/graph-api',
             sidebarOptions: {groupPathsBy: 'tag', categoryLinkSource: 'tag'},
             hideSendButton: false,
             showSchemas: true,
           } satisfies OpenApiPlugin.Options,
           vsAgentAdmin: {
             specPath: 'openapi/vs-agent-admin.json',
-            outputDir: 'docs/reference/vs-agent-admin-api',
+            outputDir: 'versioned_docs/version-v4/reference/vs-agent-admin-api',
             sidebarOptions: {groupPathsBy: 'tag', categoryLinkSource: 'tag'},
             hideSendButton: true,
             showSchemas: true,
+          } satisfies OpenApiPlugin.Options,
+          vsAgentV5: {
+            specPath: 'openapi/v5/vs-agent/openapi.json',
+            outputDir: 'docs/reference/vs-agent-api',
+            sidebarOptions: {groupPathsBy: 'tag', categoryLinkSource: 'tag'},
+            hideSendButton: true,
+            showSchemas: false,
+          } satisfies OpenApiPlugin.Options,
+          hostingProvider: {
+            specPath: 'openapi/v5/hosting-provider/openapi.json',
+            outputDir: 'docs/reference/hosting-provider-api',
+            sidebarOptions: {groupPathsBy: 'tag', categoryLinkSource: 'tag'},
+            hideSendButton: true,
+            showSchemas: false,
           } satisfies OpenApiPlugin.Options,
         },
       },
@@ -112,11 +128,12 @@ const config: Config = {
           editUrl: 'https://github.com/verana-labs/verana-docs/edit/main/',
           showLastUpdateTime: false,
           includeCurrentVersion: true,
-          // Three versions: v4 is current and served at the root, v5 opens as
-          // "next" when its work starts (docusaurus docs:version v4), v3 is old.
-          lastVersion: 'current',
+          // v4 is the released version, served at the root. v5 is `docs/`, served
+          // under /next until a v5 network opens. v3 is old.
+          lastVersion: 'v4',
           versions: {
-            current: {label: 'v4', path: '', banner: 'none'},
+            current: {label: 'v5 (next)', path: 'next', banner: 'unreleased'},
+            v4: {label: 'v4', path: '', banner: 'none'},
             v3: {label: 'v3 (old)', path: 'v3', banner: 'unmaintained'},
           },
           remarkPlugins: [
@@ -177,9 +194,12 @@ const config: Config = {
           label: 'Specs',
           position: 'left',
           items: [
-            {label: 'Verifiable Trust', href: 'https://verana-labs.github.io/verifiable-trust-spec/versions/v4/'},
-            {label: 'Verifiable Public Registry', href: 'https://verana-labs.github.io/verifiable-trust-vpr-spec/versions/v4/'},
-            {label: 'Verana components (verana-spec)', href: 'https://github.com/verana-labs/verana-spec/tree/main/v4'},
+            {label: 'Verifiable Trust v4', href: 'https://verana-labs.github.io/verifiable-trust-spec/versions/v4/'},
+            {label: 'Verifiable Public Registry v4', href: 'https://verana-labs.github.io/verifiable-trust-vpr-spec/versions/v4/'},
+            {label: 'Verana components v4', href: 'https://github.com/verana-labs/verana-spec/tree/main/v4'},
+            {label: 'Verifiable Trust v5 (draft)', href: 'https://verana-labs.github.io/verifiable-trust-spec/'},
+            {label: 'Verifiable Public Registry v5 (draft)', href: 'https://verana-labs.github.io/verifiable-trust-vpr-spec/'},
+            {label: 'Verana components v5 (draft)', href: 'https://github.com/verana-labs/verana-spec/tree/main/v5'},
           ],
         },
         {type: 'docsVersionDropdown', position: 'right'},

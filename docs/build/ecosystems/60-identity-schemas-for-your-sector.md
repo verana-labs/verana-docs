@@ -1,30 +1,66 @@
 ---
-title: Offer identity schemas for your sector
-description: "How a sector body or a country publishes its own organisation or person schemas, accredits issuers, and lets wallets trust them. Verandia as an example."
+title: Identity schemas for your sector
+description: "Publish organisation or person schemas for a sector or a country, and reuse the essential credential schemas where they fit."
 sidebar_position: 60
 persona: ecosystem-builder
-surface: frontend
+surface: cli
 verified_on: pending
 ---
 
-# Offer identity schemas for your sector
+# Identity schemas for your sector
 
-The ECS ecosystem answers the universal questions: what is this service, who operates it. A sector or a jurisdiction has its own: is this company registered with the chamber, is this person a licensed professional, is this citizen who they say. Those are ordinary ecosystems with ordinary schemas; what makes them identity schemas is who is accredited to issue them and what verifiers accept.
+The essential credential schemas answer two questions: what is this service, and who operates it. A sector or a country has more: is this company registered with the chamber, is this person a licensed professional. Those are ordinary ecosystems with ordinary schemas. What makes them identity schemas is who is accredited to issue them and what verifiers accept.
 
-## Pattern
+## Goal
 
-1. The authority (a business registry, a professional body, a civil registry) creates the ecosystem and the schemas: a business identity credential issued to companies' service DIDs, a professional licence issued to people, a citizen credential.
-2. It accredits issuers: itself, or regional offices as grantors and local offices as issuers.
-3. Verifiers (banks, employers, other services) join as verifiers, often in open mode, and request the credentials through their agents.
-4. Wallets trust the issuers because they are accredited by the authority's ecosystem, and show the chain.
+Choose between reusing the essential schemas and publishing your own, and set up an identity ecosystem.
 
-The authority's ecosystem can also issue ECS Organization credentials if it is accredited by the ECS ecosystem as an ECS issuer: a business registry is the natural issuer of organisation identity in its country.
+## Prerequisites
 
-## A worked example on the playground
+- The [ecosystem guides](./index.md) up to [root accreditation](./31-root-accreditation-and-grantors.md).
 
-- **Verandia**: a fictional republic whose business registry issues organisation identity, whose civil registry issues a citizen credential, and whose tax office and a bank authenticate citizens without passwords. [playground.testnet.verana.network/usecases/verandia](https://playground.testnet.verana.network/usecases/verandia)
+## Steps
+
+### 1. Know the essential credential schemas
+
+The VT specification defines five: Service, Organization, Persona, UserAgent and Badge. An ecosystem that serves as the essential credential schema ecosystem provides at least one of them, and at most one per kind. Resolvers recognise each by the digest of its schema (computed without the `$id`), so an essential schema must be exactly the published one. The specification also fixes the declaration of each:
+
+| Kind | Issuer mode | Holder mode | Subject, presentation, format, anchoring |
+|---|---|---|---|
+| Service | OPEN | no onboarding | SERVICE, PUBLIC, W3C, DIGEST |
+| Organization, Persona | not OPEN | no onboarding | SERVICE, PUBLIC, W3C, REVOCABLE_DIGEST (must carry `validUntil`) |
+| UserAgent | not OPEN | no onboarding | SERVICE, ON_REQUEST, AnonCreds, NO_DIGEST; verifier OPEN, validity 0, verification fees 0 |
+| Badge | OPEN | no onboarding | PERSON, AnonCreds, NO_DIGEST |
+
+Get the schema files and their reference digests from the [VT specification](https://verana-labs.github.io/verifiable-trust-spec/#ecs-essential-credential-schemas).
+
+### 2. Publish your own schemas
+
+For a business registry credential, a professional licence or a citizen credential:
+
+1. The authority creates the [ecosystem](./20-create-ecosystem.md).
+2. It defines the [schema](./30-credential-schemas.md). Choose SERVICE for a company's service, PERSON for a person, and the presentation and anchoring to match the privacy you need.
+3. It [accredits](./31-root-accreditation-and-grantors.md) issuers: itself, or regional offices as grantors and local offices as issuers.
+4. Verifiers often join in open mode and request the credential.
+5. Publish the [VTJSCs](./21-ecosystem-anchor.md).
+
+A business registry accredited in the essential schema ecosystem can also issue Organization credentials in its country.
+
+## Verify
+
+Read your schema with `veranad query cs get-schema <schema-id> "${Q[@]}"` and compare its declaration with the table above.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| a resolver does not treat your schema as essential | the schema differs from the published one, or the declaration does not match | use the published schema and declaration |
+
+## In the frontend
+
+The draft describes schema templates for the essential credential schemas in the new schema wizard.
 
 ## Next
 
-- [Define a credential schema](./30-credential-schemas.md).
-- Understand: [Essential Credential Schemas](../../understand/identity/essential-credential-schemas.md).
+- Understand: [essential credential schemas](../../understand/identity/essential-credential-schemas.md).
+- Spec: [essential credential schemas](https://verana-labs.github.io/verifiable-trust-spec/#ecs-essential-credential-schemas).

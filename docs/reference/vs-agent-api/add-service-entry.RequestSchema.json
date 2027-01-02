@@ -1,0 +1,1 @@
+{"title":"Body","body":{"required":true,"content":{"application/json":{"schema":{"type":"object","description":"The body of **addServiceEntry**.","additionalProperties":false,"required":["type","serviceEndpoint"],"properties":{"type":{"type":"string"},"serviceEndpoint":{"anyOf":[{"type":"string"},{"type":"object"}]}},"title":"ServiceEntryInput"}}}}}

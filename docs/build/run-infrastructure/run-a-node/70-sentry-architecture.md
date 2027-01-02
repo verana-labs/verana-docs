@@ -1,43 +1,45 @@
-# Sentry Architecture and Connectivity (Testnet)
+---
+title: Sentry architecture
+description: "Keep a validator behind full nodes that face the internet."
+persona: operator
+surface: cli
+verified_on: pending
+---
 
-A sentry is a full node that stands between your validator and the internet. Your validator connects only to your sentries, so its address stays private.
+# Sentry architecture
+
+A sentry is a full node that stands between your validator and the internet. The validator connects only to your sentries, so its address stays private.
 
 ```mermaid
 flowchart LR
-  V[Your validator<br/>no public access] --- S1[Your sentry 1]
-  V --- S2[Your sentry 2]
-  S1 --- N[Verana testnet sentries<br/>and other peers]
+  V["Your validator<br/>no public access"] --- S1["Your sentry 1"]
+  V --- S2["Your sentry 2"]
+  S1 --- N["Public peers of the network"]
   S2 --- N
 ```
 
-## Verana testnet sentries
+## Goal
 
-```text
-042007ba90215c51b9c91e8020e700be29f59e6d@sentry1.testnet.verana.network:26656
-ee2f079c23f2bacd63e9f6cfe56fe41533452e74@sentry2.testnet.verana.network:26656
-a9b9520cf7826f4ddd02c91a8623ae239440eee2@sentry3.testnet.verana.network:26656
-```
+Your validator talks only to your sentries.
 
-The same list is published as a file:
+## Prerequisites
 
-```bash
-curl -s https://utc-public-bucket.s3.bhs.io.cloud.ovh.net/vna-testnet-1/persistent_peers/sentry_peers.json \
-  | jq -r '.persistent_peers'
-```
+- Each node, sentry or validator, has [joined the network](./50-join-a-network.md).
+- The public peers of the network. There is no public v5 network yet, so no list exists.
 
-A sentry accepts one connection per IP address. Two of your nodes behind the same public IP cannot both connect to it.
+## Steps
 
-## Set up the nodes
+### 1. Get the node ids
 
-Each node, sentry or validator, first [joins testnet](./50-join-testnet.md). Get the ID of each one:
+On each node:
 
 ```bash
 veranad comet show-node-id
 ```
 
-Then edit the `[p2p]` section of `~/.verana/config/config.toml` and restart the node.
+### 2. Configure the validator
 
-**Validator**
+Edit the `[p2p]` section of `~/.verana/config/config.toml`:
 
 ```toml
 pex = false
@@ -45,31 +47,24 @@ persistent_peers = "<sentry-1-id>@<sentry-1-ip>:26656,<sentry-2-id>@<sentry-2-ip
 addr_book_strict = false   # only if you reach your sentries on private IP addresses
 ```
 
-**Each sentry**
+### 3. Configure each sentry
 
 ```toml
 pex = true
-persistent_peers = "<verana-sentries>,<validator-id>@<validator-ip>:26656"
+persistent_peers = "<public-peers>,<validator-id>@<validator-ip>:26656"
 private_peer_ids = "<validator-id>"          # never share the validator's address
 unconditional_peer_ids = "<validator-id>"    # always accept the validator
 addr_book_strict = false   # only if the validator is on a private IP address
 ```
 
-Firewall:
+### 4. Close the ports and restart
 
 - Validator: allow port 26656 from your sentries only. Keep 26657 and 1317 closed.
 - Sentries: allow port 26656 from everyone.
 
-## Without your own sentries
+Restart each node.
 
-Your validator can connect straight to the Verana sentries. It is simpler, but your validator is then on the public internet.
-
-```toml
-pex = false
-persistent_peers = "<verana-sentries>"
-```
-
-## Check
+## Verify
 
 On each node:
 
@@ -77,8 +72,15 @@ On each node:
 curl -s localhost:26657/net_info | jq '{n_peers: .result.n_peers, peers: [.result.peers[].node_info.moniker]}'
 ```
 
-The validator shows only your sentries, or only the Verana sentries.
+The validator shows only your sentries.
 
-## RPC and API for your applications
+## Troubleshooting
 
-Use `https://rpc.testnet.verana.network` and `https://api.testnet.verana.network` to get started. For production-like use, serve RPC and API from your own full node, not from your validator.
+| Symptom | Cause | Fix |
+|---|---|---|
+| The validator has no peers | Wrong node id, or the firewall of a sentry | Check step 1 and step 4 |
+
+## Next
+
+- Serve RPC and REST to your applications from a full node, not from your validator.
+- [Become a validator](./60-join-validator.md).

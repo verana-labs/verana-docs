@@ -1,101 +1,82 @@
 ---
 title: Prerequisites for running a node
-description: "Install the veranad binary, create an account and get test coins."
+description: "Build the v5 veranad binary from source and create an account."
 persona: operator
 surface: cli
 verified_on: pending
 ---
 
-# Prerequisites for Running a Node
+# Prerequisites for running a node
 
 ## Goal
 
-You have the `veranad` command line tool, an account, and test coins on that account.
+You have the v5 `veranad` command line tool and an account.
 
 ## Prerequisites
 
-- Linux or macOS on `amd64` or `arm64`. The released Linux binary needs glibc 2.34 or later, for example Ubuntu 22.04 or later.
-- `curl` and `jq`.
+- Linux or macOS.
+- Go 1.26.8, `git`, `make` and `gcc`.
+- `curl`, `jq` and `python3` for the guides of this section.
 
 ## Steps
 
-### 1. Install or Update the Veranad Binary {#1-install-or-update-the-veranad-binary}
+### 1. Build the binary {#1-build-the-binary}
 
-This binary is for commands against a network or a local chain. To run a node that syncs a public network, do not use it: follow [Join testnet](./50-join-testnet.md), which starts with an older version.
-
-**Option A: download the release** that testnet and devnet run (`v0.10.8`).
-
-```bash
-# OS is linux or darwin, ARCH is amd64 or arm64
-OS=linux
-ARCH=amd64
-BASE=https://github.com/verana-labs/verana-node/releases/download/v0.10.8
-
-curl -fLO $BASE/veranad-$OS-$ARCH
-curl -fsL $BASE/md5sums.txt | grep "veranad-$OS-$ARCH\$" | sed 's|binaries/||' | md5sum -c -
-
-chmod +x veranad-$OS-$ARCH
-sudo mv veranad-$OS-$ARCH /usr/local/bin/veranad
-veranad version
-```
-
-The checksum line must print `OK`. The last command prints `v0.10.8`.
-
-**Option B: build from source.** You need Go 1.26.8, `git`, `make` and `gcc`.
+The v5 node has a pre-release, [`v5.0.0-dev.1`](https://github.com/verana-labs/verana-node/releases/tag/v5.0.0-dev.1), and no stable release yet. Build it from source:
 
 ```bash
 git clone https://github.com/verana-labs/verana-node.git
 cd verana-node
-git checkout v0.10.8
+git checkout v5.0.0-dev.1
 make install
 
 export PATH=$PATH:$(go env GOPATH)/bin
-veranad version
+veranad version    # v5.0.0-dev.1
 ```
 
-### 2. Set the variables of your network
+The release page also has ready binaries for Linux and macOS, `amd64` and `arm64`, with their checksums.
+
+A v4 binary cannot run a v5 chain. If you also use v4, keep the two binaries apart, each with its own `--home` folder.
+
+### 2. Create an account {#2-create-an-account}
 
 ```bash
-export CHAIN_ID=vna-testnet-1
-export NODE_RPC=https://rpc.testnet.verana.network
-```
-
-For devnet, use `vna-devnet-1` and `https://rpc.devnet.verana.network`.
-
-### 3. Create and Fund an Account {#3-create-and-fund-an-account}
-
-```bash
-export USER_ACC=my-account
-veranad keys add $USER_ACC --keyring-backend file
+veranad keys add my-account --keyring-backend file
 ```
 
 The command asks for a passphrase, then prints the address (`verana1...`) and a mnemonic. Write the mnemonic down and keep it offline.
 
-To restore an account from its mnemonic:
+To restore an account from its mnemonic, add `--recover`.
+
+### 3. Get coins
+
+Every transaction costs a [network fee](../../../reference/network/fees.md), paid in `uvna`. 1 VNA is 1,000,000 `uvna`.
+
+On your [local chain](./20-local-node-isolated.md), start the chain first: its first step deletes `~/.verana` with the keys in it, so create `my-account` again afterwards. Then send coins from the `cooluser` account that the setup script creates. It is in the `test` keyring:
 
 ```bash
-veranad keys add $USER_ACC --recover --keyring-backend file
+veranad tx bank send cooluser "$(veranad keys show my-account -a --keyring-backend file)" 10000000uvna \
+  --from cooluser --keyring-backend test \
+  --chain-id vna-testnet-1 \
+  --gas auto --gas-adjustment 1.5 --gas-prices 0.25uvna
 ```
 
-To get test coins, use **Get VNA** in the frontend ([testnet](https://app.testnet.verana.network), [devnet](https://app.devnet.verana.network)). See [Get VNA](../../ecosystems/05-get-started.md#get-vna). The faucet funds the wallet account that you connect, so then use **Send VNA** to move coins to your CLI address. A program can call the [faucet API](../../../reference/faucet-api.md) with its own key.
+`0.25uvna` is the gas price of the local chain. On another chain, [read the price](../../../reference/network/fees.md#network-gas-price) first.
 
 ## Verify
 
 ```bash
-USER_ADDR=$(veranad keys show $USER_ACC -a --keyring-backend file)
-veranad query bank balance $USER_ADDR uvna --node $NODE_RPC
+veranad query bank balance "$(veranad keys show my-account -a --keyring-backend file)" uvna
 ```
-
-The amount is in `uvna`. 1 VNA is 1,000,000 `uvna`.
 
 ## Troubleshooting
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| `veranad: command not found` after `make install` | The Go binary folder is not on your `PATH` | Add `$(go env GOPATH)/bin` to `PATH` |
-| `version 'GLIBC_2.34' not found` | Your Linux is too old for the release binary | Use Ubuntu 22.04 or later, or build from source |
+| `veranad: command not found` | The Go binary folder is not on your `PATH` | Add `$(go env GOPATH)/bin` to `PATH` |
+| The build asks for another Go version | The node requires Go 1.26.8 | Install that version |
 
 ## Next
 
+- [Run an isolated local node](./20-local-node-isolated.md).
 - [Use the remote CLI](./30-remote-cli.md).
-- [Join testnet](./50-join-testnet.md).

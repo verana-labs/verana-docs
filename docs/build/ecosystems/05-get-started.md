@@ -1,104 +1,114 @@
 ---
-title: Get started with the frontend
-description: "Connect a wallet, get testnet VNA, pick the corporation you act for, and find your way around the frontend."
+title: Set up the CLI
+description: "Install nothing extra: set the variables and keys every ecosystem guide uses, and check the network you talk to."
 sidebar_position: 5
 persona: ecosystem-builder
-surface: frontend
-verified_on: 2026-10-27 (testnet v0.10.6, frontend 0.19.1)
+surface: cli
+verified_on: local v5 chain 2026-12-30
 ---
 
-# Get started with the frontend
+# Set up the CLI
 
-The Verana Frontend runs at [app.testnet.verana.network](https://app.testnet.verana.network) for testnet and [app.devnet.verana.network](https://app.devnet.verana.network) for devnet. It talks to the chain through your browser wallet and reads everything else from the indexer. Nothing is stored on a Verana server: your keys stay in the wallet, your choices (language, theme, acting corporation) stay in the browser.
+Every ecosystem guide uses the `veranad` command line. This page sets up the variables and keys they share.
 
-:::tip Screenshots follow your theme
-Every screenshot on these pages switches with the docs theme (the toggle at the top right), so you see the frontend the way you use it. Click any screenshot to enlarge it.
-:::
+## Goal
 
-## Connect a wallet
+A shell that can query the network and sign transactions.
 
-You need a Cosmos browser wallet, such as [Keplr](https://www.keplr.app). The **Connect Wallet** dialog lists the wallets you can use. Without a wallet the frontend is read only: you can browse the dashboard, **Discover & Join** and **Settings**.
+## Prerequisites
 
-<Screenshot name="tour/dashboard-guest" alt="The dashboard before a wallet is connected" caption="Before connecting: network figures and the public pages only." />
+- The `veranad` v5 binary.
+- The RPC endpoint and chain id of a v5 network, when one opens, or a local development chain.
+- `jq`.
 
-Click **Connect Wallet** at the top right and pick your wallet. The wallet asks you to approve the Verana chain the first time.
+The guides reuse the variables of this page and the ids you set later. Keep them in a file and load it in each new shell.
 
-<Screenshot name="tour/connect-wallet" alt="The wallet selection dialog" />
+## Steps
 
-Once connected, the header shows the search, the network (`vna-testnet-1`), the theme toggle, the settings and your account, and the sidebar on the left holds the corporation you act for and the pages. A fresh account has no corporation yet, so the dashboard offers to create one.
+### 1. Set the network variables
 
-<Screenshot name="tour/dashboard-connected" alt="The dashboard of a connected account without a corporation" />
+```bash
+NODE=<rpc-endpoint>
+CHAIN_ID=<chain-id>
+TX=(--node "$NODE" --chain-id "$CHAIN_ID" --gas auto --gas-adjustment 1.3 --gas-prices 0.25uvna)
+Q=(--node "$NODE" --output json)
+```
 
-## Get VNA
+The guides append `"${TX[@]}"` to transactions and `"${Q[@]}"` to queries. The arrays work in bash and zsh. In zsh, the default shell of macOS, first run `setopt interactive_comments`. Without it, zsh does not accept the comments in the examples.
 
-Every transaction costs a small network fee in VNA, and some actions lock a trust deposit. On testnet and devnet the **Account** page tops your account up from the faucet. It also shows your address (with a QR code and an explorer link), your balance, and the corporations you belong to, and **Send VNA** transfers VNA to another account or to a corporation.
+On a local development chain started with the script of the node repository, use:
 
-<Screenshot name="tour/account" alt="The Account page of a new account" />
+```bash
+NODE=http://localhost:26657
+CHAIN_ID=vna-testnet-1
+veranad config set client chain-id "$CHAIN_ID"
+veranad config set client keyring-backend test
+```
 
-<StepThrough>
-<Step title="Open Get VNA" shot="tour/get-vna-panel">
+The funded key of that chain is `cooluser`, in the `test` keyring.
 
-**Account**, **Get VNA Tokens**. The panel shows the network, the default amount and the hourly and daily limits of the faucet.
+The network has one gas price, set in fiat and converted into the native token once per epoch. Read it and put it in `--gas-prices`:
 
-</Step>
-<Step title="Choose the amount" shot="tour/get-vna-amount">
+```bash
+veranad query td gas-price "${Q[@]}" | jq -r .network_gas_price_native
+```
 
-Change the amount if you need more, up to the hourly limit, then **Request VNA**. The wallet asks you to sign a short login message; it is not a transaction and costs nothing.
+```text
+0.250000000000000000
+```
 
-</Step>
-<Step title="Received" shot="tour/get-vna-received">
+### 2. Create your keys
 
-The faucet sends the coins and the frontend shows the transaction hash, linked to the explorer. The balance updates at once.
+```bash
+veranad keys add alice        # a member of the corporation
+veranad keys add bob          # a second member
+veranad keys add trade-ops    # a delegate, signs daily operations
+veranad keys add trade-vs     # the VS account of your service
+```
 
-</Step>
-</StepThrough>
+Keys live in your keyring. Back up each mnemonic. Both members pay network fees when they vote, so fund both keys, from the network's faucet when one is available, or from a funded account:
 
-The faucet limits are per account: 10 VNA by default, 50 VNA per hour, 300 VNA per day on testnet. There is no faucet on mainnet.
+```bash
+veranad tx bank multi-send <funded-key> "$(veranad keys show alice -a)" "$(veranad keys show bob -a)" \
+  2000000000uvna "${TX[@]}"
+```
 
-## Act for a corporation
+`1 VNA = 1000000 uvna`.
 
-On Verana every resource belongs to a **corporation**, a group of member accounts that decides by proposal and lets operators act for it. Your account can be a member or an operator of several corporations; the frontend always acts for one of them, the **acting corporation**.
+### 3. Read what a transaction did
 
-- With no corporation, the dashboard offers **Create your corporation** and the selector **Create new Corporation**; the pages that need a corporation stay hidden until then. See [Create a corporation](./10-create-corporation.md).
-- With several, the frontend asks which one to act for the first time you connect.
+A broadcast only returns a transaction hash. Read the result, and the events that carry the new ids:
 
-<Screenshot name="tour/choose-corporation" alt="The corporation chooser shown when the account operates several corporations" />
+```bash
+veranad query tx <txhash> "${Q[@]}" | jq '{code, raw_log, events: [.events[] | select(.type == "create_corporation")]}'
+```
 
-Switch at any time from the selector at the top of the sidebar. It lists your corporations with your role in each (operator, member and your voting weight) and their pending tasks and votes, and refreshes the list after you create or join one. Switching resets any open form, so nothing you typed is sent for the wrong corporation.
+`code` 0 means success. Each guide names the event to look for.
 
-<Screenshot name="tour/corporation-selector" alt="The acting corporation selector at the top of the sidebar" />
+Wait until a transaction is in a block before you send the next one from the same key. Otherwise the second one fails with `account sequence mismatch`.
 
-## Find your way around
+### 4. Read the network identifiers
 
-The navigation follows what the acting corporation can do. The pages are in the sidebar; **Search** in the header (or Cmd+K, Ctrl+K) finds pages, ecosystems and credential schemas, and switches the theme.
+```bash
+veranad query gf params "${Q[@]}" | jq -r '"\(.vpr_id) \(.ngf_version)"'
+```
 
-| Page | What it is for |
-|---|---|
-| **Dashboard** | Network figures and the shortcuts to start building or joining. |
-| **Account** | Your balance, Get VNA, and the corporations you belong to. |
-| **Corporation** | Members, governance framework, trust deposit, operators and proposals of the acting corporation. |
-| **Ecosystems** | The ecosystems your corporation owns or joined, their governance frameworks, schemas and participant trees. |
-| **Agents** | The Verifiable Services your corporation operates and their accreditations. |
-| **Discover & Join** | Every ecosystem on the network. You join one from a schema's participant tree. See [Join an ecosystem](./35-join-an-ecosystem.md). |
-| **Pending Tasks** | Applications waiting for your validation and proposals waiting for your vote. The badge counts both. See [Validate applicants](./40-validate-applicants.md). |
-| **Settings** | Language, theme and the endpoints the frontend uses. |
+The first value is the VPR id, used in schema identifiers. The second is the version of the network governance framework in force. You need both later.
 
-<Screenshot name="tour/dashboard" alt="The dashboard of a corporation operator" />
+## Verify
 
-The **Agents** page lists the agents behind your corporation and the ecosystems they are accredited in, with their DID and Proof-of-Trust.
+```bash
+veranad query bank balances "$(veranad keys show alice -a)" "${Q[@]}"
+```
 
-<Screenshot name="tour/agents" alt="The Agents page" />
+## Troubleshooting
 
-Every action button carries a small icon that says how it will run: a lightning bolt when you hold an operator authorization and the transaction executes at once, a gavel when it opens a governance proposal for the members to vote. Before anything is signed, a confirmation dialog shows the message, the network fee, who pays it and any deposit or fee it moves. See [Operators, proposals and fee grants](./11-operators-proposals.md).
-
-## Settings
-
-**Settings** sets the language (English or Spanish) and the theme (system, light or dark), and shows the chain and the endpoints this frontend talks to, the graph included. The **Status** block at the bottom of the sidebar shows the versions of the network, the indexer, the graph and the frontend, each with a coloured dot for its state, and a word when it is not healthy: syncing, stalled, down or unreachable.
-
-<Screenshot name="tour/settings" alt="The Settings page" />
+| Symptom | Cause | Fix |
+|---|---|---|
+| `spendable balance 0uvna is smaller than ...: insufficient funds` | the paying account has no VNA | fund it; if a fee granter pays, fund the granter |
+| `message does not exist in allowed messages: message not allowed` | the fee granter does not pay for this message type | ask for that type in the delegation, or pay the fee yourself |
 
 ## Next
 
 - [Create a corporation](./10-create-corporation.md).
-- Joining someone else's ecosystem instead? [Join an ecosystem](./35-join-an-ecosystem.md).
-- Specification: Frontend v4, `VFE-WALLET`, `VFE-PAGE-ACCT`, `VFE-CORP-SEL`, `VFE-PAGE-NAV`, `VFE-PAGE-SET`.
+- Spec: [network fees](https://verana-labs.github.io/verifiable-trust-vpr-spec/#network-fees).

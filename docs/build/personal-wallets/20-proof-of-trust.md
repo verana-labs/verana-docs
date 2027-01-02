@@ -1,39 +1,74 @@
 ---
 title: Render the Proof-of-Trust
-description: "The five blocks, the states, the wording, and the playground UI kit you can copy."
+description: "The states, the information to show and the exclusions a v5 wallet handles when it shows a trust result."
 sidebar_position: 20
 persona: wallet-vendor
-surface: wallet UI
-verified_on: n/a
+surface: indexer
+verified_on: pending
 ---
 
 # Render the Proof-of-Trust
 
-Every integrated wallet shows trust the same way, so people learn to read it once. Wallets keep their own look; the order, the states, the wording patterns and the icon semantics are the contract.
+A Proof-of-Trust is what your wallet shows about a service before the user acts. This guide says what to put on the screen and which states to handle.
 
-## Five blocks, in this order
+:::info Draft
+This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5). No stable v5 indexer release and no public v5 network exist yet.
+:::
 
-1. **Status band**: the verdict (green check for trusted, red cross for untrusted, grey question for could not verify with a retry), the service DID (truncated, copyable), the evaluation time or block, and a network chip on non-production networks.
-2. **Service**: name, type, logo, description from the ECS Service credential. If absent, say so.
-3. **Operated by**: legal name, country flag, registry identifier, address from the ECS Organization credential, or name and country from the ECS Persona credential. If absent, say so.
-4. **Other credentials**: every additional credential the service or its operator presents, each with schema, issuer, ecosystem and its own validity mark.
-5. **Trust chain and failures**: per credential, an expandable chain issuer to grantor to ecosystem with each link's status and links to the registry entries; when untrusted, the failed credentials and their reasons as first-class content.
+## Goal
 
-## On offers and requests
+The user sees whether the service is trusted and who operates it, before connecting, accepting or sharing.
 
-The consent screen shows the status band plus the Q2 or Q3 verdict in words: "Accredited Issuer is an authorized issuer of DemoCredential in Playground Ecosystem", or the red equivalent. On failure the accept or share action is disabled or demoted behind an explicit unsafe step.
+## Prerequisites
 
-## Rules
+- [The calls your wallet makes](./10-calls.md).
 
-- Only claims from verified credentials are rendered as facts.
-- No invented signals: no stars, no scores beyond what resolution returned.
-- First contact requires an explicit accept before any exchange.
+## Steps
 
-## The kit
+### 1. Show one of these states
 
-The playground renders this card for every demo service with a self-contained component you can copy: [ProofOfTrust.tsx](https://github.com/verana-labs/playground/blob/main/app/components/ProofOfTrust.tsx), with its resolver client. See it live at [playground.testnet.verana.network/integrate](https://playground.testnet.verana.network/integrate).
+| State | When |
+|---|---|
+| Checking | The call is in progress |
+| Trusted | `trusted` is `true` |
+| Not trusted | `trusted` is `false`, with the reason |
+| Could not check | The indexer did not answer, or the credential's anchoring is unknown |
+
+Could not check is not a verdict against the service, but never treat it as trusted. Offer a retry.
+
+### 2. Show who operates the service
+
+Show these from the credentials of the DID, never from claims the service states elsewhere:
+
+- **Service**: name, type, description, logo and minimum age, from the Service credential.
+- **Operated by**: for an Organization credential, the legal name, registry identifier, legal address and country. For a Persona credential, the name and country.
+- **Network**: the network name, with a label when it is not a production network.
+- **Time**: when the result was evaluated, and when it expires.
+
+When another service issued the Service credential, the Organization or Persona credential is the one that issuer presents (`presentedBy` in the Resolve result).
+
+The indexer's registry objects also carry [resolved names](../../reference/indexer/index.md#trust-results): `service_name`, `controller_name` and `controller_kind`. They are `null` when no authorized issuer stands behind them. Never show a name without its `trusted` value.
+
+### 3. Show what may happen
+
+On an offer, say whether the service is authorized to issue this credential. On a request, say whether it is authorized to ask for it. If not, do not accept or share.
+
+### 4. Explain a failure
+
+`failure` gives the DID-level reason, and each credential gives its own. Exclusions (`exclusions` in a credential's `evidence`, returned with `"evidence": true`) mean that governance withdrew trust from the issuer, a validator above it or the holder. A slash debt alone does not invalidate credentials already issued. It does stop new acts: a barred party cannot issue or verify.
+
+## Verify
+
+Test each state: a trusted service, an unregistered DID, an indexer that is down, and a revoked accreditation.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| Names are `null` | No authorized issuer stands behind them | Show no name, only the DID and the state |
+| A trusted service turns untrusted | An exclusion, expiry or rotation | Show the Proof-of-Trust again and ask for a fresh acceptance |
 
 ## Next
 
-- [Test and get listed](./30-test-and-get-listed.md).
-- Specification: the guideline's `PW-POT` section.
+- [Test your wallet](./30-test-and-get-listed.md).
+- Reference: [failure codes](../../reference/indexer/verifiable-trust.md#failure-codes).

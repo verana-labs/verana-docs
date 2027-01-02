@@ -5,18 +5,50 @@ sidebar_position: 0
 
 # veranad command line
 
-The command line of the Verana node, one page per registry module, generated from the help output of `veranad v0.10.8`. In v4 these commands are the reference, not the daily surface: corporations administer through the [Frontend](../../../build/ecosystems/index.md), services act through [VS Agent](../../../build/verifiable-services/index.md), and AI agents through the [MCP server](../../mcp-server.md). Most transactions are signed by an operator and execute on behalf of a corporation; the [message catalog](../../network/message-catalog.md) gives the signer model per message.
+The command line of the Verana node, one page per module. The pages are generated from the help output of `veranad`, v5.0.0-dev.1.
 
-Shared flags for every transaction: `--from <operator key> --chain-id vna-testnet-1 --node https://rpc.testnet.verana.network --gas auto --gas-adjustment 1.5 --gas-prices 0.0025uvna`. Install the binary per [Prerequisites for running a node](../../../build/run-infrastructure/run-a-node/12-prerequisites.md).
+Not every message has a command. Council messages, which include every parameter update, are written as JSON and sent inside a council proposal. The [message catalog](../../network/message-catalog.md) shows which messages have a command.
 
-| Module | Page |
-|---|---|
-| Corporation | [`co`](./01-co.md) |
-| Ecosystem | [`ec`](./02-ec.md) |
-| Governance framework | [`gf`](./03-gf.md) |
-| Credential schema | [`cs`](./04-cs.md) |
-| Participant | [`pp`](./05-pp.md) |
-| Trust deposit | [`td`](./06-td.md) |
-| Delegation | [`de`](./07-de.md) |
-| Digest | [`di`](./08-di.md) |
-| Exchange rate | [`xr`](./09-xr.md) |
+## Common flags
+
+Set the node and the chain id of the network you use:
+
+```bash
+export NODE=<rpc endpoint>
+export CHAIN_ID=<chain id>
+```
+
+A transaction needs a key, a gas limit and a fee:
+
+```bash
+veranad tx <module> <command> <arguments> \
+  --from <key> --chain-id $CHAIN_ID --node $NODE \
+  --gas <gas limit> --fees <fee>uvna
+```
+
+The fee is the gas limit multiplied by the network gas price. See [Fees](../../network/fees.md).
+
+A query needs only the node:
+
+```bash
+veranad query <module> <command> <arguments> --node $NODE -o json
+```
+
+The node has no command that lists a whole registry. Lists come from an indexer.
+
+## Modules
+
+| Module | Page | Transaction commands | Query commands |
+|---|---|---|---|
+| Accreditation | [`ac`](./ac.md) | 13 | 4 |
+| Corporation | [`co`](./co.md) | 3 | 2 |
+| Credential schema | [`cs`](./cs.md) | 3 | 3 |
+| Delegation | [`de`](./de.md) | 4 | 5 |
+| Digests | [`di`](./di.md) | 2 | 2 |
+| Distribution | [`ds`](./ds.md) | 0 | 0 |
+| Ecosystem | [`ec`](./ec.md) | 3 | 2 |
+| Governance framework | [`gf`](./gf.md) | 4 | 3 |
+| Validator set | [`poa`](./poa.md) | 1 | 2 |
+| Trust deposit | [`td`](./td.md) | 1 | 5 |
+| Verifiable service | [`vs`](./vs.md) | 3 | 3 |
+| Exchange rate | [`xr`](./xr.md) | 1 | 3 |

@@ -1,0 +1,1 @@
+{"title":"Body","body":{"required":true,"content":{"application/json":{"schema":{"type":"object","description":"The body of **createApplicationKey**.","additionalProperties":false,"required":[],"properties":{"label":{"type":"string"}},"title":"ApplicationKeyInput"}}}}}

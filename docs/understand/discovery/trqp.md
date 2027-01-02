@@ -1,30 +1,40 @@
 ---
-title: TRQP
-description: "The ToIP Trust Registry Query Protocol, served by the indexer: authorization and recognition questions in a standard shape."
+title: Trust registry queries
+description: "The TRQP profile of Verana: ask whether a service is authorized, or whether a corporation recognizes an ecosystem."
 sidebar_position: 3
 ---
 
-# TRQP
+# Trust registry queries
 
-The Trust Registry Query Protocol is the Trust over IP standard for asking a trust registry two questions: is this entity authorized for this action on this resource under this authority, and does this authority recognise that entity. Relying parties that speak TRQP can ask Verana without learning its data model.
+Many systems already speak the Trust Registry Query Protocol (TRQP), a standard from the Trust over IP foundation. A Verana [indexer](./indexing.md) answers it, so such systems can use Verana without learning its data model. The v5 profile has two questions.
 
 ```mermaid
-flowchart LR
-  RP[Relying party<br/>speaks TRQP] -->|authorization query| IDX[Indexer<br/>TRQP endpoint]
-  IDX -->|maps to| P[Participant entries<br/>on the registry]
-  RP -->|recognition query| IDX
-  IDX -->|maps to| E[Ecosystems and the<br/>corporations that control them]
+flowchart TB
+  Q["Your system"] --> A{"Authorize: does this ecosystem authorize this service to do this on this schema?"}
+  Q --> R{"Recognize: does this corporation recognize this ecosystem as authoritative?"}
+  A --> YN["Yes or no, with where the answer comes from"]
+  R --> YN
 ```
 
-## How Verana answers
+## Authorize
 
-An authorization query names an authority, an entity, an action and a resource, and can ask about a given time. On Verana the authority is an ecosystem's DID, the entity is a corporation's DID, the action is issuing, verifying, granting one of those two roles, or governing, and the resource is a credential schema. The indexer answers from the participant entries: an active accreditation at that time means yes. A recognition query asks whether a corporation, as authority, recognises an ecosystem: the answer is yes when that corporation controls the ecosystem. A profile endpoint describes the registry and the vocabulary it uses.
+You name an ecosystem, a service, an action and a credential schema. The actions are issue, verify, grant issuers, grant verifiers and govern. You can ask about a past time.
 
-## When to use TRQP rather than the graph
+The answer follows the rules of the schema. Where anyone may issue, it checks that nobody barred the service and that the governance framework was accepted. Where onboarding is required, it checks for an active [accreditation](../ecosystems/accreditation-tree.md), no excluded validator above it, and the acceptance of the governance framework.
 
-TRQP is for relying parties that already integrate trust registries through the standard and want Verana to be one more. The graph and the resolve endpoint are richer: they return the Proof-of-Trust material, the chains, the snippets. A wallet integrating Verana uses the resolve endpoint; a national infrastructure that federates registries through TRQP uses TRQP.
+## Recognize
 
-## Where next
+You ask whether a corporation recognizes an ecosystem. In this version the answer is yes only when the corporation controls that ecosystem. Recognition between two ecosystems, or between peers, is not covered.
 
-- Reference: the TRQP routes in the [Indexer API](../../reference/indexer-api/index.md).
-- Specification: [ToIP TRQP](https://trustoverip.github.io/tswg-trust-registry-protocol/); Indexer v4, TRQP section.
+## Good to know
+
+- You name ecosystems and services by their current identifier. A former identifier no longer matches, even during a transition window.
+- A well-formed question is answered yes or no. One outside the profile gets a no, with a message.
+- It is read-only and public.
+
+It does not replace [trust resolution](../identity/trust-resolution.md): a yes about an action is not a check of the whole service.
+
+## Next
+
+- [Indexer reference](../../reference/indexer/index.md)
+- Standard: [TRQP](https://trustoverip.github.io/tswg-trust-registry-protocol/approved/).

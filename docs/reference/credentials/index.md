@@ -6,6 +6,6 @@ sidebar_position: 0
 # Credentials reference
 
 | Page | Content |
-|---|---|
-| [Essential Credential Schemas](./essential-credential-schemas.md) | The five schemas every Verifiable Service and wallet relies on, claim by claim |
-| [Credential formats](./formats.md) | W3C JSON-LD, AnonCreds and SD-JWT VC side by side |
+| --- | --- |
+| [Essential credential schemas](./essential-credential-schemas.md) | The five identity schemas, attribute by attribute, and their rules |
+| [Credential formats](./formats.md) | The four containers, the declaration values and schema identifiers |

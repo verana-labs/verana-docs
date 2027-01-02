@@ -1,0 +1,1 @@
+{"parameters":[{"name":"after","in":"query","required":false,"schema":{"type":"string","description":"An opaque id, reference, cursor or position ([VSP-API-5]).","pattern":"^[A-Za-z0-9._-]{1,128}$","title":"OpaqueId"}},{"name":"limit","in":"query","required":false,"schema":{"type":"integer","minimum":1,"maximum":200,"default":50}}]}

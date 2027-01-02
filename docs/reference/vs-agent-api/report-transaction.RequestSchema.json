@@ -1,0 +1,1 @@
+{"title":"Body","body":{"required":true,"content":{"application/json":{"schema":{"type":"object","description":"The body of **reportTransaction** ([VSA-ADM-FLOW-11]).","additionalProperties":false,"required":["txHash"],"properties":{"txHash":{"type":"string"}},"title":"ReportTransactionRequest"}}}}}

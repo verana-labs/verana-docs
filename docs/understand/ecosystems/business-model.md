@@ -1,55 +1,77 @@
 ---
 title: The business model
-description: "Validation fees, pay per issuance and verification, how fees flow along the tree, pricing assets and exchange rates, rewards for wallets."
-sidebar_position: 6
+description: "Fees on the tree, pay per issuance and verification, the payer surcharge and the reward for the wallet vendor."
+sidebar_position: 9
 ---
 
 # The business model
 
-:::warning Tokenomics will change after v4
-The fee and trust deposit mechanics on this page are those of v4. Tokenomics updates are on the [roadmap](https://github.com/verana-labs/verana-spec/blob/main/ROADMAP.md) for v5. Design against the model, not the numbers.
-:::
+An ecosystem can charge nothing. When it charges, each accreditation in the tree sets its own fees. The registry splits each payment among those who earned it.
 
-An ecosystem can run on Verana without charging anything. When it does charge, the registry settles the fees, shares them along the participant tree, and grows every party's trust deposit as a side effect. Three kinds of fees exist, all recorded on the accreditation of the party that charges them.
+## The fees
 
-## Validation fees
+- **Onboarding fees.** A validator charges an applicant to validate or renew it. See [Onboarding processes](./onboarding-processes.md).
+- **Issuance fees.** Paid when a credential is issued, to the parties above the issuer.
+- **Verification fees.** Paid when a credential is presented, to the parties above the verifier, the parties above the issuer, and the issuer.
 
-A validator charges a fee for validating an applicant. The applicant pays it when it applies; the registry holds it in escrow and releases it on validation. The ecosystem charges the participants it validates, grantors charge the issuers and verifiers they validate, issuers may charge the holders they onboard. A renewal pays again.
-
-## Pay per issuance and pay per verification
-
-An issuer may owe a fee each time it issues a credential of the schema, and a verifier each time it verifies one. For an issuance, the fee is the sum of what every accreditation above the issuer in the tree charges. For a verification, it is the sum of what every accreditation above the verifier charges, plus what the credential's issuer and every accreditation above the issuer charge. Revoked and slashed accreditations receive nothing. The payer settles the fee by recording a session on the registry before the exchange, and the specification requires the receiving agent to check that session and to refuse an exchange that has none.
+The root ecosystem is paid on every paid exchange. A party that acts without an accreditation, under an open mode, sits directly under the root. Barred parties receive nothing. A validator can grant a discount to an issuer or verifier it validates. It reduces what every payee receives when that party pays.
 
 ```mermaid
 flowchart TB
-  V[Verifier pays] -->|ecosystem fee| E[Ecosystem]
-  V -->|grantor fee| VG[Verifier grantor]
-  V -->|grantor fee| IG[Issuer grantor]
-  V -->|issuer fee| I[Issuer of the credential]
-  V -->|reward| W[Wallet and user agent]
-  V -->|share of fees| D[Verifier's trust deposit]
+  V["Verifier pays"] --> E["Ecosystem"]
+  V --> VG["Verifier grantor"]
+  V --> IG["Issuer grantor"]
+  V --> I["Issuer of the credential"]
+  V --> W["Wallet vendor"]
+  V --> P["Distribution pool<br/>deposit part"]
 ```
 
-## Where the money goes
+## Pay per issuance and per verification
 
-On every fee paid, the payer adds a share set by the network (five percent on testnet) to its own trust deposit. The same share of every amount received goes to the recipient's deposit, and the recipient can spend the rest. When the session names a wallet and a user agent, the payer also pays two further shares, set at ten percent each on testnet, to reward them: the business model pays the software that protects the user. Because the deposit grows with activity and cannot be withdrawn, long-standing participants accumulate a stake that signals their history.
+When fees are due, the issuer or verifier records the exchange with a transaction before it goes on. The holder checks that it exists and refuses the exchange otherwise. A transaction is also needed to anchor a credential, and to date a presentation that counts for a period.
 
-## Pricing assets and exchange rates
+## Surcharge and reward
 
-Each schema prices its fees in one asset. The network's coin is the simplest. A schema can also use another coin that exists on the chain. The trust unit is a stable unit of account converted to coin at transaction time through an exchange rate that network governance maintains and bounds; it protects an ecosystem from pricing a validation at a coin amount whose value swings. With a fiat currency, the fee itself is paid off chain; the payer still pays the trust deposit shares and the wallet rewards on chain. Trust deposits are always in the network's coin.
+- **Payer surcharge.** The payer adds 5% of the fees, which becomes its own trust units.
+- **Payee part.** 5% of each payee's share becomes its trust units. The rest is paid to its account.
+- **Wallet reward.** When the other side is a Verifiable User Agent, such as a wallet, the payer also pays a reward to the vendor of that wallet. It is at most 5% of the fees, and the vendor can declare less. A barred vendor gets nothing, and nothing is added.
 
-Exchange rates are owned by network governance, not by ecosystems: governance creates a rate and authorises an operator to refresh it within limits (a minimum interval, a maximum deviation), so the oracle stays responsive and bounded. An expired or disabled rate blocks the transactions that depend on it rather than charging an unknown amount. Testnet and devnet have no exchange rates today, so fee-bearing actions work only for schemas priced in the network's coin.
+The 5% values are network defaults. Deposit parts are always paid in VNA.
 
-## A worked example
+## Example: an issuance
 
-An issuer grantor charges 1000 units to validate an issuer; the issuer pays 1050: 1000 go to escrow, 50 to its own deposit. On validation the grantor receives 950 and its deposit grows by 50. Later the issuer issues a credential under a schema where the ecosystem charges 10 per issuance and the grantor 5: it pays 15, plus 10 percent for the wallet, 10 percent for the user agent and 5 percent to its deposit, 18.75 in total.
+The schema prices in VNA. The ecosystem asks 2 VNA and the issuer grantor 1 VNA per issuance. A wallet takes part. The issuer pays 3 × (1 + 0.05 + 0.05) = 3.30 VNA.
 
-## What the frontend supports today
+| Party | Account | Trust units worth |
+|---|---|---|
+| Ecosystem | +1.9 VNA | 0.1 VNA |
+| Issuer grantor | +0.95 VNA | 0.05 VNA |
+| Issuer (payer) | -3.30 VNA | 0.15 VNA |
+| Wallet vendor | +0.1425 VNA | 0.0075 VNA |
 
-The v4 frontend creates schemas priced in the network's coin only, and pays fees in that coin. Schemas priced in another asset remain browsable, but their fee-bearing actions are disabled. The frontend does not offer to reclaim yield on trust deposits.
+0.3075 VNA go to the distribution pool to back the trust units.
+
+## Example: a verification
+
+Per verification, the ecosystem asks 3 VNA, the verifier grantor 0.5, the issuer grantor 1.5 and the issuer 5. That is 10 VNA. A wallet presents the credential. The verifier pays 10 × 1.10 = 11 VNA.
+
+| Party | Account | Trust units worth |
+|---|---|---|
+| Ecosystem | +2.85 VNA | 0.15 VNA |
+| Issuer grantor | +1.425 VNA | 0.075 VNA |
+| Issuer | +4.75 VNA | 0.25 VNA |
+| Verifier grantor | +0.475 VNA | 0.025 VNA |
+| Verifier (payer) | -11 VNA | 0.5 VNA |
+| Wallet vendor | +0.475 VNA | 0.025 VNA |
+
+1.025 VNA go to the distribution pool.
+
+## Fiat and other coins
+
+A schema can price in another coin or in a fiat currency. With fiat, the registry records only the deposit parts and the wallet reward, in VNA. The fee itself is settled outside the registry. Exchange rates are kept by network governance. See [Fees and distribution](../network/fees-and-distribution.md).
 
 ## Where next
 
-- [Trust deposit, slashing and reputation](./trust-deposit-and-reputation.md).
-- Build: [Design the fee model](../../build/ecosystems/index.md); [Pay per issuance and verification](../../build/verifiable-services/index.md).
-- Specification: VPR v4, Participant sessions, Exchange Rate module, Trust Deposit module.
+- [Trust deposit and reputation](./trust-deposit-and-reputation.md)
+- Build: [Design the fee model](../../build/ecosystems/41-fee-model.md)
+- Specification: [Business models](https://verana-labs.github.io/verifiable-trust-vpr-spec/#business-models), [Settle exchange fees](https://verana-labs.github.io/verifiable-trust-vpr-spec/#mod-ac-msg-17-settle-exchange-fees)

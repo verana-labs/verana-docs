@@ -1,109 +1,168 @@
 ---
 title: Define a credential schema
-description: "Author the JSON schema, choose the onboarding modes, validity periods, pricing asset and digest algorithm, and understand what is immutable."
+description: "Create a schema with its declaration, follow the JSON Schema rules the chain enforces, then update or archive it."
 sidebar_position: 30
 persona: ecosystem-builder
-surface: frontend
-verified_on: 2026-10-14 (testnet v0.10.6, frontend 0.18)
+surface: cli
+verified_on: local v5 chain 2026-12-30
 ---
 
 # Define a credential schema
 
-## Author the JSON schema
+A credential schema is a JSON Schema plus a **declaration**: who the subject is, the credential format, how each role is onboarded, how it is priced, presented and anchored. Think of a form and the rules for who may fill it in.
 
-A credential schema's shape is a JSON Schema (draft 2020-12) whose `credentialSubject` lists the claims. Give it a `title` (it becomes the credential's name in wallets) and a `description`. Use `VPR_CHAIN_ID` and `VPR_CREDENTIAL_SCHEMA_ID` as placeholders in `$id`; the registry replaces them.
+## Goal
+
+A supplier credential schema, and an open supplier declaration schema.
+
+## Prerequisites
+
+- An [ecosystem](./20-create-ecosystem.md), and a delegate with the schema types.
+- The schema file, saved as `supplier-credential.schema.json` (`examples/v5/ecosystems/` in the docs repository):
 
 ```json
 {
-  "$id": "vpr:verana:VPR_CHAIN_ID:cs:VPR_CREDENTIAL_SCHEMA_ID",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "MembershipCredential",
-  "description": "Membership of the Example Association.",
+  "title": "SupplierCredential",
+  "description": "A supplier approved by the Example Trade Council",
   "type": "object",
   "properties": {
     "credentialSubject": {
       "type": "object",
       "properties": {
         "id": { "type": "string", "format": "uri" },
-        "memberName": { "type": "string", "minLength": 1, "maxLength": 256 },
-        "memberId": { "type": "string", "minLength": 1, "maxLength": 64 },
-        "since": { "type": "string", "format": "date" }
+        "legalName": { "type": "string", "maxLength": 256 },
+        "countryCode": { "type": "string", "pattern": "^[A-Z]{2}$" },
+        "supplierCategory": { "type": "string", "enum": ["goods", "services"] }
       },
-      "required": ["memberName", "memberId", "since"]
+      "required": ["id", "legalName", "countryCode", "supplierCategory"]
     }
-  }
+  },
+  "required": ["credentialSubject"]
 }
 ```
 
-The [five Essential Credential Schemas](../../reference/credentials/essential-credential-schemas.md) are good models. Keep `id` as a property only when the subject is a DID (a service, an organisation); credentials for people carry no subject DID.
-
-## Choose the policy
-
-| Setting | Options | Think about |
-|---|---|---|
-| Issuer onboarding mode | open, ecosystem onboarding process, grantor onboarding process | Who may issue. Open is right when anyone may describe themselves; validation when the ecosystem vouches. |
-| Verifier onboarding mode | same | Who may ask people for this credential. Open is common for low-sensitivity credentials. |
-| Holder onboarding mode | issuer onboarding process, permissionless | Issuer onboarding process gives each holder an entry the issuer can revoke; required for credentials issued to services. Permissionless for credentials issued to people. |
-| Validity periods | days per role, zero for none | How often grantors, issuers, verifiers and holders must renew |
-| Pricing asset | native coin (the frontend sets it), trust unit, fiat | The unit of every fee on this schema. The frontend creates schemas priced in VNA, and keeps the fee-bearing actions of schemas priced in another asset disabled, with a notice. |
-| Digest algorithm | sha384 or sha512 | Used to anchor public credentials |
-
-Everything except the validity periods is immutable; the frontend warns before you sign.
-
 ## Steps
 
-Ecosystem page, **New Schema**. The wizard has four steps: **Schema**, paste the JSON schema (validated in the browser, bounded by the network's size limit); **Onboarding**, the three onboarding modes and the digest algorithm; **Validity**, the validity periods in days; **Review**, then **Confirm** and sign. The anchor publishes the schema credential, type metadata and AnonCreds schema within a block or two.
+### 1. Check the JSON Schema rules
 
-<Screenshot name="schemas/create-form" alt="The Create New Credential Schema form" />
+The chain refuses a schema that:
 
-The schema then appears in the ecosystem's **Credential Schemas** tab with its modes and figures, and opens on its own page with the JSON schema and its activity.
+- has no `$schema` of draft 2020-12;
+- has a nested string `$id` or `$schema` (the root `$id` is overwritten with `vpr:verana:<vpr-id>:cs:<id>`);
+- has a `$ref` that does not start with `#`;
+- uses `definitions`, `dependencies`, `$recursiveRef`, `$recursiveAnchor`, duplicate anchors or reference loops;
+- uses `multipleOf` with a non-integer, or a regular expression outside the limits of the [VT spec](https://verana-labs.github.io/verifiable-trust-spec/);
+- is larger than `credential_schema_schema_max_size` (8192 bytes here).
 
-<Screenshot name="ecosystems/detail-with-schema" alt="The ecosystem page with its first credential schema" />
+### 2. Choose the declaration
 
-<Screenshot name="schemas/detail" alt="A credential schema page" />
+The positional arguments, in order, are:
+
+| Argument | Values |
+|---|---|
+| issuer mode | `1` OPEN, `2` ecosystem onboarding process, `3` grantor onboarding process |
+| verifier mode | the same, plus `4` CREDENTIAL |
+| holder mode | `1` issuer onboarding process, `2` no onboarding process |
+| pricing asset type | `2` COIN, `3` FIAT |
+| pricing asset | a denom, or an ISO-4217 code |
+| digest algorithm | `sha384` or `sha512` |
+| subject kind | `1` SERVICE, `2` PERSON |
+| credential format | `1` W3C JSON-LD, `2` AnonCreds, `3` SD-JWT, `4` mdoc |
+
+Flags: `--presentation-mode` (`1` PUBLIC, `2` ON_REQUEST, `3` ON_APPROVAL; SERVICE only), `--credential-anchoring` (`1` NO_DIGEST, `2` DIGEST, `3` REVOCABLE_DIGEST), `--presentation-validity-period`, `--verifier-credential-schema-ids` (only with verifier mode 4, and only SERVICE, PUBLIC, non-archived schemas), and five validity periods in days (`'{"value":365}'`, or `'{}'` for never; at most 3650).
+
+Rules that bind the choices: PUBLIC needs W3C JSON-LD; mdoc needs PERSON; AnonCreds needs NO_DIGEST, W3C needs DIGEST or REVOCABLE_DIGEST; a PERSON schema needs no holder onboarding; a PUBLIC schema has presentation validity 0.
+
+### 3. Create the schema
+
+```bash
+PERIODS=(
+  --issuer-grantor-accreditation-validity-period '{"value":365}'
+  --verifier-grantor-accreditation-validity-period '{}'
+  --issuer-accreditation-validity-period '{"value":365}'
+  --verifier-accreditation-validity-period '{"value":180}'
+  --holder-accreditation-validity-period '{"value":365}'
+)
+
+veranad tx cs create-credential-schema "$ECOSYSTEM" "$(cat supplier-credential.schema.json)" \
+  3 1 1 2 uvna sha384 1 1 \
+  --presentation-mode 1 --credential-anchoring 3 "${PERIODS[@]}" \
+  --corporation "$CORP" --from trade-ops --fee-granter "$CORP" "${TX[@]}"
+```
+
+Issuers join through a grantor, verifiers are open, holders are onboarded by their issuer. It is priced in `uvna`, published as a public W3C credential and revocable by digest.
+
+The event `create_credential_schema` carries the `schema_id`. For the open declaration schema used later, run the same command with modes `1 1 2` and `--credential-anchoring 2`.
+
+### 4. Update
+
+Only the five validity periods, the presentation validity period and the CREDENTIAL verifier list can change. Everything else is fixed; publish a new schema to change it.
+
+```bash
+veranad tx cs update 1 "${PERIODS[@]}" --corporation "$CORP" \
+  --from trade-ops --fee-granter "$CORP" "${TX[@]}"
+```
+
+All five periods are mandatory on every update.
+
+### 5. Archive and unarchive
+
+```bash
+veranad tx cs archive 1 true  --corporation "$CORP" --from trade-ops --fee-granter "$CORP" "${TX[@]}"
+veranad tx cs archive 1 false --corporation "$CORP" --from trade-ops --fee-granter "$CORP" "${TX[@]}"
+```
+
+Archiving is informational. It hides the schema from active listings. The one thing it blocks: a new or updated schema cannot name an archived schema in `verifier_credential_schema_ids`.
+
+Then [publish its VTJSC](./21-ecosystem-anchor.md).
 
 ## Verify
 
 ```bash
-curl -s https://idx.testnet.verana.network/v4/credential-schema/get/<id> | jq '.schema | {id, ecosystem_id, issuer_onboarding_mode, verifier_onboarding_mode, holder_onboarding_mode, pricing_asset_type, pricing_asset, digest_algorithm}'
-curl -s https://idx.testnet.verana.network/v4/credential-schema/js/<id> | jq .title
+veranad query cs get-schema 1 "${Q[@]}"
+veranad query cs render-json-schema 1 "${Q[@]}"
 ```
 
-## Archive a schema
-
-Archive a schema that you no longer want people to use. You can unarchive it at any time. Only the corporation that controls the ecosystem can do it, with an operator authorized for `MsgArchiveCredentialSchema`.
-
-In the Frontend, open the schema page from the ecosystem's **Credential Schemas** tab. In the **Overview** tab, on the **Mutable Configuration** card, click **Archive**, confirm and sign. The schema is marked **ARCHIVED**, and the same button becomes **Unarchive**. To see archived schemas in the ecosystem's list again, tick **Show Archived**.
-
-With the command line, `true` archives and `false` unarchives:
-
-```bash
-veranad tx cs archive <schema-id> true \
-  --corporation <corporation-policy-address> --from <operator-key> \
-  --chain-id vna-testnet-1 --node https://rpc.testnet.verana.network \
-  --gas auto --gas-adjustment 1.5 --gas-prices 0.0025uvna
+```json
+{
+  "schema": {
+    "id": "1",
+    "ecosystem_id": "1",
+    "issuer_onboarding_mode": "ISSUER_ONBOARDING_MODE_GRANTOR_ONBOARDING_PROCESS",
+    "verifier_onboarding_mode": "VERIFIER_ONBOARDING_MODE_OPEN",
+    "holder_onboarding_mode": "HOLDER_ONBOARDING_MODE_ISSUER_ONBOARDING_PROCESS",
+    "pricing_asset_type": "COIN",
+    "pricing_asset": "uvna",
+    "digest_algorithm": "sha384"
+  }
+}
 ```
 
-Check the result. `archived` holds the time of archiving, or `null`:
+The stored schema has sorted keys and the VPR `$id`. An accreditation validity period of 0 is left out of the answer; a presentation validity period of 0 reads `0s`.
 
-```bash
-curl -s https://api.testnet.verana.network/cs/v1/get/<schema-id> | jq .schema.archived
-```
+## Troubleshooting
 
-### What archiving does not block
+| Symptom | Cause | Fix |
+|---|---|---|
+| `missing required field: $schema: invalid JSON schema` (cs 1103) | no `$schema` | add it |
+| `/properties/x/$ref: $ref must start with #` | external reference | inline it |
+| `only the root of the schema may have a string $id` | nested `$id` | remove it |
+| `/definitions: deprecated in draft 2020-12` | old keyword | use `$defs` |
+| `multipleOf is not an integer` | decimal `multipleOf` | use integers |
+| `regular expression outside the limit ...` | unsupported regex | simplify it |
+| `verifier_accreditation_validity_period exceeds 3650 days` (cs 1105) | period too long | lower it |
+| `a PUBLIC schema must use credential_format W3C_JSONLD` | wrong format | use format 1 |
+| `presentation_validity_period must be 0 for a PUBLIC schema` (cs 1105) | non-zero period | remove the flag |
+| `credential schema 1 is archived: invalid verifier credential schemas` (cs 1106) | naming an archived schema | unarchive it |
+| `credential schema 1 is not archived: ... already in the target archive state` (cs 1108) | unarchiving twice | nothing to do |
 
-Archiving is a label. The chain records the time and lists can hide the schema, but no other message checks it. On an archived schema the chain still accepts new root participants, onboarding processes, self-created participants, validations, sessions and validity updates. Participants that already exist stay as they are.
+## In the frontend
 
-To stop issuance or verification, [revoke the participants](./41-revoke-slash-repay.md) or set their end date.
-
-Some software treats it as more than a label:
-
-- The indexer (v3.2.0) does not load an archived schema when it resolves trust. A service that presents a credential of an archived schema can stop being shown as trusted.
-- VS Agent 2.1.0 stops offering an archived schema over OpenID4VC, and also the schemas of an archived ecosystem. An agent checks this when it builds its list of credential types, for example when it starts. Until then, a running agent can go on offering the schema.
-
-Archiving an ecosystem does not archive its schemas. Each schema keeps its own state, so archive them one by one if you want them hidden.
+The draft describes a new schema wizard with five steps: schema, declaration, onboarding, validity and review. It includes templates for the essential credential schemas and fixes the pricing asset to the native token.
 
 ## Next
 
-- [Root participants and grantors](./31-root-participants-grantors.md).
-- Specification: VPR v4, `MOD-CS-MSG-1`, `MOD-CS-MSG-2`; Frontend v4, `VFE-PAGE-ES-4`.
+- [Root accreditation and grantors](./31-root-accreditation-and-grantors.md).
+- Spec: [Create Credential Schema](https://verana-labs.github.io/verifiable-trust-vpr-spec/#mod-cs-msg-1-create-credential-schema).
+- Understand: [credential schemas](../../understand/ecosystems/credential-schemas.md).

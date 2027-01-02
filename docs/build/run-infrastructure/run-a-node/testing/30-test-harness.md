@@ -1,73 +1,77 @@
-# Verana Test Harness
+---
+title: Test harness
+description: "Run the end-to-end journeys of the v5 node against a local chain."
+persona: operator
+surface: cli
+verified_on: pending
+---
 
-The test harness runs end-to-end journeys against a running chain: create a corporation, grant operator authorizations, create ecosystems, schemas and participants, and check the results. It is in the [`testharness/`](https://github.com/verana-labs/verana-node/tree/v0.10.8/testharness) folder of `verana-node`.
+# Test harness
 
-Run it against a local chain only. The journeys use public test mnemonics, and some need the `cooluser` account to be a validator.
+The test harness runs journeys against a running v5 chain. Each journey sends the messages of one area of the [registry specification](https://verana-labs.github.io/verifiable-trust-vpr-spec/) and checks refusals, events, state and amounts. It is in the `testharness/` folder of the [`verana-node` repository](https://github.com/verana-labs/verana-node).
+
+## Goal
+
+You run the journeys and read their report.
 
 ## Prerequisites
 
-- A [local node](../20-local-node-isolated.md) started with `./scripts/setup_primary_validator.sh`, still running.
-- The `veranad` binary on your `PATH`.
+- [The `verana-node` folder you built from](../12-prerequisites.md#1-build-the-binary), with Go 1.26.8.
+- A [local node](../20-local-node-isolated.md) that is running. For the container path, Docker instead.
 
-## Setup
+## Steps
 
-In a second terminal, from the `verana-node` folder:
+### 1. Choose how to run
+
+**Against your local node**, from the `testharness` folder:
 
 ```bash
 cd testharness
-./scripts/setup_accounts.sh
+go run ./cmd list
+go run ./cmd all --dry-run
+go run ./cmd all
 ```
 
-The script adds the test accounts to the `test` keyring. You see one error for `cooluser`, because the node setup script already added it.
+`list` shows every journey and what it needs. `--dry-run` shows what would run or be skipped, and why. The harness uses the keys in `~/.verana`: `cooluser` funds the accounts, and the council keys vote.
 
-Set the variables:
+**In a Docker container**, which builds a fresh chain and removes it afterwards: follow the quick start of `testharness/README.md` in the repository. The script is `testharness/scripts/local-chain.sh`.
+
+The full suite takes hours.
+
+### 2. Run some journeys
 
 ```bash
-export HOME_DIR="$HOME/.verana"
-export NODE_RPC="http://localhost:26657"
+go run ./cmd 1 2 3
 ```
+
+Some journeys reuse what an earlier one saved in `journey_results/`.
+
+### 3. Configure
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `HOME_DIR` | `~/.verana` | Folder of the keyring |
-| `NODE_RPC` | the client default, a local node | RPC endpoint |
-| `ADDRESS_PREFIX` | `verana` | Address prefix |
-| `GAS` | `auto` | Gas limit. `auto` estimates it, times 1.5. |
-| `FEES` | `750000uvna` | Fee of each transaction |
+| `NODE_RPC` | a local node | RPC endpoint |
+| `NETWORK` | `local` for a local node | `local`, `devnet`, `testnet` or another name. Required when `NODE_RPC` is not a local node |
+| `NODE_REST` | port 1317 on the host of `NODE_RPC` | REST endpoint |
+| `HOME_DIR` | `~/.verana` for a local node | Keyring folder |
+| `FAUCET_KEY` | `cooluser` | Account that funds the journeys |
+| `COUNCIL_MNEMONICS` | none | Extra council keys, comma separated |
+| `GAS` | `auto` | Gas limit of a transaction |
 
-## Run journeys
+Some journeys change parameters, disable the exchange rate or add and remove validators. Run them only on a chain that you can throw away.
 
-Run the suite from the `testharness` folder:
+## Verify
 
-```bash
-./scripts/run_all.sh
-```
-
-It stops at the first failure. Run one journey by its number:
-
-```bash
-go run cmd/main.go 1
-```
-
-Journeys write their results to `testharness/journey_results/`. Later journeys read them, so run them in order.
-
-| Numbers | Area |
-|---|---|
-| 1 to 3 | Corporation and its governance framework |
-| 20 to 25, 101, 102, 110 | Ecosystem |
-| 201, 202 | Credential schema |
-| 301 to 312 | Participant |
-| 313, 314 | Fee grants and spend limits |
-| 401 | Trust deposit |
-| 501 | Digest |
-| 601 to 605 | Exchange rate |
-
-`run_all.sh` runs journeys 1 to 312. Then run 501, 313 and 314 one by one, in that order: 313 and 314 spend the coins that 501 needs for its fees. Journey 401 does not pass on `v0.10.8`, because it still queries the trust deposit by address. Journeys 601 to 605 do not pass on this local node: the setup script already creates the exchange rate that 601 tries to create, and 602 to 605 need the results of 601. The list of journeys is in [`testharness/cmd/main.go`](https://github.com/verana-labs/verana-node/blob/v0.10.8/testharness/cmd/main.go).
+Each journey ends as `PASS`, `KNOWN`, `SKIP` or `FAIL`. `KNOWN` means passed, with a recorded difference between the node and the specification. The exit code is 1 when a journey fails. Add `--markdown summary.md` or `--json report.json` to keep the results.
 
 ## Troubleshooting
 
 | Symptom | Fix |
 |---|---|
 | `connection refused` | Start the node and check `NODE_RPC` |
-| `Failed to get account` | Run `./scripts/setup_accounts.sh` and check `HOME_DIR` |
-| `Failed to load journeyNNN results` | Run the earlier journey first |
+| The harness stops at the network gas price | The node is not a v5 node |
+| Journeys are skipped | `--dry-run` says which need is not met. Short-epoch journeys need a chain started with `EPOCH_LENGTH=120s` |
+
+## Next
+
+- [Debugging](./20-debugging-cli.md).

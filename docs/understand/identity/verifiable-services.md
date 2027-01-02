@@ -1,92 +1,70 @@
 ---
-title: Verifiable Services
-description: "A service identified by a DID whose DID Document proves what it is and who operates it, and which verifies its peers before serving them."
+title: Verifiable services
+description: "A service you can verify before you connect: it proves what it is, who runs it and where to reach it."
 sidebar_position: 1
 ---
 
-# Verifiable Services
+# Verifiable services
 
-A Verifiable Service is a service, an API, a chatbot, a web portal, an AI agent, that can be verified before anyone connects to it. It is identified by a DID that resolves to a DID Document, and that document is where the proof lives: the credentials the service presents about itself, and the endpoints through which it is reached.
+A verifiable service is a service that you can check before you connect to it. It can be a chatbot, an API, a web portal or an AI agent. A bank's support bot is one example. You want to know it really belongs to the bank before you type your account details.
 
-```mermaid
-flowchart TB
-  DID[did:webvh:… of the service] --> Doc[DID Document]
-  Doc --> LVP1[Linked presentation<br/>ECS Service credential:<br/>what the service is]
-  Doc --> LVP2[Linked presentation<br/>ECS Organization or Persona:<br/>who operates it]
-  Doc --> LVP3[Linked presentations<br/>other credentials:<br/>certifications, memberships]
-  Doc --> DC[DIDComm endpoint<br/>mandatory bootstrap channel]
-  Doc --> EP[Other endpoints<br/>MCP, A2A, website]
-```
-
-## What a Verifiable Service proves
-
-Three things, in this order of resolution:
-
-- **What it is**: an ECS Service credential, with its name, type, description, logo, minimum age, terms and privacy policy.
-- **Who operates it**: exactly one ECS Organization or ECS Persona credential, presented by the service itself when it issued its own Service credential, or by the issuer of that Service credential otherwise. Either way, every service ends at an accountable legal entity or natural person.
-- **What it is accredited for**: not in the document but on the registry, where its accreditations say which credentials it may issue and verify, under which ecosystems.
-
-The identity credentials come from the ECS ecosystem. An organization or persona credential is obtained once, through an onboarding process with an accredited ECS issuer that verifies the entity. A service credential is issued by the organisation itself, since the Service schema is open to issuers: once an organisation is verified, it may describe its own services.
-
-## Endpoints
-
-A Verifiable Service declares at least one DIDComm endpoint. DIDComm is the bootstrap channel: it is where trust is established between two parties and where the credentials, tokens or keys needed for the other endpoints are obtained. Any other endpoint, an MCP server, an A2A endpoint, a website, may be declared too, and a peer uses it only after trust resolution of the DID succeeded. In practice DIDComm is the control plane of a Verifiable Service and the other endpoints are its data plane.
-
-## What a Verifiable Service does
-
-It verifies the trust of every peer before serving it. A connecting service must itself be a Verifiable Service, except when it connects to obtain the Organization, Persona or Service credential that will make it one. A connecting user agent must present a user agent credential.
-
-:::warning Not yet enforced: plain connections
-VS Agent 2.1.0 checks a peer in its onboarding, issuance and verification flows. It accepts any other DIDComm connection without a check. Your backend [checks the peer](../../build/ai-agents-mcp/20-agent-to-agent-trust.md) before serving it.
-:::
-
-:::warning Not yet enforced: the user agent credential
-The specification requires a wallet to present its ECS User Agent credential before a service serves it, and two wallets to exchange theirs before they talk. Neither is enforced today: VS Agent does not request the credential from connecting wallets, and wallet-to-wallet connections do not check it either, because the issuance of User Agent credentials by wallet vendors is not yet generally available. Services currently rely on the trust decisions around credentials (who may issue, who may verify); the user agent check is added when the issuance infrastructure ships.
-:::
-
-It issues credentials only under schemas it is accredited for, requests presentations only of credentials it is accredited to verify, and it refuses offers and requests from peers that are not. Those are not courtesies: wallets and peer services enforce the same rules from their side, so an unaccredited offer is refused twice.
-
-## Two patterns
-
-**One agent, one DID.** The organisation and its single service share a DID. The agent obtains the organization credential and issues its own service credential. Right for a first deployment or a single-service company.
-
-```mermaid
-flowchart LR
-  ECS[Accredited ECS issuer] -->|issues Organization credential| A
-  subgraph A[One VS Agent, one DID]
-    direction TB
-    O[Organization credential]
-    S[Service credential<br/>issued by this same DID]
-  end
-  W[Wallet or peer] -->|resolves the DID, finds both credentials| A
-```
-
-**Organisation and child services.** An organisation agent holds the organization credential and an issuer accreditation on the Service schema, and issues a Service credential to each child service, which runs its own agent and DID. Trust resolution of a child reaches the parent through the issuer of its Service credential. Right for several services, separate keys, and services that come and go.
+A verifiable service is identified by a decentralized identifier (DID), not by a web address. A web address tells you where something is. The identifier leads to a document that says what the service is and how to reach it.
 
 ```mermaid
 flowchart TB
-  ECS[Accredited ECS issuer] -->|issues Organization credential| P
-  subgraph P[Organisation agent, its own DID]
-    direction LR
-    PO[Organization credential]
-    PI[Issuer accreditation<br/>on the Service schema]
-  end
-  P -->|issues Service credential| C1
-  P -->|issues Service credential| C2
-  subgraph C1[Service agent A, own DID]
-    S1[Service credential<br/>issued by the organisation]
-  end
-  subgraph C2[Service agent B, own DID]
-    S2[Service credential<br/>issued by the organisation]
-  end
-  W[Wallet or peer] -->|resolves A, follows the issuer of its Service credential| C1
-  W -.->|finds the operator here| P
+  DID["Identifier of the service"] --> DOC["Identity document (DID Document)"]
+  DOC --> SC["Service credential: what the service is"]
+  DOC --> OP["Organization or Persona credential: who runs it"]
+  DOC --> MORE["Other public credentials"]
+  DOC --> CH["Trusted channel endpoint"]
+  DOC --> EP["Other endpoints: MCP, A2A, website"]
 ```
 
-## Where next
+## Three things make it verifiable
 
-- [VS Agent](./vs-agent.md): the runtime that implements all of this.
-- [Trust resolution](./trust-resolution.md): what a peer does with the DID Document.
-- Build: [Verifiable Services with VS Agent](../../build/verifiable-services/index.md).
-- Try it live: the demo services on the [playground](https://playground.testnet.verana.network).
-- Specification: Verifiable Trust v4, `VS-REQ` and `VS-SVC`.
+### Essential credentials
+
+The service presents exactly one Service credential. It describes the service: its name, type and description.
+
+It also shows who is accountable. There are two cases.
+
+- The service issued its own Service credential. Then it must also present exactly one Organization or Persona credential.
+- Someone else issued the Service credential. Then that issuer presents exactly one Organization or Persona credential, and the service presents none. The issuer and the service must belong to the same [corporation](../ecosystems/corporations-and-delegates.md).
+
+So every verifiable service leads back to a legal entity or a person who answers for it. See [essential credential schemas](./essential-credential-schemas.md).
+
+### Service declaration
+
+The identity document also declares the service's endpoints. A service declares a trusted channel endpoint, and may declare any other endpoint: an MCP server, an A2A endpoint, a plain website.
+
+A peer uses a declared endpoint only after [trust resolution](./trust-resolution.md) of the service succeeded. A link from an e-mail or a QR code is not an endpoint of the service.
+
+### Trusted channel
+
+A trusted channel is a connection where each side proves which identifier it controls. Messages are private, cannot be changed on the way, and are attributable to their sender. The one protocol listed for it today is DIDComm Messaging version 2.
+
+The channel carries the sensitive work: verifying each other, issuing and presenting credentials, and handing out access tokens for other endpoints. Think of the channel as the reception desk, and the other endpoints as the rooms you enter after you showed your badge.
+
+```mermaid
+sequenceDiagram
+  participant P as Peer
+  participant S as Verifiable service
+  P->>P: resolve the trust of the service
+  P->>S: open a trusted channel
+  S->>S: verify the peer
+  S->>P: serve, or hand out access to other endpoints
+```
+
+## It verifies you too
+
+A verifiable service checks every peer before serving it. A connecting service must be a verifiable service. A connecting wallet or browser must show a user agent credential. The one exception is the issuance of the credentials that a newcomer needs in order to qualify. See [connection flows](./connection-flows.md).
+
+## What it is allowed to do
+
+Identity says who a service is. It does not say what the service may do. The right to issue or verify a kind of credential comes from an [accreditation](../ecosystems/accreditation-tree.md) on the registry, granted under the rules of an [ecosystem](../ecosystems/index.md).
+
+## Next
+
+- [Service registration](./service-registration.md): put the identifier on the registry.
+- [VS Agent](./vs-agent.md): software that does this work for you.
+- Specification: [Verifiable Trust, service requirements](https://verana-labs.github.io/verifiable-trust-spec/#vs-req-verifiable-service-basic-requirements-and-linked-vps).

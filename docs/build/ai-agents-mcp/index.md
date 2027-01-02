@@ -4,11 +4,15 @@ title: AI agents and MCP
 
 # AI agents and MCP
 
-The Verana MCP server gives an AI agent the network as tools: read the registry, search the trust graph, drive a VS Agent, submit transactions for a corporation.
+An AI agent is a Verifiable Service like any other: it has a resolvable DID, it proves who runs it, and it needs an accreditation to issue or verify where the schema requires onboarding. This section covers how agents use Verana v5.
 
-1. [Connect an MCP client to Verana](./00-connect.md)
-2. [Tools by job](./10-tools-by-job.md)
+:::info Draft
+The v5 MCP server specification is an open pull request, [verana-spec #166](https://github.com/verana-labs/verana-spec/pull/166). Its tool list can still change, and this section does not describe it.
+:::
+
+1. [MCP in v5](./00-connect.md)
+2. [Jobs and the interfaces that serve them](./10-tools-by-job.md)
 3. [Agent-to-agent trust](./20-agent-to-agent-trust.md)
 4. [Delegated execution and limits](./30-delegated-execution.md)
 
-To make the AI agent itself verifiable, see [Build an AI agent as a Verifiable Service](../verifiable-services/90-ai-agent.mdx).
+To make the AI agent itself verifiable, see [Build an AI agent as a Verifiable Service](../verifiable-services/90-ai-agent.md).

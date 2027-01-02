@@ -1,49 +1,66 @@
 ---
 title: Ecosystems and governance frameworks
-description: "What an ecosystem is on the registry, who controls it, and what its governance framework commits to."
+description: "What an ecosystem is, who controls it, and who must accept which framework."
 sidebar_position: 1
 ---
 
 # Ecosystems and governance frameworks
 
-An ecosystem is a domain of trust with an owner. A chamber of commerce that attests companies, a certification body that attests quality systems, a civil registry that attests citizens, a company that attests its authorised repairers: each is an ecosystem. On Verana an ecosystem is a registry entry, controlled by a corporation, that carries a DID, a governance framework, credential schemas, and the tree of participants accredited for them.
-
-Other communities call this a trust registry. Verana reserves "registry" for the shared public ledger, and calls each domain of trust an ecosystem, because that is what it governs: not a list, a set of rules and the parties bound by them.
+An ecosystem is a domain of trust with an owner. A certification body that certifies quality systems is one. A brand that names its authorised repairers is another. On the registry, one corporation controls the ecosystem. The ecosystem has an identifier, a governance framework, credential schemas and the accreditations under them.
 
 ```mermaid
 flowchart TB
-  C[Corporation<br/>the controller] -->|controls| E[Ecosystem<br/>DID]
-  E --> GF[Governance framework<br/>versions and documents]
-  E --> S1[Credential schema A]
-  E --> S2[Credential schema B]
-  S1 --> T1[Participant tree<br/>root, grantors, issuers,<br/>verifiers, holders]
-  S2 --> T2[Participant tree]
+  C["Controlling corporation"] -->|controls| E["Ecosystem"]
+  E --> ID["Registered identifier"]
+  E --> GF["Governance framework<br/>versions and documents"]
+  E --> S1["Credential schema A"]
+  E --> S2["Credential schema B"]
+  S1 --> T["Accreditations"]
 ```
 
-## The ecosystem DID
+## The controller
 
-The ecosystem DID is the trust root of everything the ecosystem governs. It issues, for each credential schema, the credential that binds the schema on the registry to the ecosystem: the Verifiable Trust JSON Schema Credential. Every credential later issued under that schema points back to it, and every trust resolution ends there. In practice the ecosystem DID is a VS Agent run by the controlling corporation: the anchor service. It publishes those schema credentials automatically when a schema is created.
+The controlling corporation creates the ecosystem, publishes its framework, defines schemas and creates the root accreditation of each schema. It decides through its own group. The network council plays no part in an ecosystem's decisions.
 
-## The governance framework
+One corporation can control several ecosystems. It can also take part in ecosystems that others control. An ecosystem can be archived. Archiving only hides it from lists of active entries. It blocks nothing.
 
-The ecosystem governance framework is the written law of the ecosystem: its mission, the credential schemas it governs, how one joins and in which role, what evidence a validator asks for, what it costs, what behaviour gets a participant revoked or slashed, how disputes are handled. The registry holds versions of it, each version with one document per language, identified by URL and content digest so nobody can alter a published text unnoticed. Only the active version binds participants; future versions are prepared and then activated.
+## The three levels of frameworks
 
-The governance framework is a commitment to the participants and to the wallets that will trust the ecosystem's credentials. The Verana Council publishes the [Template EGF](https://github.com/verana-labs/verana-council-gov/tree/main/template-egf), a scaffold any ecosystem may use without Council approval, and the [ECS ecosystem's own framework](https://github.com/verana-labs/verana-council-gov/tree/main/ecs-egf) is the first example. Both rest on the [Network Governance Framework](https://github.com/verana-labs/verana-council-gov/tree/main/network-gf), the rules every ecosystem on the network supplements and must not contradict.
+A governance framework is a set of written rules. There are three levels.
 
-## Who controls an ecosystem
+| Framework | Written by | Who must accept it | When |
+|---|---|---|---|
+| Network | the council | every corporation | when the corporation is created, then each new version |
+| Ecosystem | the controlling corporation | every other corporation that acts in the ecosystem | before its first act there, then each new version |
+| Corporation | the corporation itself | each of its delegates | before the delegate uses its authorisation, then each new version |
 
-A corporation. It creates the entry, publishes and activates governance framework versions, defines credential schemas, creates the root of each participant tree, and may validate applicants itself or delegate that to grantors. It can rotate the ecosystem DID and archive the ecosystem. Archiving marks the ecosystem as no longer in use: it stays readable and search hides it by default. In v4 the flag does not by itself end existing accreditations or block new ones.
+The network framework binds everyone. Each ecosystem writes its own rules inside those limits.
 
-One corporation can control several ecosystems, and can at the same time be a mere participant in ecosystems it does not control. A company network, for instance, controls the ecosystem of its partners while holding an organization credential from the ECS ecosystem and a certification from a sector body.
+A corporation does not accept its own framework, and the controller accepts nothing in its own ecosystem. A service account that runs a corporation's software does not accept the corporation framework either.
 
-## The ECS ecosystem
+## Versions and grace period
 
-Every Verana network relies on one ecosystem in particular: the ECS ecosystem, which governs the five Essential Credential Schemas that identify services, organisations, personas, user agents and the people behind them. It is governed by the Verana Council, and its accredited issuers are the organisations that verify legal entities. Every other ecosystem relies on it: a participant of any ecosystem is expected to be a Verifiable Service, identified through ECS credentials.
+The registry holds each framework as numbered versions. Each version has documents, one per language, with their address and a digest, so nobody can change a published text unnoticed. A new version is prepared first and then activated.
+
+Activation opens a grace period. During it, parties that accepted an earlier version keep acting. After it, a party that has not accepted the new version is blocked until it does. The network sets a minimum grace period, 30 days by default.
+
+```mermaid
+sequenceDiagram
+  participant E as Ecosystem controller
+  participant R as Registry
+  participant P as Participant
+  E->>R: add the documents of version 2
+  E->>R: activate version 2 with a grace period
+  Note over R,P: version 1 acceptance still works
+  P->>R: accept version 2
+  Note over R,P: after the grace period, only version 2 counts
+```
+
+Two exits stay open even if you have not accepted an ecosystem framework. You can withdraw a pending request and get your money back. You can revoke your own accreditation and leave. Both still need your acceptance of the network framework.
 
 ## Where next
 
-- [Corporations and operators](./corporations-and-operators.md): who signs for an ecosystem.
-- [Credential schemas](./credential-schemas.md): what an ecosystem governs.
-- Build: [Ecosystems with the Frontend](../../build/ecosystems/index.md).
-- Try it live: the [Vesta story](https://playground.testnet.verana.network/usecases/vesta) follows a company that joins ecosystems and then builds its own.
-- Specification: VPR v4, Ecosystem and Governance Framework modules.
+- [Credential schemas](./credential-schemas.md)
+- [Network governance](../network/network-governance.md)
+- Build: [Create an ecosystem](../../build/ecosystems/20-create-ecosystem.md)
+- Specification: [Governance framework acceptance checks](https://verana-labs.github.io/verifiable-trust-vpr-spec/#gf-check-governance-framework-acceptance-checks)

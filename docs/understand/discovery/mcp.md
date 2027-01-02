@@ -1,45 +1,23 @@
 ---
-title: MCP and AI discovery
-description: "The Verana MCP server: the registry, the graph and a VS Agent as tools for an AI agent, acting for one principal."
+title: MCP
+description: "Where the Model Context Protocol fits in v5: agent endpoints and provider tools."
 sidebar_position: 4
 ---
 
-# MCP and AI discovery
+# MCP
 
-The Model Context Protocol is how AI agents reach tools. The Verana MCP server gives an agent the network as tools: read the registry, search the trust graph, drive a VS Agent, and submit transactions on behalf of a corporation.
+The Model Context Protocol (MCP) lets an AI agent use tools. A v5 specification of a Verana MCP server is proposed in an open pull request, [verana-spec #166](https://github.com/verana-labs/verana-spec/pull/166). Two other things in v5 involve MCP.
 
 ```mermaid
-flowchart LR
-  AI[AI agent or MCP client] <-->|MCP, stdio or HTTP| M[Verana MCP server<br/>one principal]
-  M -->|read| IDX[Indexer]
-  M -->|search, traverse| G[Trust graph]
-  M -->|Admin API| A[VS Agent]
-  M -->|signs as operator| N[(Registry)]
+flowchart TB
+  AG["AI agent"] -->|resolve trust first| S["Verifiable service with an MCP endpoint"]
+  AG -->|optional tools| P["Hosting provider (draft)"]
 ```
 
-## One principal
+- A [verifiable service](../identity/verifiable-services.md) can declare an MCP endpoint in its identity document. A caller resolves the trust of the service before using it, and gets any access token over the trusted channel.
+- The draft [hosting provider specification](https://github.com/verana-labs/verana-spec/blob/main/v5/hosting-provider/spec.md) lets a provider offer its operations as MCP tools. An agent never signs for your corporation through them.
 
-A server instance acts for one corporation, with one operator key. Everything it signs is bounded by that operator's authorization: the message types the corporation listed, the spending limits, the expiry. The server adds no authority of its own; it makes the operator's authority usable from a conversation.
+## Next
 
-## Tool families
-
-| Family | What the agent can do |
-|---|---|
-| Ledger | Submit any delegable registry message as the operator, and wait for the indexer to see it before answering, so the next read is consistent. |
-| Indexer | Read corporations, ecosystems, schemas, participants, deposits, resolve a DID. |
-| Graph | Search surfaces and run traversal queries. |
-| VS Agent | Drive the agent's Admin API: connections, flows, offers, presentation requests. |
-| Cosmos | Read-only chain queries: balances, accounts, blocks. |
-| Wallet | The operator's own account and its state. |
-
-Resources expose stable registry objects by URI; prompts package the common jobs.
-
-## Discovery for agents
-
-An agent that must choose a counterpart asks the graph: an issuer accredited for a given schema in a given ecosystem, a service operated by a verified company in a given jurisdiction, an agent holding a given certification. It then resolves the chosen DID before connecting, through the same tools. Discovery and verification use the same data, so an agent never acts on a claim it could not verify.
-
-## Where next
-
-- Build: [AI agents and MCP](../../build/ai-agents-mcp/index.md).
-- Reference: [MCP server](../../reference/mcp-server.md).
-- Specification: MCP server v4.
+- [Verifiable AI agents](../identity/verifiable-ai-agents.md)
+- [AI agents and MCP](../../build/ai-agents-mcp/index.md)
