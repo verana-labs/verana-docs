@@ -5,8 +5,8 @@ description: "Indexer v5 methods for distribution parameters and epoch and valid
 
 # Distribution methods
 
-:::info Unreleased
-This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5). No v5 indexer release and no public v5 network exist yet.
+:::info Pre-release
+This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5). No stable v5 indexer release and no public v5 network exist yet.
 :::
 
 At each epoch boundary the distribution pool pays the validators, the council and the foundation, and burns the rest. The chain has no query for this module, so the indexer is the only reader of its parameters and payouts.
@@ -41,4 +41,4 @@ One row per validator per paid epoch.
 | `min_epoch`, `max_epoch` | uint64 | Epoch range |
 | `limit`, `min_id`, `max_id`, `sort` | | [Pagination](./index.md#pagination) |
 
-Result: `validator_payouts`, each with `id`, `epoch`, `height`, `time`, `validator` ([reference](./index.md#shared-objects)), `signed_blocks`, `member_blocks`, `seat_delay_blocks`, `validator_payout` and `payout_error`. Uptime is `signed_blocks / (member_blocks - seat_delay_blocks)`. Errors: 400 for a bad value.
+Result: `validator_payouts`, each with `id`, `epoch`, `height`, `time`, `validator` ([reference](./index.md#shared-objects)), `signed_blocks`, `member_blocks`, `validator_payout` and `payout_error`. Uptime is `signed_blocks / member_blocks`. Errors: 400 for a bad value.

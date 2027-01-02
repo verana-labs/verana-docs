@@ -5,8 +5,8 @@ description: "Resolve a DID, list changes, list indexed DIDs and find presented 
 
 # Verifiable Trust resolver
 
-:::info Unreleased
-This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5). No v5 indexer release and no public v5 network exist yet.
+:::info Pre-release
+This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5). No stable v5 indexer release and no public v5 network exist yet.
 :::
 
 The resolver applies the [Verifiable Trust specification](https://verana-labs.github.io/verifiable-trust-spec/) to a DID and returns the verdict. For example, before a wallet connects to a repair shop's service, it resolves the shop's DID and reads `trusted`.

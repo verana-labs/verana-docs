@@ -5,8 +5,8 @@ description: "Indexer v5 methods for credential schemas and their JSON Schemas."
 
 # Credential schema methods
 
-:::info Unreleased
-This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5). No v5 indexer release and no public v5 network exist yet.
+:::info Pre-release
+This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5). No stable v5 indexer release and no public v5 network exist yet.
 :::
 
 A schema belongs to one ecosystem. Its declarations (`subject_kind`, `presentation_mode`, `credential_format`, `credential_anchoring`, `digest_algorithm`) never change. Its validity periods and verifier schema list can change. Schemas are never deleted.

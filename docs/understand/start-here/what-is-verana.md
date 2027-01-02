@@ -49,7 +49,7 @@ v5 starts from a new genesis. Nothing moves over from v4. The full list is in [F
 
 ## Status
 
-The registry, trust and indexer specifications of v5 are published as drafts of the next version. The node and the indexer are implemented in open pull requests. There is no public v5 network yet. See [Versions and roadmap](../network/versions-and-roadmap.md).
+The registry, trust and indexer specifications of v5 are published as drafts of the next version. The node and the indexer have pre-releases. There is no public v5 network yet. See [Versions and roadmap](../network/versions-and-roadmap.md).
 
 ## Where next
 

@@ -5,8 +5,8 @@ description: "Indexer v5 methods for delegate authorizations, fee grants, sponso
 
 # Delegation methods
 
-:::info Unreleased
-This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5). No v5 indexer release and no public v5 network exist yet.
+:::info Pre-release
+This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5). No stable v5 indexer release and no public v5 network exist yet.
 :::
 
 Three entries let one account or corporation act or pay for another. A delegate authorization lets an account sign some messages for a corporation. A fee grant lets a corporation pay an account's network fees. A sponsorship lets a sponsor corporation pay another corporation's fund movements. The VS account and its limits are part of the [verifiable service entry](./verifiable-services.md).

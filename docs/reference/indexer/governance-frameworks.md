@@ -5,8 +5,8 @@ description: "Indexer v5 methods for governance framework versions and acceptanc
 
 # Governance framework methods
 
-:::info Unreleased
-This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5). No v5 indexer release and no public v5 network exist yet.
+:::info Pre-release
+This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5). No stable v5 indexer release and no public v5 network exist yet.
 :::
 
 A governance framework version belongs to an ecosystem (EGF), to a corporation (CGF) or to neither, which makes it a version of the network governance framework (NGF). Versions and documents are never deleted.

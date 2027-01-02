@@ -5,8 +5,8 @@ description: "Indexer v5 methods for the council and the validator set."
 
 # Council methods
 
-:::info Unreleased
-This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5). No v5 indexer release and no public v5 network exist yet.
+:::info Pre-release
+This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5). No stable v5 indexer release and no public v5 network exist yet.
 :::
 
 The council is the group of corporations that governs the network. It also seats and unseats validators. Its proposals and votes are in the [group methods](./groups.md) with `council=true`.

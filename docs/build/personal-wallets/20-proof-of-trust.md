@@ -12,7 +12,7 @@ verified_on: pending
 A Proof-of-Trust is what your wallet shows about a service before the user acts. This guide says what to put on the screen and which states to handle.
 
 :::info Draft
-This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5). No v5 indexer release and no public v5 network exist yet.
+This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5). No stable v5 indexer release and no public v5 network exist yet.
 :::
 
 ## Goal

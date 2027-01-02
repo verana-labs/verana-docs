@@ -5,8 +5,8 @@ description: "The Trust Registry Query Protocol v2 endpoints of the v5 indexer: 
 
 # TRQP v2
 
-:::info Unreleased
-This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5). No v5 indexer release and no public v5 network exist yet.
+:::info Pre-release
+This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5). No stable v5 indexer release and no public v5 network exist yet.
 :::
 
 The indexer answers the [Trust Registry Query Protocol v2](https://trustoverip.github.io/tswg-trust-registry-protocol/approved/) with the Verana profile `verana-trqp/spec-v5`. Two questions: is this service authorized by this ecosystem for this action on this schema, and does this corporation recognize this ecosystem as authoritative.

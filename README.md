@@ -21,7 +21,7 @@ templates/                page templates
 redirects.ts              old URLs to their v4 page
 ```
 
-Versions: v4 is the released version. Fix a v4 page in `versioned_docs/version-v4`, and a v5 page in `docs/`. v5 describes software that is not released: it follows the draft specifications and the open v5 branches, and its pages say so. When v5 is released, run `npm run docusaurus docs:version v5` and set `lastVersion: 'v5'` in `docusaurus.config.ts`.
+Versions: v4 is the released version. Fix a v4 page in `versioned_docs/version-v4`, and a v5 page in `docs/`. v5 describes software with no stable release: it follows the draft specifications and the v5 pre-releases, and its pages say so. When v5 is released, run `npm run docusaurus docs:version v5` and set `lastVersion: 'v5'` in `docusaurus.config.ts`.
 
 ## Writing
 

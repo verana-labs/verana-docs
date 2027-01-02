@@ -5,8 +5,8 @@ description: "Indexer v5 methods about the indexer itself: status, version, snap
 
 # Indexer methods
 
-:::info Unreleased
-This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5). No v5 indexer release and no public v5 network exist yet.
+:::info Pre-release
+This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5). No stable v5 indexer release and no public v5 network exist yet.
 :::
 
 These report on the indexer and expose its change feed. The live subscription is described in [Streams](./streams.md).

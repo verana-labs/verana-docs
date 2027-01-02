@@ -8,7 +8,7 @@ verified_on: pending
 
 # Test harness
 
-The test harness runs journeys against a running v5 chain. Each journey sends the messages of one area of the [registry specification](https://verana-labs.github.io/verifiable-trust-vpr-spec/) and checks refusals, events, state and amounts. It is in the `testharness/` folder of the v5 node, which is for now in [an open pull request](https://github.com/verana-labs/verana-node/pull/167).
+The test harness runs journeys against a running v5 chain. Each journey sends the messages of one area of the [registry specification](https://verana-labs.github.io/verifiable-trust-vpr-spec/) and checks refusals, events, state and amounts. It is in the `testharness/` folder of the [`verana-node` repository](https://github.com/verana-labs/verana-node).
 
 ## Goal
 

@@ -5,7 +5,7 @@ sidebar_position: 0
 
 # veranad command line
 
-The command line of the Verana node, one page per module. The pages are generated from the help output of `veranad`, v5 (unreleased).
+The command line of the Verana node, one page per module. The pages are generated from the help output of `veranad`, v5.0.0-dev.1.
 
 Not every message has a command. Council messages, which include every parameter update, are written as JSON and sent inside a council proposal. The [message catalog](../../network/message-catalog.md) shows which messages have a command.
 

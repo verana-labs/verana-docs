@@ -5,7 +5,7 @@ sidebar_position: 0
 
 # Reference
 
-Exact contracts for Verana v5. v5 is not released, and there is no public v5 network yet. Each page names the specification or the source it follows.
+Exact contracts for Verana v5. v5 has no stable release and no public network yet. Each page names the specification or the source it follows.
 
 | Reference | What is in it | Follows |
 |---|---|---|

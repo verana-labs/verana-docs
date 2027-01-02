@@ -1,11 +1,11 @@
 ---
 title: "Exchange rate (xr)"
-description: "veranad commands of the xr module, v5 (unreleased)."
+description: "veranad commands of the xr module, v5.0.0-dev.1."
 ---
 
 # Exchange rate module (`xr`)
 
-Generated from the help output of `veranad`, v5 (unreleased), by `scripts/gen-cli-reference.sh`. The [message catalog](../../network/message-catalog.md) lists every message of the module and who signs it.
+Generated from the help output of `veranad`, v5.0.0-dev.1, by `scripts/gen-cli-reference.sh`. The [message catalog](../../network/message-catalog.md) lists every message of the module and who signs it.
 
 ## veranad tx xr
 

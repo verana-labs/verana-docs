@@ -6,7 +6,7 @@ sidebar_position: 6
 
 # Versions and roadmap
 
-This is the v5 documentation. v5 is not released: there is no public v5 network.
+This is the v5 documentation. v5 has no stable release and no public network yet.
 
 ```mermaid
 flowchart LR
@@ -18,8 +18,8 @@ flowchart LR
 | Part | State |
 |---|---|
 | Registry, trust and indexer specifications | Published as drafts of the next version |
-| Node | Implemented in an open pull request |
-| Indexer | Implemented in an open pull request |
+| Node | Pre-release [`v5.0.0-dev.1`](https://github.com/verana-labs/verana-node/releases/tag/v5.0.0-dev.1) |
+| Indexer | Pre-release [`v5.0.0-dev.2`](https://github.com/verana-labs/verana-indexer/tree/v5.0.0-dev.2) |
 | Frontend and hosting provider | Draft specifications ([frontend](https://github.com/verana-labs/verana-spec/blob/main/v5/verana-frontend/spec.md), [hosting provider](https://github.com/verana-labs/verana-spec/blob/main/v5/hosting-provider/spec.md)), no v5 software |
 | VS Agent | Draft specification ([verana-spec, v5/vs-agent](https://github.com/verana-labs/verana-spec/blob/main/v5/vs-agent/spec.md)), no v5 software |
 | MCP server | Draft specification in an open pull request ([verana-spec #166](https://github.com/verana-labs/verana-spec/pull/166)), no v5 software |

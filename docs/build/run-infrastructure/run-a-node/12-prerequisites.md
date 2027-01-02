@@ -22,18 +22,19 @@ You have the v5 `veranad` command line tool and an account.
 
 ### 1. Build the binary {#1-build-the-binary}
 
-There is no v5 release yet. For now you build from the source of [the v5 node pull request](https://github.com/verana-labs/verana-node/pull/167).
+The v5 node has a pre-release, [`v5.0.0-dev.1`](https://github.com/verana-labs/verana-node/releases/tag/v5.0.0-dev.1), and no stable release yet. Build it from source:
 
 ```bash
 git clone https://github.com/verana-labs/verana-node.git
 cd verana-node
-git fetch origin pull/167/head:v5
-git checkout v5
+git checkout v5.0.0-dev.1
 make install
 
 export PATH=$PATH:$(go env GOPATH)/bin
-veranad version
+veranad version    # v5.0.0-dev.1
 ```
+
+The release page also has ready binaries for Linux and macOS, `amd64` and `arm64`, with their checksums.
 
 A v4 binary cannot run a v5 chain. If you also use v4, keep the two binaries apart, each with its own `--home` folder.
 

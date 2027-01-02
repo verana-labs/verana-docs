@@ -7,7 +7,7 @@ sidebar_position: 0
 
 The Verana network is the Verifiable Public Registry: a Cosmos SDK chain that holds corporations, verifiable services, ecosystems, governance frameworks, credential schemas, accreditations, trust deposits, delegations, digests and exchange rates. A council of corporations governs it.
 
-The v5 node is not released. These pages follow the [Verifiable Public Registry v5 specification](https://verana-labs.github.io/verifiable-trust-vpr-spec/) and the v5 node source.
+The v5 node has a pre-release, [`v5.0.0-dev.1`](https://github.com/verana-labs/verana-node/releases/tag/v5.0.0-dev.1), and no stable release yet. These pages follow the [Verifiable Public Registry v5 specification](https://verana-labs.github.io/verifiable-trust-vpr-spec/) and the v5 node source.
 
 | Page | Content |
 |---|---|

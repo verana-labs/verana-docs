@@ -12,7 +12,7 @@ verified_on: pending
 Everything your wallet reads comes from a v5 indexer. This guide gives the call for each moment. `$INDEXER` is the base URL of an indexer in your list.
 
 :::info Draft
-This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5). No v5 indexer release and no public v5 network exist yet.
+This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5). No stable v5 indexer release and no public v5 network exist yet.
 :::
 
 ## Goal

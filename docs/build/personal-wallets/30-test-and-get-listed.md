@@ -12,7 +12,7 @@ verified_on: pending
 This guide lists the cases a v5 wallet should pass. No public v5 network exists yet, so run them against a local or private network with its own node and indexer.
 
 :::info Draft
-This page follows the [Verifiable Trust v5 specification](https://verana-labs.github.io/verifiable-trust-spec/) and the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5). No v5 indexer release and no public v5 network exist yet.
+This page follows the [Verifiable Trust v5 specification](https://verana-labs.github.io/verifiable-trust-spec/) and the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5). No stable v5 indexer release and no public v5 network exist yet.
 :::
 
 ## Goal

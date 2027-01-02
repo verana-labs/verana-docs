@@ -11,8 +11,8 @@ verified_on: pending
 
 The indexer reads a Verana chain from its genesis, keeps its state and history in PostgreSQL, resolves DIDs, evaluates trust and serves the [indexer API](../../reference/indexer/index.md). Run your own to depend on nobody else's.
 
-:::info Unreleased
-The v5 indexer is not released. The names and settings below come from the implementation under review and can change. No public v5 network exists yet.
+:::info Pre-release
+The v5 indexer has a pre-release, `v5.0.0-dev.2`, and no stable release yet. The names and settings below come from that pre-release and can change. No public v5 network exists yet.
 :::
 
 It runs two services: the **applier**, which reads blocks from the node and applies them, and the **api**, which serves REST and WebSocket. Both use PostgreSQL and Redis.
@@ -64,7 +64,7 @@ An entry with no valid time, or whose ecosystem does not exist at that time, is 
 ```bash
 git clone https://github.com/verana-labs/verana-indexer.git
 cd verana-indexer
-git fetch origin pull/494/head:v5 && git checkout v5    # v5 is not merged yet
+git checkout v5.0.0-dev.2
 pnpm i
 cp .env.example .env    # set CHAIN_RPC, NODE_REST_URL and the database
 pnpm run build && pnpm run migrate && pnpm start

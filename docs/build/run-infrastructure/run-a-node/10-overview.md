@@ -2,8 +2,8 @@
 
 `veranad` is the Verana node and its command line tool.
 
-:::info Unreleased
-This section follows the v5 node, which is implemented in [an open pull request](https://github.com/verana-labs/verana-node/pull/167). No v5 release and no public v5 network exist yet.
+:::info Pre-release
+This section follows the v5 node, which has a pre-release, [`v5.0.0-dev.1`](https://github.com/verana-labs/verana-node/releases/tag/v5.0.0-dev.1). No stable v5 release and no public v5 network exist yet.
 :::
 
 | You want to | Guide |

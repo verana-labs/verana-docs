@@ -5,8 +5,8 @@ description: "Indexer v5 statistics: time buckets, snapshots, counts and ranking
 
 # Statistics methods
 
-:::info Unreleased
-This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5). No v5 indexer release and no public v5 network exist yet.
+:::info Pre-release
+This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5). No stable v5 indexer release and no public v5 network exist yet.
 :::
 
 The same metrics come in three shapes: a snapshot at one block, a series of time buckets (`HOUR`, `DAY`, `MONTH`, in UTC), and a ranking.

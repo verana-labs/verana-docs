@@ -5,8 +5,8 @@ description: "Indexer v5 methods for credential issuance and presentation record
 
 # Exchange record methods
 
-:::info Unreleased
-This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5). No v5 indexer release and no public v5 network exist yet.
+:::info Pre-release
+This page follows the [indexer v5 specification](https://github.com/verana-labs/verana-spec/tree/main/v5). No stable v5 indexer release and no public v5 network exist yet.
 :::
 
 An exchange record is one recorded credential issuance or presentation. The chain emits it as an event and does not store it; the indexer keeps it. A record states payment and date, not the result of a verification.
